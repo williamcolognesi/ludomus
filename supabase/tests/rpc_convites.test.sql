@@ -10,6 +10,7 @@ insert into auth.users (id, aud, role, email, raw_user_meta_data) values
   ('e0000000-0000-4000-8000-000000000011', 'authenticated', 'authenticated', 'nova@exemplo.example',    '{"nome":"Nova"}'),
   ('e0000000-0000-4000-8000-000000000012', 'authenticated', 'authenticated', 'intrusa@exemplo.example', '{"nome":"Intrusa"}'),
   ('e0000000-0000-4000-8000-000000000013', 'authenticated', 'authenticated', 'tio@exemplo.example',     '{"nome":"Tio"}');
+update auth.users set email_confirmed_at = now() where id::text like 'e0000000-0000-4000-8000-00000000001%';
 
 -- Conta de jogador (US-B07) não vira Guardião
 insert into auth.users (id, aud, role, email, raw_app_meta_data)
@@ -43,7 +44,7 @@ select results_eq($$ select nome from public.guildas $$, array['Guilda Martins']
   'Nova vê só a guilda criada, com o nome sem espaços');
 select results_eq($$ select papel::text from public.guardioes_guildas $$, array['mae'],
   'Nova ficou vinculada com o papel escolhido');
-select throws_ok($$ select public.criar_guilda('', 'mae') $$, '23514', null, 'Nome vazio é recusado');
+select throws_ok($$ select public.criar_guilda('', 'mae') $$, 'P0001', 'nome_invalido', 'Nome vazio é recusado');
 
 select pg_temp.entrar('e0000000-0000-4000-8000-000000000014');
 select throws_ok($$ select public.criar_guilda('Guilda do Jogador', 'outro') $$,
@@ -96,7 +97,7 @@ select pg_temp.entrar('e0000000-0000-4000-8000-000000000012');
 select is_empty($$ select 1 from public.listar_meus_convites() $$, 'Intrusa não vê o convite do tio');
 select throws_ok(
   format('select public.aceitar_convite(%L)', (select valor from t where chave = 'codigo_tio')),
-  'P0001', 'convite_de_outro_email', 'Intrusa não aceita convite de outro e-mail');
+  'P0001', 'convite_nao_encontrado', 'Intrusa não aceita convite de outro e-mail (responde como inexistente)');
 select throws_ok($$ select public.aceitar_convite('ZZZZZZ') $$, 'P0001', 'convite_nao_encontrado', 'Código inexistente');
 
 select pg_temp.entrar('e0000000-0000-4000-8000-000000000013');
