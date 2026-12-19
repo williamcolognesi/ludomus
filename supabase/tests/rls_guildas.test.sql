@@ -2,7 +2,7 @@
 -- Simula o PostgREST: papel `authenticated` + claims do JWT em request.jwt.claims.
 -- Depende do seed (Guilda Souza com UUIDs fixos).
 begin;
-select plan(24);
+select plan(25);
 
 -- ---------------------------------------------------------------------------
 -- Preparação (como postgres): Guilda Martins com um Guardião só
@@ -67,7 +67,9 @@ update public.guildas set nome = 'Hackeada' where id = 'b0000000-0000-4000-8000-
 update public.jogadores set nome = 'Hackeado' where familia_id = 'b0000000-0000-4000-8000-000000000001';
 delete from public.jogadores where familia_id = 'b0000000-0000-4000-8000-000000000001';
 delete from public.guardioes_guildas where familia_id = 'b0000000-0000-4000-8000-000000000001';
-update public.convites set status = 'cancelado' where familia_id = 'b0000000-0000-4000-8000-000000000001';
+select throws_ok(
+  $$ update public.convites set status = 'cancelado' where familia_id = 'b0000000-0000-4000-8000-000000000001' $$,
+  '42501', null, 'Martins não altera convites direto (só por RPC)');
 
 -- Último Guardião não sai
 select throws_ok(
