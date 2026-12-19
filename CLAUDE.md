@@ -1,0 +1,98 @@
+# Ludomus
+
+App de rotina gamificada para famílias com jogadores de 6 a 18 anos (FIAP School · Hackathon Fase 5 da Pós Tech).
+Slogan: "jogue junto, cresça sozinho". Documento completo de requisitos e histórias: `docs/` (divisão da equipe, histórias de usuário e arquitetura).
+
+## Princípio do produto (vale para todo código)
+
+Nada é tirado do jogador. Sem castigo, sem sorteio, sem ranking e sem sequência que zera.
+A recompensa vem do domínio de habilidades, não da quantidade de missões.
+Se uma mudança contrariar isso, pare e pergunte antes de implementar.
+
+## Vocabulário
+
+- **Guilda**: a família. **Guardião**: responsável (mãe, pai, avó, outro). **Jogador**: a criança ou adolescente.
+- Faixas: **até 10 anos** (herói Faísca, tema `kid`) e **11+** (herói Brasa, tema `teen`). Painel web: tema `web`.
+- Missão, estrela do dia, XP, habilidade, moedas, loja, chefe da semana, baú, combinados, autonomia.
+
+## Stack
+
+| Camada | Tecnologia | Papel |
+|---|---|---|
+| App | Flutter (Dart) | App do jogador e Área do Guardião no celular |
+| Web | Next.js (TypeScript, App Router) | Painel do Guardião |
+| Backend | Supabase | Postgres + RLS por guilda, Auth, Storage, Realtime, Edge Functions, Cron |
+
+Projeto Supabase: `slwtpmummxeqvhkxrevm` (região São Paulo).
+
+## Estrutura do repositório
+
+```
+apps/mobile/          Flutter: lib/core/ (cliente Supabase, sessão, fila offline, fuso, rotas, ui) e lib/features/<módulo>/
+apps/web/             Next.js: src/core/ e src/features/<módulo>/
+supabase/migrations/  esquema, RLS e funções das regras
+supabase/functions/   Edge Functions: login por PIN, conexão por QR, rotinas do Cron
+supabase/tests/       testes pgTAP das regras
+supabase/seed.sql     Guilda Souza (Ana, Carlos, Rosa), Lia (até 10) e Theo (11+)
+packages/design-tokens/  tokens em JSON (gera ThemeData do Flutter e variáveis CSS do Next)
+docs/                 requisitos, arquitetura, ADRs
+```
+
+## Regras de arquitetura
+
+1. **Regras do jogo ficam no banco.** Funções SQL chamadas por RPC (ou Edge Functions quando mais complexas):
+   concluir missão, aprovar, devolver com recado, desfazer aprovação, pedir ajuda, estrela do dia, chefe e baú,
+   extrato, autonomia, combinados, troca e cancelamento na loja, corrigir engano.
+   App e web **nunca calculam pontos**; no cliente ficam só validação de formulário, estado da tela e preferências visuais.
+2. **Clean Architecture por módulo** nos dois clientes: presentation → domain ← data.
+   O domínio não conhece Flutter, Next.js nem Supabase; a camada de dados implementa as interfaces do domínio.
+3. **Feature-first:** um módulo não importa outro diretamente; o que é comum vai para `core` ou para os componentes.
+4. **Componentes antes das telas**, todos a partir dos tokens de `packages/design-tokens`. Uma tela com vários estados é
+   um componente só com estados, nunca uma cópia por estado.
+5. Flutter: Riverpod para estado e injeção, modelos com `freezed`. Next.js: Server Components para leitura,
+   TanStack Query no cliente, tipos gerados com `supabase gen types`.
+
+## Regras do Supabase
+
+- **Tudo por migration** (`npx supabase migration new <nome>`). Nunca criar nada só pelo painel.
+- **RLS em toda tabela desde a migration que a cria.** Toda tabela de jogo tem `familia_id`; só lê quem tem vínculo com a guilda.
+- Datas como `timestamptz`; funções e rotinas convertem para `America/Sao_Paulo`.
+- Extrato de moedas é feito de lançamentos, nunca um saldo solto. Lançamento negativo só em: troca na loja,
+  desfazer aprovação (até o fim do dia seguinte) e ajuste por engano com motivo. O saldo nunca fica negativo.
+- Rotinas do Cron sempre idempotentes (rodar de novo não duplica nada).
+- Fotos e áudios de prova em bucket privado por guilda, link assinado, apagados do Storage na validação.
+- **Segredos:** a chave de serviço (service_role / secret) só no servidor e nas Edge Functions. Nunca no Flutter,
+  no Next.js, no repositório ou em logs. Arquivos `.env*` ficam no `.gitignore`.
+
+## Regras de negócio principais
+
+- Estrela do dia: 75% das missões do dia, arredondando, mínimo 1.
+- XP pela dificuldade (fácil 10, média 15, difícil 20, desafio 25); XP nunca diminui.
+- Aprovar duas vezes a mesma missão conta uma vez só; o histórico mostra quem aprovou.
+- Missão com autonomia dá XP e não dá moedas.
+- Chefe da semana: só missões da habilidade do chefe tiram vida; prêmio fixo e anunciado, sem sorteio.
+- Pedir ajuda não muda estado nem pontos.
+
+## Fluxo de trabalho local
+
+```bash
+npx supabase start          # banco local (Docker)
+npx supabase db reset       # aplica migrations + seed
+npx supabase test db        # testes pgTAP
+npx supabase db push        # só depois de testado localmente
+npx supabase gen types typescript --linked > apps/web/src/core/supabase/database.types.ts
+```
+
+## Padrões da equipe
+
+- Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`...).
+- Uma tarefa por história de usuário (US-xxx) no quadro do GitHub; cite a US no commit ou no PR.
+- Decisões de arquitetura como ADR em `docs/adr/`.
+- PR revisado por outra pessoa antes de entrar.
+- Toda regra nova no banco vem com teste pgTAP; todo caso de uso nos clientes, com teste unitário usando repositório falso.
+
+## Acessibilidade (requisito do briefing)
+
+WCAG 2.2 AA: contraste mínimo 4,5:1, área de toque mínima 44 × 44. Flutter: `Semantics` em todo elemento de toque,
+`textScaler` respeitando o sistema, temas de alto contraste e escuro vindos dos tokens, animações que desligam com
+movimento reduzido. Next.js: ARIA, variáveis CSS dos tokens, `prefers-reduced-motion`.
