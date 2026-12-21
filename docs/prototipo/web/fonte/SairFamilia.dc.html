@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Painel do Guardião, sair da guilda</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#5a44b8}a:hover{color:#43328f}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; background: #f6f5fa; font-family: 'Nunito', sans-serif; color: #22202e; padding: 28px 32px 48px">
+<div style="max-width: 640px; margin: 0 auto">
+<a href="Tutores.dc.html" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 15px; font-weight: 900; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Voltar para Guardiões</a>
+<div style="margin-top: 8px; background: #fff; border: 1px solid #e7e4f0; border-radius: 24px; padding: 28px 30px">
+<sc-if value="{{form}}" hint-placeholder-val="{{ true }}">
+<span style="width: 52px; height: 52px; border-radius: 16px; background: #fde8e6; color: #a12f2a; display: grid; place-items: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9.5 17h-19zM12 10v4M12 17h.01"/></svg></span>
+<h1 style="margin: 14px 0 0; font-size: 28px; font-weight: 900; line-height: 1.15">Sair da Guilda Souza?</h1>
+<p style="margin: 6px 0 0; font-size: 16px; font-weight: 600; color: #4d4866; line-height: 1.5">Você deixa de ver a Lia e o Theo e para de receber os alertas deles.</p>
+<sc-if value="{{temOutros}}" hint-placeholder-val="{{ true }}">
+<h2 style="margin: 22px 0 0; font-size: 16px; font-weight: 900">O que acontece</h2>
+<ul style="list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 700; color: #4d4866; line-height: 1.4"><li style="display: flex; gap: 10px; align-items: flex-start"><span style="width: 6px; height: 6px; margin-top: 9px; flex: none; border-radius: 50%; background: #a12f2a"></span><span>A Lia, o Theo, as missões e o histórico continuam com o Carlos e a Rosa</span></li><li style="display: flex; gap: 10px; align-items: flex-start"><span style="width: 6px; height: 6px; margin-top: 9px; flex: none; border-radius: 50%; background: #a12f2a"></span><span>No histórico, o que você fez aparece como “Ex-Guardião”</span></li><li style="display: flex; gap: 10px; align-items: flex-start"><span style="width: 6px; height: 6px; margin-top: 9px; flex: none; border-radius: 50%; background: #a12f2a"></span><span>Seu PIN e os aparelhos que você conectou nesta guilda são removidos</span></li><li style="display: flex; gap: 10px; align-items: flex-start"><span style="width: 6px; height: 6px; margin-top: 9px; flex: none; border-radius: 50%; background: #a12f2a"></span><span>Você continua na Guilda Martins com a mesma conta</span></li></ul>
+<label style="margin-top: 18px; display: flex; align-items: flex-start; gap: 10px; font-size: 15px; font-weight: 800; cursor: pointer; min-height: 44px"><input type="checkbox" checked="{{ok}}" onChange="{{toggle}}" style="width: 22px; height: 22px; margin: 1px 0 0; flex: none; accent-color: #a12f2a">Entendi. Para voltar, alguém da Guilda Souza precisa me convidar de novo.</label>
+<div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px"><button onClick="{{go}}" disabled="{{cant}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; padding: 0 22px; border-radius: 999px; font: inherit; font-size: 16px; font-weight: 900; cursor: pointer; text-decoration: none; box-sizing: border-box; border: none; background: {{bg}}; color: #fff">Sair da Guilda Souza</button><a href="Tutores.dc.html" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; padding: 0 22px; border-radius: 999px; font: inherit; font-size: 16px; font-weight: 900; cursor: pointer; text-decoration: none; box-sizing: border-box; border: 1px solid #dcd8e8; background: #fff; color: #22202e">Cancelar</a></div>
+</sc-if>
+<sc-if value="{{ultimo}}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 18px; background: #fff4cf; border-radius: 16px; padding: 14px 16px; font-size: 15px; font-weight: 700; color: #4d3a00; line-height: 1.5"><b>Você é o único Guardião desta guilda.</b> Uma guilda não pode ficar sem ninguém cuidando dos jogadores. Antes de sair, convide outra pessoa ou exclua a guilda e os dados dela.</div>
+<div style="margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px"><a href="TutoresConvidar.dc.html" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; padding: 0 22px; border-radius: 999px; font: inherit; font-size: 16px; font-weight: 900; cursor: pointer; text-decoration: none; box-sizing: border-box; border: none; background: #6a52c4; color: #fff">Convidar Guardião</a><a href="Tutores.dc.html" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; padding: 0 22px; border-radius: 999px; font: inherit; font-size: 16px; font-weight: 900; cursor: pointer; text-decoration: none; box-sizing: border-box; border: 1px solid #e8a39d; background: #fff; color: #a12f2a">Excluir a guilda e os dados</a></div>
+</sc-if>
+</sc-if>
+<sc-if value="{{feito}}" hint-placeholder-val="{{ false }}"><div role="status">
+<span style="width: 52px; height: 52px; border-radius: 16px; background: #e8f5e1; color: #2c5a21; display: grid; place-items: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+<h1 style="margin: 14px 0 0; font-size: 28px; font-weight: 900">Você saiu da Guilda Souza</h1>
+<p style="margin: 6px 0 0; font-size: 16px; font-weight: 600; color: #4d4866; line-height: 1.5">O Carlos e a Rosa receberam um aviso. Seu painel agora abre na Guilda Martins.</p>
+<a href="Painel.dc.html" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; padding: 0 22px; border-radius: 999px; font: inherit; font-size: 16px; font-weight: 900; cursor: pointer; text-decoration: none; box-sizing: border-box; margin-top: 18px; border: none; background: #6a52c4; color: #fff">Ir para a Guilda Martins</a>
+</div></sc-if>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"unico": {"editor": "int", "default": 0, "min": 0, "max": 1, "section": "Sair da família (1 = único responsável)"}, "$preview": {"width": 1440, "height": 900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state || {}; const ok = !!st.ok; const ultimo = Number(this.props.unico ?? 0) === 1;
+    return { ok, toggle: () => this.setState({ ok: !ok }), cant: !ok, bg: (ok) ? '#a12f2a' : '#d9b3b0', go: () => { if (ok) this.setState({ feito: true }); }, feito: !!st.feito, form: !st.feito, ultimo, temOutros: !ultimo };
+  }
+}
+</script>
+</body>
+</html>

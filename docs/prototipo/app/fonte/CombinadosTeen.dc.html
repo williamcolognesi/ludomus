@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combinados da guilda, 11 anos ou mais</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#5a44b8}a:hover{color:#43328f}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #f6f5fa; font-family: 'Nunito', sans-serif; color: #22202e; position: relative; overflow: hidden">
+
+<div style="display: flex; align-items: center; gap: 10px; padding: 18px 20px 10px">
+<a href="Teen.dc.html" aria-label="Voltar para o Meu dia" style="width: 40px; height: 40px; border-radius: 50%; background: #fff; border: 1px solid #e7e4f0; display: grid; place-items: center; color: #22202e"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+<h1 style="margin: 0; font-size: 22px; font-weight: 800">Combinados da guilda</h1>
+</div>
+<p style="margin: 0 20px; font-size: 14px; font-weight: 600; color: #66627a; line-height: 1.45">Combinados que a gente fez junto. Você sempre sabe, antes, o que acontece se não der certo.</p>
+
+<ul style="list-style: none; margin: 14px 20px 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{items}}" as="c" hint-placeholder-count="3"><li style="background: #fff; border: 1px solid #e7e4f0; border-radius: 20px; padding: 12px 14px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="width: 38px; height: 38px; flex: none; border-radius: 12px; background: #ece8fb; color: #5a44b8; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{c.d}}"/></svg></span>
+<h2 style="margin: 0; font-size: 16px; font-weight: 800; line-height: 1.25">{{c.t}}</h2>
+</div>
+<sc-if value="{{c.changed}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 8px; background: #e3f2fd; border-radius: 14px; padding: 8px 10px; font-size: 13px; font-weight: 700; color: #1f5582; line-height: 1.4"><b>Mudou hoje.</b> {{c.changeTxt}}</div></sc-if>
+<sc-if value="{{c.paused}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 8px; background: #fff1c2; border-radius: 14px; padding: 8px 10px; font-size: 13px; font-weight: 700; color: #6b4a00; line-height: 1.4"><b>Pausado.</b> {{c.pauseTxt}}</div></sc-if>
+<div style="margin-top: 8px; background: #f6f5fa; border-radius: 14px; padding: 8px 10px">
+<div style="font-size: 12px; font-weight: 800; color: #66627a">Se não der certo</div>
+<div style="font-size: 14px; font-weight: 700; line-height: 1.4; margin-top: 1px">{{c.then}}</div>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px">
+<span style="font-size: 12px; font-weight: 700; color: #66627a">{{c.who}}</span>
+<sc-if value="{{c.canAsk}}" hint-placeholder-val="{{ true }}"><button onClick="{{c.ask}}" style="flex: none; white-space: nowrap; height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #cfc4f5; background: #fff; color: #43328f; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer">Quero conversar</button></sc-if>
+<sc-if value="{{c.sent}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 12px; font-weight: 800; color: #5a44b8">Na próxima reunião</span></sc-if>
+</div>
+</li></sc-for>
+</ul>
+
+<div aria-live="polite" style="margin: 12px 20px 0; font-size: 13px; font-weight: 700; color: #5a44b8; line-height: 1.4">{{msg}}</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const C = [
+      { id: 'cel', t: 'Celular carregando fora do quarto às 22h', then: 'No dia seguinte, a gente revê juntos o horário e onde o celular dorme.', who: 'Combinado na reunião de família · 7 de dez', d: 'M7 3h10v18H7zM11 18h2' },
+      { id: 'licao', t: 'Lição antes do videogame', then: 'O videogame começa depois que a lição do dia estiver pronta, mesmo que mais tarde.', who: 'Com o pai · 10 de dez', d: 'M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2M8 7h7' },
+      { id: 'louca', paused: true, pauseTxt: 'Nas férias este combinado não vale. A mãe avisa quando voltar.', t: 'Louça do jantar lavada até as 21h', then: 'Lava antes de dormir. Se ficar apertado, pede ajuda e a gente divide.', who: 'Com a mãe · 12 de dez', d: 'M4 12h16M6 12a6 6 0 0 0 12 0M9 8c0-2 1-3 3-3s3 1 3 3' }
+    ];
+    const st = this.state || {};
+    const sent = st.sent || ['licao'];
+    const items = C.map(c => ({ ...c, changed: !!c.changed, changeTxt: c.changeTxt || '', paused: !!c.paused, pauseTxt: c.pauseTxt || '', sent: sent.includes(c.id), canAsk: !sent.includes(c.id) && !c.paused, ask: () => this.setState({ sent: sent.concat(c.id), msg: 'Seu Guardião recebeu. Enquanto vocês não conversam, o combinado continua como está.' }) }));
+    return { items, msg: st.msg || '' };
+  }
+}
+</script>
+</body>
+</html>
