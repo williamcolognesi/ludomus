@@ -91,14 +91,14 @@ Função auxiliar `meu_jogador_id()`: devolve o `jogador_id` do JWT **só se** `
 
 ## 6. Modelo de dados
 
-Todas as tabelas de jogo têm `familia_id` e RLS desde a migration que as cria.
+Todas as tabelas de jogo têm `guilda_id` e RLS desde a migration que as cria.
 
 ### 6.1 `missoes` (o cadastro)
 
 | Coluna | Tipo | Regra |
 |---|---|---|
 | id | uuid PK | |
-| familia_id | uuid → guildas | |
+| guilda_id | uuid → guildas | |
 | titulo | text | 1 a 60 caracteres |
 | icone | text | 1 a 30 caracteres |
 | habilidade | text → habilidades.codigo | padrão `cuidado` |
@@ -117,14 +117,14 @@ Todas as tabelas de jogo têm `familia_id` e RLS desde a migration que as cria.
 
 ### 6.2 `missoes_jogadores` ("para quem")
 
-`(missao_id, jogador_id)` PK, `familia_id`. O jogador precisa ser da mesma guilda da missão.
+`(missao_id, jogador_id)` PK, `guilda_id`. O jogador precisa ser da mesma guilda da missão.
 
 ### 6.3 `missoes_dia` (ocorrências)
 
 | Coluna | Tipo | Regra |
 |---|---|---|
 | id | uuid PK | |
-| familia_id, missao_id, jogador_id | | |
+| guilda_id, missao_id, jogador_id | | |
 | data | date | dia em São Paulo |
 | titulo, icone, habilidade, periodo, horario, confirmacao | cópia da missão | o histórico mostra o que valia naquele dia |
 | xp, moedas | int | cópia, calculada pelo banco na geração |
@@ -142,13 +142,13 @@ pode ser concluída a qualquer momento, com os valores copiados naquele dia. Exc
 
 ### 6.4 `lancamentos_moedas` (extrato)
 
-`id, familia_id, jogador_id, valor (int ≠ 0), tipo (enum, nesta etapa só 'missao'), ocorrencia_id, criado_por, criado_em`.
+`id, guilda_id, jogador_id, valor (int ≠ 0), tipo (enum, nesta etapa só 'missao'), ocorrencia_id, criado_por, criado_em`.
 Única por `ocorrencia_id` quando `tipo = 'missao'`: garante crédito uma vez só, mesmo com aprovação dupla ou concorrente.
 Nesta etapa `valor > 0` sempre; missão com 0 moedas não gera lançamento.
 
 ### 6.5 `lancamentos_xp`
 
-`id, familia_id, jogador_id, habilidade, xp (int > 0), ocorrencia_id (única), criado_em`.
+`id, guilda_id, jogador_id, habilidade, xp (int > 0), ocorrencia_id (única), criado_em`.
 
 ### 6.6 `semanas_geradas` (controle da geração)
 
@@ -214,7 +214,7 @@ como nas RPCs de convites.
 
 ## 8. Segurança (RLS)
 
-- Guardião (`eh_guardiao(familia_id)`): lê tudo da guilda; altera **só** por RPC (sem insert/update/delete direto).
+- Guardião (`eh_guardiao(guilda_id)`): lê tudo da guilda; altera **só** por RPC (sem insert/update/delete direto).
 - Jogador (`meu_jogador_id()`): lê só as próprias ocorrências, lançamentos, XP, o próprio cadastro em `jogadores`,
   e as missões ligadas a ele. Nunca lê dados de outro jogador, nem da mesma guilda.
 - Jogador também lê **nome e papel dos Guardiões da própria guilda** (`guardioes` e `guardioes_guildas`), para o app
