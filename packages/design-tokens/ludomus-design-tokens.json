@@ -1,0 +1,131 @@
+{
+  "$description": "Ludomus · tokens de design extraídos do protótipo (dez/2026). Base para packages/design-tokens. Tema 'kid' = Faísca (até 10 anos), 'teen' = Brasa (11+), 'web' = Painel do Guardião.",
+  "font": {
+    "family": "Nunito",
+    "fallback": "sans-serif",
+    "weight": {
+      "regular": 600,
+      "bold": 700,
+      "extrabold": 800,
+      "black": 900
+    },
+    "size": {
+      "xs": 11,
+      "sm": 12,
+      "md": 13,
+      "base": 14,
+      "lg": 15,
+      "xl": 16,
+      "2xl": 18,
+      "3xl": 20,
+      "4xl": 22,
+      "5xl": 26,
+      "display": 30
+    },
+    "$note": "Tamanhos em px lógicos (dp no Flutter). No app, títulos e botões usam 800; no painel, títulos usam 900."
+  },
+  "radius": {
+    "sm": 5,
+    "md": 10,
+    "lg": 14,
+    "xl": 16,
+    "2xl": 20,
+    "3xl": 22,
+    "sheet": 28,
+    "pill": 999
+  },
+  "space": {
+    "1": 3,
+    "2": 4,
+    "3": 6,
+    "4": 8,
+    "5": 10,
+    "6": 12,
+    "7": 14,
+    "8": 20,
+    "9": 24
+  },
+  "size": {
+    "appFrame": {
+      "width": 390,
+      "height": 844
+    },
+    "webFrame": {
+      "width": 1440
+    },
+    "webSidebar": {
+      "min": 240,
+      "max": 260
+    }
+  },
+  "color": {
+    "kid": {
+      "background": "#fbf8f3",
+      "surface": "#ffffff",
+      "border": "#efe7da",
+      "text": "#2f2a26",
+      "textMuted": "#6f6760",
+      "primary": "#5bb34a",
+      "primaryDark": "#3d7a2e",
+      "primarySoft": "#e8f5e1",
+      "primarySofter": "#f2faee",
+      "accent": "#9be07f",
+      "onPrimary": "#ffffff"
+    },
+    "teen": {
+      "background": "#f6f5fa",
+      "surface": "#ffffff",
+      "border": "#e7e4f0",
+      "text": "#22202e",
+      "textMuted": "#66627a",
+      "primary": "#6a52c4",
+      "primaryDark": "#5a44b8",
+      "primarySoft": "#ece8fb",
+      "primarySofter": "#f1eefc",
+      "accent": "#9b80ec",
+      "mint": "#7fe0c4",
+      "mintSoft": "#c9f1ec",
+      "onPrimary": "#ffffff"
+    },
+    "web": {
+      "background": "#f6f5fa",
+      "surface": "#ffffff",
+      "surfaceAlt": "#f0eef5",
+      "border": "#e7e4f0",
+      "text": "#22202e",
+      "textMuted": "#66627a",
+      "textSecondary": "#4d4866",
+      "primary": "#6a52c4",
+      "primaryDark": "#5a44b8",
+      "primarySoft": "#ece8fb",
+      "accent": "#9b80ec",
+      "playerKid": "#5bb34a",
+      "playerKidSoft": "#e8f5e1",
+      "playerKidText": "#3d7a2e",
+      "playerTeen": "#6a52c4",
+      "$note": "No painel, roxo é a cor de ação; verde e roxo claro identificam o jogador (Faísca ou Brasa).",
+      "primaryStrong": "#43328f"
+    },
+    "reward": {
+      "star": "#ffd23f",
+      "coin": "#ffc93c",
+      "coinDark": "#f2a900",
+      "goldText": "#8a5d00",
+      "goldSoft": "#fff1c9",
+      "goldSofter": "#fff6dc"
+    },
+    "status": {
+      "danger": "#e05a3a",
+      "dangerText": "#8f2c26",
+      "dangerSoft": "#fde8e6",
+      "info": "#1f5fa8",
+      "infoSoft": "#e3efff",
+      "$note": "info = pedido recusado na loja (azul, sem tom de erro)."
+    },
+    "hero": {
+      "faiscaOutline": "#4a3328",
+      "brasaOutline": "#262626",
+      "$note": "Contorno dos dragões; as ilustrações completas estão nos PNGs/HTML."
+    }
+  }
+}
