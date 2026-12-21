@@ -1,0 +1,182 @@
+import '../../../core/sessao/faixa.dart';
+import '../../../core/tempo/fuso.dart';
+import '../domain/entidades/dia.dart';
+import '../domain/entidades/missao.dart';
+import '../domain/repositorios/meu_dia_repository.dart';
+
+/// Dados de exemplo iguais ao protótipo (Guilda Souza: Lia e Theo), no mesmo
+/// formato que o banco vai devolver. Usado até a US-B03 (missões) existir.
+///
+/// Aqui as regras são uma imitação simples só para a tela reagir. As regras
+/// de verdade (estrela do dia, chefe, moedas) ficam no servidor.
+class MeuDiaRepositoryFake implements MeuDiaRepository {
+  MeuDiaRepositoryFake({this.atraso = const Duration(milliseconds: 300)}) {
+    _dias['lia'] = _lia();
+    _dias['theo'] = _theo();
+  }
+
+  /// Simula a espera da rede.
+  final Duration atraso;
+  final Map<String, Dia> _dias = {};
+
+  @override
+  Future<Dia> carregarDia(String jogadorId) async {
+    await Future<void>.delayed(atraso);
+    return _dia(jogadorId);
+  }
+
+  @override
+  Future<Dia> concluirMissao({required String jogadorId, required String missaoId}) async {
+    await Future<void>.delayed(atraso);
+    final dia = _dia(jogadorId);
+    final missao = dia.missoes.firstWhere((m) => m.id == missaoId);
+    if (!missao.pendente) return dia;
+
+    // Missão com prova espera o Guardião; sem prova, conta na hora.
+    final precisaGuardiao = missao.prova != Prova.nenhuma;
+    final novoStatus = precisaGuardiao ? StatusMissao.esperandoGuardiao : StatusMissao.feita;
+    final missoes = [for (final m in dia.missoes) m.id == missaoId ? m.copyWith(status: novoStatus) : m];
+
+    var atualizado = dia.copyWith(missoes: missoes);
+    if (!precisaGuardiao) {
+      final feitas = dia.estrela.feitas + 1;
+      final ganhou = feitas >= dia.estrela.meta;
+      final chefe = dia.chefe;
+      atualizado = atualizado.copyWith(
+        moedas: dia.moedas + missao.moedas,
+        estrelas: dia.estrelas + (ganhou && !dia.estrela.ganhou ? 1 : 0),
+        estrela: EstrelaDoDia(feitas: feitas, meta: dia.estrela.meta, ganhou: ganhou),
+        chefe: chefe != null && missao.contaParaChefe
+            ? Chefe(nome: chefe.nome, habilidade: chefe.habilidade, vida: chefe.vida - 1, vidaTotal: chefe.vidaTotal)
+            : null,
+      );
+    }
+    return _dias[jogadorId] = atualizado;
+  }
+
+  @override
+  Future<Dia> pedirAjuda({required String jogadorId, required String missaoId, required int etapa}) async {
+    await Future<void>.delayed(atraso);
+    return _dias[jogadorId] = _dia(jogadorId).copyWith(ajuda: PedidoDeAjuda(missaoId: missaoId, etapa: etapa));
+  }
+
+  @override
+  Future<Dia> retomarMissao({required String jogadorId}) async {
+    await Future<void>.delayed(atraso);
+    return _dias[jogadorId] = _dia(jogadorId).copyWith(limparAjuda: true);
+  }
+
+  Dia _dia(String jogadorId) {
+    final dia = _dias[jogadorId];
+    if (dia == null) throw StateError('O jogador "$jogadorId" não existe nos dados de exemplo.');
+    return dia;
+  }
+
+  static Dia _lia() => Dia(
+        jogadorId: 'lia',
+        jogadorNome: 'Lia',
+        faixa: Faixa.kid,
+        data: agoraEmBrasilia(),
+        estrelas: 12,
+        moedas: 240,
+        novidades: 4,
+        estrela: const EstrelaDoDia(feitas: 1, meta: 3, ganhou: false),
+        chefe: const Chefe(nome: 'Cogumelo do Depois', habilidade: 'Cuidado', vida: 4, vidaTotal: 6),
+        missoes: const [
+          Missao(
+            id: 'lia-dentes',
+            titulo: 'Escovar os dentes',
+            icone: IconeMissao.dentes,
+            periodo: Periodo.manha,
+            etapas: 2,
+            minutos: 3,
+            moedas: 5,
+            status: StatusMissao.feita,
+            contaParaChefe: true,
+          ),
+          Missao(
+            id: 'lia-cama',
+            titulo: 'Arrumar a cama',
+            icone: IconeMissao.cama,
+            periodo: Periodo.manha,
+            etapas: 3,
+            minutos: 5,
+            prova: Prova.foto,
+            moedas: 10,
+          ),
+          Missao(
+            id: 'lia-mochila',
+            titulo: 'Arrumar a mochila',
+            icone: IconeMissao.mochila,
+            periodo: Periodo.manha,
+            etapas: 3,
+            minutos: 5,
+            moedas: 10,
+          ),
+          Missao(
+            id: 'lia-plantas',
+            titulo: 'Regar as plantas',
+            icone: IconeMissao.planta,
+            periodo: Periodo.tarde,
+            etapas: 2,
+            minutos: 5,
+            moedas: 10,
+            contaParaChefe: true,
+          ),
+          Missao(
+            id: 'lia-brinquedos',
+            titulo: 'Guardar os brinquedos',
+            icone: IconeMissao.brinquedos,
+            periodo: Periodo.noite,
+            etapas: 2,
+            minutos: 10,
+            moedas: 10,
+          ),
+        ],
+      );
+
+  static Dia _theo() => Dia(
+        jogadorId: 'theo',
+        jogadorNome: 'Theo',
+        faixa: Faixa.teen,
+        data: agoraEmBrasilia(),
+        estrelas: 18,
+        moedas: 310,
+        novidades: 2,
+        estrela: const EstrelaDoDia(feitas: 1, meta: 3, ganhou: false),
+        chefe: const Chefe(nome: 'Cogumelo do Depois', habilidade: 'Ordem', vida: 5, vidaTotal: 6),
+        missoes: const [
+          Missao(
+            id: 'theo-cama',
+            titulo: 'Arrumar a cama',
+            icone: IconeMissao.cama,
+            periodo: Periodo.manha,
+            etapas: 2,
+            minutos: 5,
+            moedas: 10,
+            status: StatusMissao.feita,
+            contaParaChefe: true,
+          ),
+          Missao(
+            id: 'theo-leitura',
+            titulo: 'Ler 10 páginas',
+            icone: IconeMissao.livro,
+            periodo: Periodo.tarde,
+            etapas: 1,
+            minutos: 20,
+            prova: Prova.frase,
+            moedas: 15,
+          ),
+          Missao(
+            id: 'theo-mochila',
+            titulo: 'Organizar a mochila',
+            icone: IconeMissao.mochila,
+            periodo: Periodo.noite,
+            etapas: 3,
+            minutos: 10,
+            moedas: 10,
+            contaParaChefe: true,
+          ),
+        ],
+      );
+}

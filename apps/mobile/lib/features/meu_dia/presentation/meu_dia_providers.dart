@@ -1,0 +1,54 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/sessao/sessao_jogador.dart';
+import '../data/meu_dia_repository_fake.dart';
+import '../domain/casos_de_uso/casos_de_uso_meu_dia.dart';
+import '../domain/entidades/dia.dart';
+import '../domain/repositorios/meu_dia_repository.dart';
+
+/// Injeção da camada de dados. Quando a US-B03 sair, troque por
+/// `MeuDiaRepositorySupabase` aqui, sem mexer nas telas.
+final meuDiaRepositoryProvider = Provider<MeuDiaRepository>((ref) => MeuDiaRepositoryFake());
+
+final carregarDiaProvider = Provider((ref) => CarregarDia(ref.watch(meuDiaRepositoryProvider)));
+final concluirMissaoProvider = Provider((ref) => ConcluirMissao(ref.watch(meuDiaRepositoryProvider)));
+final pedirAjudaProvider = Provider((ref) => PedirAjuda(ref.watch(meuDiaRepositoryProvider)));
+final retomarMissaoProvider = Provider((ref) => RetomarMissao(ref.watch(meuDiaRepositoryProvider)));
+
+/// Estado da tela Meu dia do jogador ativo.
+class MeuDiaNotifier extends AsyncNotifier<Dia> {
+  @override
+  Future<Dia> build() {
+    final jogador = ref.watch(sessaoJogadorProvider);
+    if (jogador == null) throw StateError('Nenhum jogador entrou no app.');
+    return ref.watch(carregarDiaProvider).call(jogador.id);
+  }
+
+  String? get _jogadorId => ref.read(sessaoJogadorProvider)?.id;
+
+  Future<void> concluir(String missaoId) => _acao(
+        (id) => ref.read(concluirMissaoProvider).call(jogadorId: id, missaoId: missaoId),
+      );
+
+  Future<void> pedirAjuda(String missaoId, {int etapa = 1}) => _acao(
+        (id) => ref.read(pedirAjudaProvider).call(jogadorId: id, missaoId: missaoId, etapa: etapa),
+      );
+
+  Future<void> retomar() => _acao((id) => ref.read(retomarMissaoProvider).call(jogadorId: id));
+
+  /// Mantém o dia na tela enquanto a ação roda; se der erro, volta ao anterior
+  /// e repassa o erro para a tela avisar.
+  Future<void> _acao(Future<Dia> Function(String jogadorId) fazer) async {
+    final id = _jogadorId;
+    if (id == null) return;
+    final anterior = state;
+    try {
+      state = AsyncData(await fazer(id));
+    } catch (e) {
+      state = anterior;
+      rethrow;
+    }
+  }
+}
+
+final meuDiaProvider = AsyncNotifierProvider<MeuDiaNotifier, Dia>(MeuDiaNotifier.new);

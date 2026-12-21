@@ -1,0 +1,77 @@
+// GERADO por tool/gerar_tokens.dart a partir de
+// packages/design-tokens/ludomus-design-tokens.json. Não edite à mão.
+
+import 'package:flutter/painting.dart';
+
+abstract final class LmTokens {
+  static const String fontFamily = 'Nunito';
+  static const double fontSizeXs = 11.0;
+  static const double fontSizeSm = 12.0;
+  static const double fontSizeMd = 13.0;
+  static const double fontSizeBase = 14.0;
+  static const double fontSizeLg = 15.0;
+  static const double fontSizeXl = 16.0;
+  static const double fontSize2xl = 18.0;
+  static const double fontSize3xl = 20.0;
+  static const double fontSize4xl = 22.0;
+  static const double fontSize5xl = 26.0;
+  static const double fontSizeDisplay = 30.0;
+  static const FontWeight weightRegular = FontWeight.w600;
+  static const FontWeight weightBold = FontWeight.w700;
+  static const FontWeight weightExtrabold = FontWeight.w800;
+  static const FontWeight weightBlack = FontWeight.w900;
+  static const double radiusSm = 5.0;
+  static const double radiusMd = 10.0;
+  static const double radiusLg = 14.0;
+  static const double radiusXl = 16.0;
+  static const double radius2xl = 20.0;
+  static const double radius3xl = 22.0;
+  static const double radiusSheet = 28.0;
+  static const double radiusPill = 999.0;
+  static const double space1 = 3.0;
+  static const double space2 = 4.0;
+  static const double space3 = 6.0;
+  static const double space4 = 8.0;
+  static const double space5 = 10.0;
+  static const double space6 = 12.0;
+  static const double space7 = 14.0;
+  static const double space8 = 20.0;
+  static const double space9 = 24.0;
+  static const Color kidBackground = Color(0xFFFBF8F3);
+  static const Color kidSurface = Color(0xFFFFFFFF);
+  static const Color kidBorder = Color(0xFFEFE7DA);
+  static const Color kidText = Color(0xFF2F2A26);
+  static const Color kidTextMuted = Color(0xFF6F6760);
+  static const Color kidPrimary = Color(0xFF5BB34A);
+  static const Color kidPrimaryDark = Color(0xFF3D7A2E);
+  static const Color kidPrimarySoft = Color(0xFFE8F5E1);
+  static const Color kidPrimarySofter = Color(0xFFF2FAEE);
+  static const Color kidAccent = Color(0xFF9BE07F);
+  static const Color kidOnPrimary = Color(0xFFFFFFFF);
+  static const Color teenBackground = Color(0xFFF6F5FA);
+  static const Color teenSurface = Color(0xFFFFFFFF);
+  static const Color teenBorder = Color(0xFFE7E4F0);
+  static const Color teenText = Color(0xFF22202E);
+  static const Color teenTextMuted = Color(0xFF66627A);
+  static const Color teenPrimary = Color(0xFF6A52C4);
+  static const Color teenPrimaryDark = Color(0xFF5A44B8);
+  static const Color teenPrimarySoft = Color(0xFFECE8FB);
+  static const Color teenPrimarySofter = Color(0xFFF1EEFC);
+  static const Color teenAccent = Color(0xFF9B80EC);
+  static const Color teenMint = Color(0xFF7FE0C4);
+  static const Color teenMintSoft = Color(0xFFC9F1EC);
+  static const Color teenOnPrimary = Color(0xFFFFFFFF);
+  static const Color rewardStar = Color(0xFFFFD23F);
+  static const Color rewardCoin = Color(0xFFFFC93C);
+  static const Color rewardCoinDark = Color(0xFFF2A900);
+  static const Color rewardGoldText = Color(0xFF8A5D00);
+  static const Color rewardGoldSoft = Color(0xFFFFF1C9);
+  static const Color rewardGoldSofter = Color(0xFFFFF6DC);
+  static const Color statusDanger = Color(0xFFE05A3A);
+  static const Color statusDangerText = Color(0xFF8F2C26);
+  static const Color statusDangerSoft = Color(0xFFFDE8E6);
+  static const Color statusInfo = Color(0xFF1F5FA8);
+  static const Color statusInfoSoft = Color(0xFFE3EFFF);
+  static const Color heroFaiscaOutline = Color(0xFF4A3328);
+  static const Color heroBrasaOutline = Color(0xFF262626);
+}

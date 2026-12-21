@@ -1,30 +1,37 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ludomus/app.dart';
+import 'package:ludomus/features/meu_dia/data/meu_dia_repository_fake.dart';
+import 'package:ludomus/features/meu_dia/presentation/meu_dia_providers.dart';
 
-import 'package:ludomus/main.dart';
+Widget _app() => ProviderScope(
+      overrides: [
+        meuDiaRepositoryProvider.overrideWithValue(MeuDiaRepositoryFake(atraso: Duration.zero)),
+      ],
+      child: const LudomusApp(),
+    );
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('A Lia entra e vê o Meu dia com a estrela do dia', (tester) async {
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.tap(find.text('Lia'));
+    await tester.pumpAndSettle();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    expect(find.text('Olá, Lia!'), findsOneWidget);
+    expect(find.text('Faltam 2 missões para a estrela do dia.'), findsOneWidget);
+    expect(find.text('Cogumelo do Depois'), findsOneWidget);
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('O Theo vê o texto da versão 11+', (tester) async {
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Theo'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('E aí, Theo?'), findsOneWidget);
   });
 }
