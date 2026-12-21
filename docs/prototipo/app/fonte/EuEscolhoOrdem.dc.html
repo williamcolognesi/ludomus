@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Eu escolho a ordem, até 10 anos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&amp;family=Lexend:wght@400;600;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #fbf8f3; font-family: 'Nunito', sans-serif; color: #2f2a26; position: relative; overflow: hidden; display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; gap: 10px; padding: 14px 16px 6px">
+<a href="Main.dc.html" aria-label="Voltar para o Meu dia" style="width: 44px; height: 44px; flex: none; border-radius: 50%; background: #fff; border: 1px solid #efe7da; color: #2f2a26; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+<div style="font-size: 13px; font-weight: 800; color: #3d7a2e">Eu escolho · Noite</div>
+</div>
+<h1 style="margin: 10px 20px 0; font-size: 26px; font-weight: 900; line-height: 1.15">Em que ordem você quer fazer?</h1>
+<p style="margin: 6px 20px 0; font-size: 15px; font-weight: 700; color: #6f6760">Use as setas. A primeira vira a atividade em destaque.</p>
+<ol aria-label="Ordem das atividades" style="list-style: none; margin: 18px 20px 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{items}}" as="i" hint-placeholder-count="3"><li style="display: flex; align-items: center; gap: 12px; background: #fff; border: 2px solid {{i.border}}; border-radius: 22px; padding: 12px 12px 12px 14px">
+<span style="width: 34px; height: 34px; flex: none; border-radius: 50%; background: {{i.numBg}}; color: {{i.numFg}}; display: grid; place-items: center; font-size: 17px; font-weight: 900">{{i.n}}</span>
+<span style="width: 52px; height: 52px; flex: none; border-radius: 16px; background: #e8f5e1; color: #3d7a2e; display: grid; place-items: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{i.d}}"/></svg></span>
+<span style="flex: 1; min-width: 0; font-size: 17px; font-weight: 900; line-height: 1.2">{{i.t}}</span>
+<span style="display: flex; flex-direction: column; gap: 4px">
+<button onClick="{{i.up}}" disabled="{{i.first}}" aria-label="Subir {{i.t}}" style="width: 44px; height: 40px; border-radius: 12px; border: 1px solid #efe7da; background: {{i.upBg}}; color: {{i.upFg}}; display: grid; place-items: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+<button onClick="{{i.down}}" disabled="{{i.last}}" aria-label="Descer {{i.t}}" style="width: 44px; height: 40px; border-radius: 12px; border: 1px solid #efe7da; background: {{i.downBg}}; color: {{i.downFg}}; display: grid; place-items: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+</span>
+</li></sc-for>
+</ol>
+<p aria-live="polite" style="margin: 14px 20px 0; font-size: 14px; font-weight: 800; color: #3d7a2e">{{live}}</p>
+<div style="margin-top: auto; padding: 12px 20px 24px">
+<sc-if value="{{notSaved}}" hint-placeholder-val="{{ true }}"><button onClick="{{save}}" style="width: 100%; height: 56px; border-radius: 999px; border: none; background: #5bb34a; color: #fff; font: inherit; font-size: 17px; font-weight: 900; cursor: pointer">Pronto, essa é a minha ordem</button></sc-if>
+<sc-if value="{{saved}}" hint-placeholder-val="{{ false }}"><div role="status" style="background: #e8f5e1; border-radius: 18px; padding: 14px 16px; font-size: 15px; font-weight: 800; color: #2c5a21; line-height: 1.4">Combinado! Primeiro: {{firstT}}. Você pode mudar a ordem até começar.</div><a href="Main.dc.html" style="margin-top: 10px; height: 52px; border-radius: 999px; background: #5bb34a; color: #fff; text-decoration: none; display: grid; place-items: center; font-size: 16px; font-weight: 900">Voltar para o Meu dia</a></sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state || {};
+    const T = { box: { t: 'Guardar os brinquedos', d: 'M4 9h16v11H4zM3 5h18v4H3zM10 13h4' }, bath: { t: 'Tomar banho', d: 'M4 12h16v3a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM6 12V6a2 2 0 0 1 4 0M8 20l-1 2M16 20l1 2' }, pajama: { t: 'Vestir o pijama', d: 'M8 3h8l3 4-3 2v12H8V9L5 7zM12 3v4' } };
+    const order = st.order || ['bath', 'box', 'pajama'];
+    const mv = (i, dir) => { const o = order.slice(); const j = i + dir; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; this.setState({ order: o, saved: false, live: T[o[j]].t + ' agora é a número ' + (j + 1) + '.' }); };
+    const items = order.map((k, i) => ({ ...T[k], n: i + 1, first: i === 0, last: i === order.length - 1, border: i === 0 ? '#5bb34a' : '#efe7da', numBg: i === 0 ? '#5bb34a' : '#f3efe8', numFg: i === 0 ? '#fff' : '#2f2a26',
+      upBg: i === 0 ? '#f6f2ea' : '#fff', upFg: i === 0 ? '#c9c0b3' : '#2f2a26', downBg: i === order.length - 1 ? '#f6f2ea' : '#fff', downFg: i === order.length - 1 ? '#c9c0b3' : '#2f2a26',
+      up: () => mv(i, -1), down: () => mv(i, 1) }));
+    return { items, live: st.live || '', saved: !!st.saved, notSaved: !st.saved, firstT: T[order[0]].t.toLowerCase(), save: () => this.setState({ saved: true, live: '' }) };
+  }
+}
+</script>
+</body>
+</html>

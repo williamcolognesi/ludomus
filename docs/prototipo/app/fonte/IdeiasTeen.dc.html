@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Minhas ideias, 11 anos ou mais</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&amp;family=Lexend:wght@400;600;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #f6f5fa; font-family: 'Nunito', sans-serif; color: #22202e; position: relative; overflow-x: hidden; overflow-y: auto">
+<div style="display: flex; align-items: center; gap: 10px; padding: 14px 16px 6px">
+<a href="Teen.dc.html" aria-label="Voltar para o Meu dia" style="width: 44px; height: 44px; flex: none; border-radius: 50%; background: #fff; border: 1px solid #e7e4f0; color: #22202e; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+<h1 style="margin: 0; flex: 1; font-size: 22px; font-weight: 900">Minhas ideias</h1>
+<sc-if value="{{canNew}}" hint-placeholder-val="{{ true }}"><a href="TeenSugerir.dc.html" style="height: 40px; padding: 0 14px; border-radius: 999px; background: #6a52c4; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 800"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova ideia</a></sc-if><sc-if value="{{full}}" hint-placeholder-val="{{ false }}"><span role="link" aria-disabled="true" aria-label="Nova ideia, indisponível: 3 ideias esperando" style="height: 40px; padding: 0 14px; border-radius: 999px; background: #d6d2e3; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 800"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova ideia</span></sc-if>
+</div>
+<p style="margin: 2px 20px 0; font-size: 13px; font-weight: 600; color: #66627a">Suas sugestões de missão e a resposta do seu Guardião.</p>
+<sc-if value="{{full}}" hint-placeholder-val="{{ false }}"><div role="status" style="margin: 10px 20px 0; background: #fff8e6; border: 1px solid #f0d58a; border-radius: 16px; padding: 10px 14px; font-size: 13px; font-weight: 700; color: #6b4a00; line-height: 1.4">Você já tem 3 ideias esperando. Quando o Guardião responder uma, libera espaço para a próxima.</div></sc-if>
+<div role="group" aria-label="Filtrar ideias" style="margin: 12px 20px 0; display: flex; gap: 6px; overflow-x: auto"><sc-for list="{{filters}}" as="o" hint-placeholder-count="4"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="flex: none; height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid {{o.border}}; background: {{o.bg}}; color: {{o.color}}; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer">{{o.label}}</button></sc-for></div>
+<ul style="list-style: none; margin: 12px 20px 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="4"><li style="background: #fff; border: 1px solid #e7e4f0; border-radius: 18px; padding: 12px 14px">
+<div style="display: flex; align-items: flex-start; gap: 10px">
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 16px; font-weight: 800; line-height: 1.25">{{r.t}}</span><span style="display: block; margin-top: 2px; font-size: 12px; font-weight: 700; color: #66627a">{{r.sk}} · {{r.when}}</span></span>
+<span style="flex: none; display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px; border-radius: 999px; background: {{r.bg}}; color: {{r.fg}}; font-size: 12px; font-weight: 900"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.icon}}"/></svg>{{r.label}}</span>
+</div>
+<sc-if value="{{r.isMissao}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; font-weight: 700; color: #66627a"><span>{{r.info}} · aprovada por {{r.who}}</span><span style="display: inline-flex; gap: 8px; font-weight: 900; color: #22202e"><span>+{{r.xp}} XP</span><span style="display: inline-flex; align-items: center; gap: 3px"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="#f2a900" stroke="#b97800" stroke-width="1.4"/><circle cx="12" cy="11.4" r="7.4" fill="#ffd23f" stroke="#d99400" stroke-width="1.2"/><rect x="10.5" y="7.4" width="3" height="8" rx="1.5" fill="#e09a00"/></svg>{{r.coins}}</span></span></div>
+<a href="Teen.dc.html" style="margin-top: 8px; display: inline-flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #6a52c4; color: #5a44b8; text-decoration: none; font-size: 13px; font-weight: 800">Ver no Meu dia ›</a></sc-if>
+<sc-if value="{{r.isDepois}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 10px; display: flex; gap: 8px; background: #f6f5fa; border-radius: 14px; padding: 10px 12px"><span style="color: #66627a; flex: none; margin-top: 1px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span><span style="font-size: 13px; font-weight: 700; line-height: 1.4"><b style="font-weight: 900">{{r.who}}:</b> {{r.recado}}</span></div></sc-if>
+<sc-if value="{{r.isEsperando}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 8px; font-size: 13px; font-weight: 700; color: #66627a">Ainda sem resposta. Você recebe um aviso quando o seu Guardião responder.</div></sc-if>
+</li></sc-for>
+</ul>
+<p style="margin: 12px 20px 0; font-size: 12px; font-weight: 700; color: #66627a; line-height: 1.45">Ideia que fica para outra vez não tira nada. Dá para mandar de novo com outra versão. Você pode ter até 3 ideias esperando, e as respondidas ficam aqui por 30 dias.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}, "lotado": {"editor": "boolean", "default": false, "section": "Limite"}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state || {};
+    const ROWS0 = [{"t": "Treinar violão 20 min", "s": "esperando", "sk": "Intelecto", "when": "Enviada hoje", "label": "Esperando o Guardião", "bg": "#eeedf3", "fg": "#55516a", "icon": "M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18"}, {"t": "Cozinhar o jantar de sexta", "s": "missao", "sk": "Vigor", "when": "Enviada ontem", "info": "Vai aparecer na sexta à noite", "who": "Pai", "xp": 20, "coins": 15, "label": "Virou missão!", "bg": "#ece8fb", "fg": "#5a44b8", "icon": "M5 12.5l4.5 4.5L19 7.5"}, {"t": "Jogar videogame 1 hora", "s": "depois", "sk": "Intelecto", "when": "Enviada domingo", "who": "Mãe", "recado": "Videogame já é seu tempo livre, não precisa virar missão 😉 Que tal sugerir montar um jogo no Scratch?", "label": "Fica para outra vez", "bg": "#fff1e3", "fg": "#a24f12", "icon": "M4 12a8 8 0 1 0 3-6.2M4 4v4h4"}, {"t": "Organizar a estante", "s": "missao", "sk": "Ordem", "when": "Enviada semana passada", "info": "Já está no seu Meu dia, à tarde", "who": "Mãe", "xp": 15, "coins": 10, "label": "Virou missão!", "bg": "#ece8fb", "fg": "#5a44b8", "icon": "M5 12.5l4.5 4.5L19 7.5"}];
+    const ROWS = (this.props.lotado ? [{"t": "Organizar a playlist da viagem", "s": "esperando", "sk": "Foco", "when": "Enviada hoje", "label": "Esperando o Guardião", "bg": "#f1efec", "fg": "#5f5a55", "icon": "M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18"}, {"t": "Separar roupas para doar", "s": "esperando", "sk": "Organização", "when": "Enviada ontem", "label": "Esperando o Guardião", "bg": "#f1efec", "fg": "#5f5a55", "icon": "M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18"}] : []).concat(ROWS0);
+    const f = st.f || 'todas';
+    const showAviso = st.aviso ?? (this.props.aviso ?? false);
+    const rows = ROWS.filter(r => f === 'todas' || r.s === f).map(r => ({ ...r, isMissao: r.s === 'missao', isDepois: r.s === 'depois', isEsperando: r.s === 'esperando' }));
+    const n = (id) => ROWS.filter(r => r.s === id).length;
+    const filters = [['todas', 'Todas'], ['esperando', 'Esperando (' + n('esperando') + ')'], ['missao', 'Viraram missão (' + n('missao') + ')'], ['depois', 'Para outra vez (' + n('depois') + ')']].map(([id, l]) => ({ label: l, on: f === id, bg: f === id ? '#22202e' : '#fff', color: f === id ? '#fff' : '#22202e', border: f === id ? '#22202e' : '#e7e4f0', pick: () => this.setState({ f: id }) }));
+    const full = ROWS.filter(r => r.s === 'esperando').length >= 3;
+    return { full, canNew: !full, rows, filters, showAviso, closeAviso: () => this.setState({ aviso: false }) };
+  }
+}
+</script>
+</body>
+</html>
