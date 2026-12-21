@@ -75,7 +75,7 @@ select throws_ok($$ select * from public.convidar_guardiao('b0000000-0000-4000-8
   'P0001', 'ja_e_guardiao', 'Não convida quem já é Guardião');
 select throws_ok($$ select * from public.convidar_guardiao('b0000000-0000-4000-8000-000000000001', 'sem-arroba', 'outro') $$,
   'P0001', 'email_invalido', 'E-mail inválido é recusado');
-select throws_ok($$ insert into public.convites (familia_id, email, papel)
+select throws_ok($$ insert into public.convites (guilda_id, email, papel)
                     values ('b0000000-0000-4000-8000-000000000001', 'x@exemplo.example', 'outro') $$,
   '42501', null, 'Insert direto em convites não é mais permitido');
 

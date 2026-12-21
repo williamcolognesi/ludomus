@@ -41,19 +41,19 @@ where u.email like '%@souza.example';
 insert into public.guildas (id, nome, criado_por) values
   ('b0000000-0000-4000-8000-000000000001', 'Guilda Souza', 'a0000000-0000-4000-8000-000000000001');
 
-insert into public.guardioes_guildas (familia_id, usuario_id, papel) values
+insert into public.guardioes_guildas (guilda_id, usuario_id, papel) values
   ('b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', 'mae'),
   ('b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000002', 'pai'),
   ('b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000003', 'avo');
 
 -- Jogadores (estilo do herói e jeito de entrar vêm da faixa)
-insert into public.jogadores (id, familia_id, nome, faixa_idade, criado_por) values
+insert into public.jogadores (id, guilda_id, nome, faixa_idade, criado_por) values
   ('c0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001',
    'Lia', '6_8',   'a0000000-0000-4000-8000-000000000001'),
   ('c0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000001',
    'Theo', '11_13', 'a0000000-0000-4000-8000-000000000001');
 
 -- Um convite pendente, para o seletor de guilda e para o teste de RLS
-insert into public.convites (id, familia_id, email, papel, convidado_por) values
+insert into public.convites (id, guilda_id, email, papel, convidado_por) values
   ('d0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001',
    'tia@exemplo.example', 'tio', 'a0000000-0000-4000-8000-000000000001');

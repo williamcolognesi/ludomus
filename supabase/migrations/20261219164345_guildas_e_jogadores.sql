@@ -1,6 +1,6 @@
 -- US-B01 · Guildas e Guardiões no banco / US-B02 · Convites (tabelas)
 -- Guildas, perfis de Guardião, vínculo Guardião × guilda (com papel), convites e jogadores.
--- RLS em todas as tabelas: só quem tem vínculo com a guilda (familia_id) lê ou altera.
+-- RLS em todas as tabelas: só quem tem vínculo com a guilda (guilda_id) lê ou altera.
 
 -- ---------------------------------------------------------------------------
 -- Tipos
@@ -29,21 +29,21 @@ create table public.guildas (
   criado_por uuid references auth.users (id) on delete set null default auth.uid(),
   criado_em  timestamptz not null default now()
 );
-comment on table public.guildas is 'A família no app. O id é o familia_id das demais tabelas.';
+comment on table public.guildas is 'A família no app. O id é o guilda_id das demais tabelas.';
 
 create table public.guardioes_guildas (
-  familia_id uuid not null references public.guildas (id) on delete cascade,
+  guilda_id uuid not null references public.guildas (id) on delete cascade,
   usuario_id uuid not null references auth.users (id) on delete cascade,
   papel      public.papel_guardiao not null,
   criado_em  timestamptz not null default now(),
-  primary key (familia_id, usuario_id)
+  primary key (guilda_id, usuario_id)
 );
 create index guardioes_guildas_usuario_idx on public.guardioes_guildas (usuario_id);
 comment on table public.guardioes_guildas is 'Vínculo Guardião × guilda. Todos os Guardiões têm as mesmas permissões; o papel é só rótulo.';
 
 create table public.convites (
   id            uuid primary key default gen_random_uuid(),
-  familia_id    uuid not null references public.guildas (id) on delete cascade,
+  guilda_id    uuid not null references public.guildas (id) on delete cascade,
   email         text not null check (email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
   papel         public.papel_guardiao not null,
   codigo        text not null unique,
@@ -55,13 +55,13 @@ create table public.convites (
   criado_em     timestamptz not null default now()
 );
 create unique index convites_um_pendente_por_email
-  on public.convites (familia_id, email) where status = 'pendente';
+  on public.convites (guilda_id, email) where status = 'pendente';
 create index convites_email_idx on public.convites (email);
 comment on table public.convites is 'Convite de Guardião: vale 7 dias, só para o e-mail convidado (US-B02).';
 
 create table public.jogadores (
   id           uuid primary key default gen_random_uuid(),
-  familia_id   uuid not null references public.guildas (id) on delete cascade,
+  guilda_id   uuid not null references public.guildas (id) on delete cascade,
   nome         text not null check (char_length(trim(nome)) between 1 and 40),
   faixa_idade  public.faixa_idade not null,
   versao       text not null generated always as (
@@ -72,7 +72,7 @@ create table public.jogadores (
   criado_por   uuid references auth.users (id) on delete set null default auth.uid(),
   criado_em    timestamptz not null default now()
 );
-create index jogadores_familia_idx on public.jogadores (familia_id);
+create index jogadores_guilda_idx on public.jogadores (guilda_id);
 comment on table public.jogadores is 'Jogador: só nome e faixa de idade, nunca data de nascimento (LGPD). Pertence a uma guilda só.';
 comment on column public.jogadores.versao is 'kid (até 10, Faísca) ou teen (11+, Brasa). Derivada da faixa.';
 
@@ -81,7 +81,7 @@ comment on column public.jogadores.versao is 'kid (até 10, Faísca) ou teen (11
 -- ---------------------------------------------------------------------------
 
 -- Usada pelas políticas. security definer para não cair em recursão no RLS de guardioes_guildas.
-create function public.eh_guardiao(p_familia_id uuid)
+create function public.eh_guardiao(p_guilda_id uuid)
 returns boolean
 language sql
 stable
@@ -91,7 +91,7 @@ as $$
   select exists (
     select 1
     from public.guardioes_guildas
-    where familia_id = p_familia_id
+    where guilda_id = p_guilda_id
       and usuario_id = (select auth.uid())
   );
 $$;
@@ -163,10 +163,10 @@ security definer
 set search_path = ''
 as $$
 begin
-  if exists (select 1 from public.guildas where id = old.familia_id)
+  if exists (select 1 from public.guildas where id = old.guilda_id)
      and not exists (
        select 1 from public.guardioes_guildas
-       where familia_id = old.familia_id
+       where guilda_id = old.guilda_id
          and usuario_id <> old.usuario_id
      )
   then
@@ -197,7 +197,7 @@ create trigger normalizar_email_convite
   before insert or update of email on public.convites
   for each row execute function public.normalizar_email_convite();
 
--- Estilo do herói e jeito de entrar vêm da faixa quando não informados; familia_id nunca muda.
+-- Estilo do herói e jeito de entrar vêm da faixa quando não informados; guilda_id nunca muda.
 create function public.preparar_jogador()
 returns trigger
 language plpgsql
@@ -206,8 +206,8 @@ as $$
 declare
   eh_kid boolean := new.faixa_idade in ('6_8', '9_10');
 begin
-  if tg_op = 'UPDATE' and new.familia_id is distinct from old.familia_id then
-    raise exception 'Um jogador pertence a uma guilda só: familia_id não pode mudar.'
+  if tg_op = 'UPDATE' and new.guilda_id is distinct from old.guilda_id then
+    raise exception 'Um jogador pertence a uma guilda só: guilda_id não pode mudar.'
       using errcode = 'P0001';
   end if;
 
@@ -233,8 +233,8 @@ revoke all on public.guardioes, public.guildas, public.guardioes_guildas, public
 grant select, update (nome)                                             on public.guardioes         to authenticated;
 grant select, update (nome)                                             on public.guildas           to authenticated;
 grant select, update (papel), delete                                    on public.guardioes_guildas to authenticated;
-grant select, insert (familia_id, email, papel), update (status)        on public.convites          to authenticated;
-grant select, insert (familia_id, nome, faixa_idade, estilo_heroi, modo_entrada),
+grant select, insert (guilda_id, email, papel), update (status)        on public.convites          to authenticated;
+grant select, insert (guilda_id, nome, faixa_idade, estilo_heroi, modo_entrada),
       update (nome, faixa_idade, estilo_heroi, modo_entrada), delete    on public.jogadores         to authenticated;
 
 -- ---------------------------------------------------------------------------
@@ -255,7 +255,7 @@ create policy guardioes_select on public.guardioes
     or exists (
       select 1 from public.guardioes_guildas gg
       where gg.usuario_id = guardioes.id
-        and public.eh_guardiao(gg.familia_id)
+        and public.eh_guardiao(gg.guilda_id)
     )
   );
 
@@ -277,7 +277,7 @@ create policy guildas_update on public.guildas
 -- guardioes_guildas: entrada só por RPC (criar guilda / aceitar convite).
 create policy guardioes_guildas_select on public.guardioes_guildas
   for select to authenticated
-  using (public.eh_guardiao(familia_id));
+  using (public.eh_guardiao(guilda_id));
 
 create policy guardioes_guildas_update on public.guardioes_guildas
   for update to authenticated
@@ -286,43 +286,43 @@ create policy guardioes_guildas_update on public.guardioes_guildas
 
 create policy guardioes_guildas_delete on public.guardioes_guildas
   for delete to authenticated
-  using (public.eh_guardiao(familia_id));
+  using (public.eh_guardiao(guilda_id));
 
 -- convites: Guardião da guilda ou o próprio convidado (para aparecer no seletor).
 create policy convites_select on public.convites
   for select to authenticated
   using (
-    public.eh_guardiao(familia_id)
+    public.eh_guardiao(guilda_id)
     or email = lower((select auth.jwt()) ->> 'email')
   );
 
 create policy convites_insert on public.convites
   for insert to authenticated
   with check (
-    public.eh_guardiao(familia_id)
+    public.eh_guardiao(guilda_id)
     and convidado_por = (select auth.uid())
   );
 
 -- Guardião só cancela convite pendente. Aceitar e recusar serão RPCs.
 create policy convites_cancelar on public.convites
   for update to authenticated
-  using (public.eh_guardiao(familia_id) and status = 'pendente')
-  with check (public.eh_guardiao(familia_id) and status = 'cancelado');
+  using (public.eh_guardiao(guilda_id) and status = 'pendente')
+  with check (public.eh_guardiao(guilda_id) and status = 'cancelado');
 
 -- jogadores: CRUD pelo Guardião da guilda.
 create policy jogadores_select on public.jogadores
   for select to authenticated
-  using (public.eh_guardiao(familia_id));
+  using (public.eh_guardiao(guilda_id));
 
 create policy jogadores_insert on public.jogadores
   for insert to authenticated
-  with check (public.eh_guardiao(familia_id));
+  with check (public.eh_guardiao(guilda_id));
 
 create policy jogadores_update on public.jogadores
   for update to authenticated
-  using (public.eh_guardiao(familia_id))
-  with check (public.eh_guardiao(familia_id));
+  using (public.eh_guardiao(guilda_id))
+  with check (public.eh_guardiao(guilda_id));
 
 create policy jogadores_delete on public.jogadores
   for delete to authenticated
-  using (public.eh_guardiao(familia_id));
+  using (public.eh_guardiao(guilda_id));
