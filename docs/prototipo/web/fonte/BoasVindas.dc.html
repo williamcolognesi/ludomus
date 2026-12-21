@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ludomus, boas-vindas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#5a44b8}a:hover{color:#43328f}
+.ok{stroke:#4a3328;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.ot{stroke:#262626;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+html{scroll-behavior:smooth}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; background: #f6f5fa; font-family: 'Nunito', sans-serif; color: #22202e">
+<header style="background: #6a52c4; color: #fff">
+<nav aria-label="Principal" style="max-width: 1200px; margin: 0 auto; padding: 20px 40px; display: flex; align-items: center; gap: 18px">
+<div style="display: flex; align-items: center; gap: 10px; flex: 1"><span style="width: 40px; height: 40px; border-radius: 50%; background: #ece8fb; display: grid; place-items: center; overflow: hidden"><svg role="img" aria-label="Brasa, mascote do app" width="34" height="34" viewBox="-36 -42 72 62"><path class="ot" fill="#fff1c9" d="M-15,-22 Q-20,-36 -10,-38 Q-10,-30 -6,-24 Z"/><path class="ot" fill="#fff1c9" d="M15,-22 Q20,-36 10,-38 Q10,-30 6,-24 Z"/><path class="ot" fill="#6a52c4" d="M-5,-27 L0,-36 L5,-27 Z"/><ellipse class="ot" fill="#9b80ec" cx="0" cy="-4" rx="31" ry="24"/><ellipse fill="#b9a6f2" cx="0" cy="4" rx="13" ry="8"/><circle fill="#fff" cx="-11" cy="-8" r="5.5"/><circle fill="#fff" cx="11" cy="-8" r="5.5"/><circle fill="#262626" cx="-10" cy="-6.6" r="3"/><circle fill="#262626" cx="12" cy="-6.6" r="3"/><path fill="#9b80ec" d="M-17,-8 A6 6 0 0 1 -5,-8 Z M5,-8 A6 6 0 0 1 17,-8 Z"/><path d="M-17,-8 L-5,-8 M5,-8 L17,-8 M-4,9 Q1,12 7,7" fill="none" stroke="#262626" stroke-width="2.2" stroke-linecap="round"/></svg></span><span style="display: flex; flex-direction: column; line-height: 1.15"><span style="font-size: 18px; font-weight: 900">Ludomus</span><span style="font-size: 12px; font-weight: 700; opacity: .8">Jogue junto, cresça do seu jeito</span></span></div>
+<a href="#como" style="color: #fff; text-decoration: none; font-size: 15px; font-weight: 800">Como funciona</a>
+<a href="#seguranca" style="color: #fff; text-decoration: none; font-size: 15px; font-weight: 800">Segurança</a>
+<a href="TutorEntrar.dc.html" style="display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 22px; border-radius: 999px; border: 2px solid rgba(255,255,255,.6); background: transparent; color: #fff; text-decoration: none; font-size: 15px; font-weight: 900">Entrar</a>
+</nav>
+<section aria-labelledby="bv-t" style="max-width: 1200px; margin: 0 auto; padding: 36px 40px 64px; display: flex; align-items: center; gap: 40px">
+<div style="flex: 1 1 560px">
+<p style="margin: 0; display: inline-block; padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,.16); font-size: 14px; font-weight: 900">Para famílias com jogadores de 6 a 18 anos</p>
+<h1 id="bv-t" style="margin: 16px 0 0; font-size: 52px; font-weight: 900; line-height: 1.05">A rotina vira missão. A família vira guilda.</h1>
+<p style="margin: 16px 0 0; font-size: 19px; font-weight: 600; line-height: 1.5; color: #e6e0ff; max-width: 560px">Você combina as missões e as recompensas. O jogador cumpre no app, ganha moedas e enfrenta o chefe da semana com o Faísca ou a Brasa. Sem bronca, sem ranking.</p>
+<div style="margin-top: 26px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center"><a href="TutorCadastro.dc.html" style="display: inline-flex; align-items: center; justify-content: center; height: 56px; padding: 0 22px; border-radius: 999px; border: none; background: #ffc93c; color: #3a2a00; text-decoration: none; font-size: 17px; font-weight: 900">Criar minha guilda</a><a href="TutorEntrar.dc.html" style="display: inline-flex; align-items: center; justify-content: center; height: 56px; padding: 0 22px; border-radius: 999px; border: 2px solid rgba(255,255,255,.6); background: transparent; color: #fff; text-decoration: none; font-size: 17px; font-weight: 900">Já tenho conta</a></div>
+<p style="margin: 14px 0 0; font-size: 14px; font-weight: 700; color: #d6ceff">Recebeu um convite? Abra o link do e-mail ou <a href="TutorConvite.dc.html" style="color: #fff; font-weight: 900">use o código</a>.</p>
+</div>
+<div style="flex: 0 0 auto; padding-right: 20px"><div style="display: flex; align-items: flex-end"><div style="transform: rotate(-6deg)"><div style="width: 230px; height: 230px; flex: none; border-radius: 50%; background: #e8f5e1; display: grid; place-items: center; overflow: hidden"><svg role="img" aria-label="Faísca, estilo Fofo" width="198" height="198" viewBox="-36 -42 72 62"><path class="ok" fill="#fff1c9" d="M-15,-20 Q-20,-34 -10,-36 Q-10,-28 -6,-22 Z"/><path class="ok" fill="#fff1c9" d="M15,-20 Q20,-34 10,-36 Q10,-28 6,-22 Z"/><path class="ok" fill="#5bb34a" d="M-5,-25 L0,-34 L5,-25 Z"/><ellipse class="ok" fill="#9be07f" cx="0" cy="-2" rx="32" ry="25"/><ellipse fill="#ff9f9f" cx="-21" cy="5" rx="5.5" ry="3.4"/><ellipse fill="#ff9f9f" cx="21" cy="5" rx="5.5" ry="3.4"/><ellipse fill="#3b2a20" cx="-11" cy="-5" rx="3.4" ry="4"/><ellipse fill="#3b2a20" cx="11" cy="-5" rx="3.4" ry="4"/><circle fill="#fff" cx="-12" cy="-6.6" r="1.4"/><circle fill="#fff" cx="10" cy="-6.6" r="1.4"/><path fill="#e86a6a" stroke="#4a3328" stroke-width="1.6" stroke-linejoin="round" d="M-4,5 Q0,6.5 4,5 Q3.5,10.5 0,10.5 Q-3.5,10.5 -4,5 Z"/></svg></div></div><div style="margin-left: -26px; transform: rotate(5deg)"><div style="width: 230px; height: 230px; flex: none; border-radius: 50%; background: #ece8fb; display: grid; place-items: center; overflow: hidden"><svg role="img" aria-label="Brasa, estilo Radical" width="198" height="198" viewBox="-36 -42 72 62"><path class="ot" fill="#fff1c9" d="M-15,-22 Q-20,-36 -10,-38 Q-10,-30 -6,-24 Z"/><path class="ot" fill="#fff1c9" d="M15,-22 Q20,-36 10,-38 Q10,-30 6,-24 Z"/><path class="ot" fill="#6a52c4" d="M-5,-27 L0,-36 L5,-27 Z"/><ellipse class="ot" fill="#9b80ec" cx="0" cy="-4" rx="31" ry="24"/><ellipse fill="#b9a6f2" cx="0" cy="4" rx="13" ry="8"/><circle fill="#fff" cx="-11" cy="-8" r="5.5"/><circle fill="#fff" cx="11" cy="-8" r="5.5"/><circle fill="#262626" cx="-10" cy="-6.6" r="3"/><circle fill="#262626" cx="12" cy="-6.6" r="3"/><path fill="#9b80ec" d="M-17,-8 A6 6 0 0 1 -5,-8 Z M5,-8 A6 6 0 0 1 17,-8 Z"/><path d="M-17,-8 L-5,-8 M5,-8 L17,-8 M-4,9 Q1,12 7,7" fill="none" stroke="#262626" stroke-width="2.2" stroke-linecap="round"/></svg></div></div></div></div>
+</section>
+</header>
+<main style="max-width: 1200px; margin: 0 auto; padding: 0 40px 56px">
+<section id="como" aria-labelledby="como-t" style="padding-top: 52px">
+<h2 id="como-t" style="margin: 0; font-size: 32px; font-weight: 900">Como funciona</h2>
+<p style="margin: 6px 0 0; font-size: 17px; font-weight: 600; color: #4d4866">O Guardião prepara no painel web. O jogador joga no celular.</p>
+<ol style="list-style: none; margin: 22px 0 0; padding: 0; display: flex; gap: 16px">
+<li style="flex: 1 1 0; background: #fff; border: 1px solid #e7e4f0; border-radius: 24px; padding: 22px">
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 44px; height: 44px; border-radius: 14px; background: #ece8fb; color: #5a44b8; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg></span><span style="font-size: 13px; font-weight: 900; color: #7a7590">PASSO 1</span></div>
+<h3 style="margin: 14px 0 0; font-size: 20px; font-weight: 900">Crie a guilda</h3>
+<p style="margin: 6px 0 0; font-size: 15px; font-weight: 600; color: #4d4866; line-height: 1.5">Sua família no app. Convide outros Guardiões: mãe, pai, avó, tia.</p></li>
+<li style="flex: 1 1 0; background: #fff; border: 1px solid #e7e4f0; border-radius: 24px; padding: 22px">
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 44px; height: 44px; border-radius: 14px; background: #ece8fb; color: #5a44b8; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></span><span style="font-size: 13px; font-weight: 900; color: #7a7590">PASSO 2</span></div>
+<h3 style="margin: 14px 0 0; font-size: 20px; font-weight: 900">Combine as missões</h3>
+<p style="margin: 6px 0 0; font-size: 15px; font-weight: 600; color: #4d4866; line-height: 1.5">Do dia ou da semana, com foto, áudio ou frase quando precisar.</p></li>
+<li style="flex: 1 1 0; background: #fff; border: 1px solid #e7e4f0; border-radius: 24px; padding: 22px">
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 44px; height: 44px; border-radius: 14px; background: #ece8fb; color: #5a44b8; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01M7 6h10a5 5 0 0 1 5 5v2a5 5 0 0 1-9 3h-2a5 5 0 0 1-9-3v-2a5 5 0 0 1 5-5z"/></svg></span><span style="font-size: 13px; font-weight: 900; color: #7a7590">PASSO 3</span></div>
+<h3 style="margin: 14px 0 0; font-size: 20px; font-weight: 900">O jogador cumpre</h3>
+<p style="margin: 6px 0 0; font-size: 15px; font-weight: 600; color: #4d4866; line-height: 1.5">No app, com o herói. Pode pedir ajuda e sugerir missões.</p></li>
+<li style="flex: 1 1 0; background: #fff; border: 1px solid #e7e4f0; border-radius: 24px; padding: 22px">
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 44px; height: 44px; border-radius: 14px; background: #ece8fb; color: #5a44b8; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13"/></svg></span><span style="font-size: 13px; font-weight: 900; color: #7a7590">PASSO 4</span></div>
+<h3 style="margin: 14px 0 0; font-size: 20px; font-weight: 900">Vocês comemoram</h3>
+<p style="margin: 6px 0 0; font-size: 15px; font-weight: 600; color: #4d4866; line-height: 1.5">Você confirma, as moedas entram e a loja tem as recompensas combinadas.</p></li>
+</ol>
+</section>
+<section aria-labelledby="idade-t" style="padding-top: 52px">
+<h2 id="idade-t" style="margin: 0; font-size: 32px; font-weight: 900">Um herói para cada idade</h2>
+<div style="margin-top: 22px; display: flex; gap: 16px">
+<div style="flex: 1 1 0; display: flex; gap: 18px; align-items: center; background: #e8f5e1; border-radius: 26px; padding: 22px">
+<div style="flex: none"><div><div style="width: 96px; height: 96px; flex: none; border-radius: 50%; background: #e8f5e1; display: grid; place-items: center; overflow: hidden"><svg role="img" aria-label="Faísca, estilo Fofo" width="82" height="82" viewBox="-36 -42 72 62"><path class="ok" fill="#fff1c9" d="M-15,-20 Q-20,-34 -10,-36 Q-10,-28 -6,-22 Z"/><path class="ok" fill="#fff1c9" d="M15,-20 Q20,-34 10,-36 Q10,-28 6,-22 Z"/><path class="ok" fill="#5bb34a" d="M-5,-25 L0,-34 L5,-25 Z"/><ellipse class="ok" fill="#9be07f" cx="0" cy="-2" rx="32" ry="25"/><ellipse fill="#ff9f9f" cx="-21" cy="5" rx="5.5" ry="3.4"/><ellipse fill="#ff9f9f" cx="21" cy="5" rx="5.5" ry="3.4"/><ellipse fill="#3b2a20" cx="-11" cy="-5" rx="3.4" ry="4"/><ellipse fill="#3b2a20" cx="11" cy="-5" rx="3.4" ry="4"/><circle fill="#fff" cx="-12" cy="-6.6" r="1.4"/><circle fill="#fff" cx="10" cy="-6.6" r="1.4"/><path fill="#e86a6a" stroke="#4a3328" stroke-width="1.6" stroke-linejoin="round" d="M-4,5 Q0,6.5 4,5 Q3.5,10.5 0,10.5 Q-3.5,10.5 -4,5 Z"/></svg></div></div></div>
+<div><div style="font-size: 13px; font-weight: 900; color: #4d4866">ATÉ 10 ANOS</div><h3 style="margin: 2px 0 0; font-size: 22px; font-weight: 900">Faísca</h3><p style="margin: 6px 0 0; font-size: 15px; font-weight: 600; color: #4d4866; line-height: 1.5">Telas simples, poucas missões por vez, senha de figuras e tudo com áudio.</p></div></div>
+<div style="flex: 1 1 0; display: flex; gap: 18px; align-items: center; background: #ece8fb; border-radius: 26px; padding: 22px">
+<div style="flex: none"><div><div style="width: 96px; height: 96px; flex: none; border-radius: 50%; background: #ece8fb; display: grid; place-items: center; overflow: hidden"><svg role="img" aria-label="Brasa, estilo Radical" width="82" height="82" viewBox="-36 -42 72 62"><path class="ot" fill="#fff1c9" d="M-15,-22 Q-20,-36 -10,-38 Q-10,-30 -6,-24 Z"/><path class="ot" fill="#fff1c9" d="M15,-22 Q20,-36 10,-38 Q10,-30 6,-24 Z"/><path class="ot" fill="#6a52c4" d="M-5,-27 L0,-36 L5,-27 Z"/><ellipse class="ot" fill="#9b80ec" cx="0" cy="-4" rx="31" ry="24"/><ellipse fill="#b9a6f2" cx="0" cy="4" rx="13" ry="8"/><circle fill="#fff" cx="-11" cy="-8" r="5.5"/><circle fill="#fff" cx="11" cy="-8" r="5.5"/><circle fill="#262626" cx="-10" cy="-6.6" r="3"/><circle fill="#262626" cx="12" cy="-6.6" r="3"/><path fill="#9b80ec" d="M-17,-8 A6 6 0 0 1 -5,-8 Z M5,-8 A6 6 0 0 1 17,-8 Z"/><path d="M-17,-8 L-5,-8 M5,-8 L17,-8 M-4,9 Q1,12 7,7" fill="none" stroke="#262626" stroke-width="2.2" stroke-linecap="round"/></svg></div></div></div>
+<div><div style="font-size: 13px; font-weight: 900; color: #4d4866">11 ANOS OU MAIS</div><h3 style="margin: 2px 0 0; font-size: 22px; font-weight: 900">Brasa</h3><p style="margin: 6px 0 0; font-size: 15px; font-weight: 600; color: #4d4866; line-height: 1.5">Visual mais adulto, PIN, XP e mais autonomia para escolher a ordem das missões.</p></div></div>
+</div>
+</section>
+<section id="seguranca" aria-labelledby="seg-t" style="padding-top: 52px; display: flex; gap: 32px; align-items: flex-start">
+<div style="flex: 0 0 360px"><h2 id="seg-t" style="margin: 0; font-size: 32px; font-weight: 900">Seguro para criança</h2><p style="margin: 6px 0 0; font-size: 17px; font-weight: 600; color: #4d4866; line-height: 1.5">Pensado para proteger as crianças e os dados da sua família. Os detalhes estão nos Termos e na Política de privacidade.</p></div>
+<ul style="flex: 1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px">
+<li style="display: flex; gap: 12px; align-items: flex-start"><span style="width: 28px; height: 28px; flex: none; border-radius: 50%; background: #e8f5e1; color: #2c5a21; display: grid; place-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b style="display: block; font-size: 16px">Nunca pune</b><span style="display: block; margin-top: 2px; font-size: 14px; font-weight: 600; color: #4d4866; line-height: 1.45">Missão não feita não tira moedas nem estrelas. O chefe só perde vida.</span></span></li>
+<li style="display: flex; gap: 12px; align-items: flex-start"><span style="width: 28px; height: 28px; flex: none; border-radius: 50%; background: #e8f5e1; color: #2c5a21; display: grid; place-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b style="display: block; font-size: 16px">Sem ranking</b><span style="display: block; margin-top: 2px; font-size: 14px; font-weight: 600; color: #4d4866; line-height: 1.45">Ninguém é comparado com irmão ou colega.</span></span></li>
+<li style="display: flex; gap: 12px; align-items: flex-start"><span style="width: 28px; height: 28px; flex: none; border-radius: 50%; background: #e8f5e1; color: #2c5a21; display: grid; place-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b style="display: block; font-size: 16px">Dados mínimos</b><span style="display: block; margin-top: 2px; font-size: 14px; font-weight: 600; color: #4d4866; line-height: 1.45">Só nome e faixa de idade. A criança não tem e-mail nem senha de conta.</span></span></li>
+<li style="display: flex; gap: 12px; align-items: flex-start"><span style="width: 28px; height: 28px; flex: none; border-radius: 50%; background: #e8f5e1; color: #2c5a21; display: grid; place-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b style="display: block; font-size: 16px">Foto e áudio apagados</b><span style="display: block; margin-top: 2px; font-size: 14px; font-weight: 600; color: #4d4866; line-height: 1.45">As provas somem depois que o Guardião confirma.</span></span></li>
+<li style="display: flex; gap: 12px; align-items: flex-start"><span style="width: 28px; height: 28px; flex: none; border-radius: 50%; background: #e8f5e1; color: #2c5a21; display: grid; place-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b style="display: block; font-size: 16px">Sem compra e sem sorteio</b><span style="display: block; margin-top: 2px; font-size: 14px; font-weight: 600; color: #4d4866; line-height: 1.45">O baú do chefe dá sempre o mesmo prêmio. Nada de dinheiro de verdade.</span></span></li>
+<li style="display: flex; gap: 12px; align-items: flex-start"><span style="width: 28px; height: 28px; flex: none; border-radius: 50%; background: #e8f5e1; color: #2c5a21; display: grid; place-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b style="display: block; font-size: 16px">Você decide</b><span style="display: block; margin-top: 2px; font-size: 14px; font-weight: 600; color: #4d4866; line-height: 1.45">Baixe ou exclua os dados do jogador quando quiser.</span></span></li>
+</ul>
+</section>
+<section aria-label="Começar" style="margin-top: 56px; background: #6a52c4; color: #fff; border-radius: 28px; padding: 32px 36px; display: flex; align-items: center; gap: 24px">
+<div style="flex: 1"><h2 style="margin: 0; font-size: 28px; font-weight: 900">Pronto para a primeira missão?</h2><p style="margin: 6px 0 0; font-size: 16px; font-weight: 600; color: #e6e0ff">Criar a guilda leva 2 minutos. O jogador entra pelo celular com um QR code.</p></div>
+<a href="TutorCadastro.dc.html" style="display: inline-flex; align-items: center; justify-content: center; height: 56px; padding: 0 22px; border-radius: 999px; border: none; background: #ffc93c; color: #3a2a00; text-decoration: none; font-size: 17px; font-weight: 900">Criar minha guilda</a>
+</section>
+<p style="margin: 22px 0 0; font-size: 13px; font-weight: 700; color: #7a7590">Quem cria a conta é sempre um adulto. <a href="#">Termos</a> · <a href="#">Política de privacidade</a></p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 1900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

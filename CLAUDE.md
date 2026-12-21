@@ -35,8 +35,18 @@ supabase/functions/   Edge Functions: login por PIN, conexão por QR, rotinas do
 supabase/tests/       testes pgTAP das regras
 supabase/seed.sql     Guilda Souza (Ana, Carlos, Rosa), Lia (até 10) e Theo (11+)
 packages/design-tokens/  tokens em JSON (gera ThemeData do Flutter e variáveis CSS do Next)
-docs/                 requisitos, arquitetura, ADRs
+docs/                 documento da equipe (.md e .pdf), protótipo de telas (docs/prototipo/), ADRs
 ```
+
+## Onde consultar antes de implementar
+
+- **Regras e histórias:** `docs/Ludomus divisão da equipe, histórias de usuário e arquitetura.md`
+  (o PDF ao lado tem os diagramas). Procure pela história (ex.: `US-B07`, `US-J01`) antes de começar.
+- **Telas:** `docs/prototipo/app/` (app) e `docs/prototipo/web/` (painel). Cada pasta tem um `INDICE.md`.
+  `telas/<Tela>.html` mostra o visual; `fonte/<Tela>.dc.html` tem todos os estados (`sc-if`) e os links entre telas.
+- **Cores, fontes e medidas:** `packages/design-tokens/ludomus-design-tokens.json`. No Flutter, use `context.cores` e `LmTokens`.
+- **Se doc e protótipo divergirem:** o doc manda nas regras, o protótipo manda no visual. Pergunte antes de decidir.
+- `docs/` e `docs/prototipo/` são gerados a partir do doc e do protótipo originais: não edite à mão.
 
 ## Regras de arquitetura
 
