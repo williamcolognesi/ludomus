@@ -217,7 +217,7 @@ O backend guarda as regras do jogo e a segurança: os dois apps só chamam funç
 
 **US-B03 · Missões e regras do jogo em funções** Como jogador, quero que estrelas, moedas e XP sejam calculados do mesmo jeito no app e no painel, para nunca ver números diferentes.
 
-- Funções (RPC) para: marcar feita, enviar prova, aprovar, devolver com recado e desfazer aprovação (estorna e registra no histórico).
+- Funções (RPC) para: marcar feita, enviar prova, aprovar, devolver com recado e desfazer aprovação (estorna só as moedas e registra no histórico).
 - Estrela do dia: 75% das missões do dia, arredondando, mínimo 1.
 - XP pela dificuldade (fácil 10, média 15, difícil 20, desafio 25) e nunca diminui.
 - Aprovar duas vezes a mesma missão conta uma vez só; o histórico mostra quem aprovou.
@@ -538,7 +538,7 @@ Esta tabela reúne todas as regras do Ludomus num lugar só. A coluna Frente diz
 | XP pela dificuldade (fácil 10, média 15, difícil 20, desafio 25), soma na habilidade e nunca diminui | App e web | Dev 1 | US-B03 |
 | Estrelas compram acessórios do herói; moedas compram recompensas da loja | App | Dev 2 | US-J06, US-J07 |
 | Moedas só entram quando a missão é aprovada; devolver não tira nada | App e web | Dev 1 | US-B03 |
-| Desfazer aprovação estorna XP e moedas, devolve a missão para a fila e fica no histórico com quem fez. Vale até o fim do dia seguinte; depois, “Corrigir engano” em Acompanhamento › Histórico de moedas gera um ajuste em cinza no extrato, com motivo obrigatório (aprovei por engano, aprovada duas vezes, era de outro jogador); não mexe em XP, estrela nem chefe, e o saldo nunca fica negativo | Web | Dev 1, Dev 5 | US-B03, US-D03 |
+| Desfazer aprovação estorna só as moedas (XP, estrela do dia e chefe não mudam, e aprovar de novo não soma XP outra vez), devolve a missão para a fila e fica no histórico com quem fez. Vale até o fim do dia seguinte; depois, “Corrigir engano” em Acompanhamento › Histórico de moedas gera um ajuste em cinza no extrato, com motivo obrigatório (aprovei por engano, aprovada duas vezes, era de outro jogador); não mexe em XP, estrela nem chefe, e o saldo nunca fica negativo | Web | Dev 1, Dev 5 | US-B03, US-D03 |
 | Dois Guardiões aprovando a mesma missão: vale a primeira, os pontos contam uma vez e o card mostra quem aprovou | Web e celular | Dev 1 | US-B03 |
 | Ajuste de moedas só para corrigir engano do Guardião: em cinza, sem sinal de menos e com o motivo escrito | App | Dev 1, Dev 2 | US-J07 |
 | Autonomia: a missão continua dando XP, para de dar moedas e o jogador ganha o selo “Já sei fazer sozinho”; dá para desfazer sem tirar nada | Web e app | Dev 1, Dev 5 | US-B03, US-D02 |

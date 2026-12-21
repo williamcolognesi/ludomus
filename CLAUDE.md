@@ -78,6 +78,7 @@ docs/                 documento da equipe (.md e .pdf), protótipo de telas (doc
 
 - Estrela do dia: 75% das missões do dia, arredondando, mínimo 1.
 - XP pela dificuldade (fácil 10, média 15, difícil 20, desafio 25); XP nunca diminui.
+- Desfazer aprovação e corrigir engano estornam só moedas: XP, estrela do dia e chefe não mudam, e aprovar de novo a mesma missão não soma XP outra vez.
 - Aprovar duas vezes a mesma missão conta uma vez só; o histórico mostra quem aprovou.
 - Missão com autonomia dá XP e não dá moedas.
 - Chefe da semana: só missões da habilidade do chefe tiram vida; prêmio fixo e anunciado, sem sorteio.
