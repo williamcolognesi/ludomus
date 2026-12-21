@@ -574,6 +574,29 @@ $$;
 revoke execute on function public.vincular_conta_jogador(uuid, uuid) from public, anon, authenticated;
 grant execute on function public.vincular_conta_jogador(uuid, uuid) to service_role;
 
+-- O Auth insere a conta e só depois, na mesma transação, grava o app_metadata. No INSERT o
+-- gatilho criar_perfil_guardiao ainda não vê tipo = jogador e cria um perfil de Guardião;
+-- aqui ele é desfeito assim que o tipo chega. Só o servidor escreve em app_metadata.
+create function public.remover_perfil_guardiao_de_jogador()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  delete from public.guardioes where id = new.id;
+  return new;
+end;
+$$;
+revoke execute on function public.remover_perfil_guardiao_de_jogador() from public, anon, authenticated;
+
+create trigger remover_perfil_guardiao_de_jogador
+  after update of raw_app_meta_data on auth.users
+  for each row
+  when (new.raw_app_meta_data ->> 'tipo' = 'jogador'
+        and old.raw_app_meta_data ->> 'tipo' is distinct from 'jogador')
+  execute function public.remover_perfil_guardiao_de_jogador();
+
 -- ---------------------------------------------------------------------------
 -- Leitura pelo próprio jogador logado
 -- ---------------------------------------------------------------------------

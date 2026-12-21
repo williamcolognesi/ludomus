@@ -1,7 +1,7 @@
 -- US-B07 · Conexão de aparelho, figuras/PIN do jogador e PIN do Guardião.
 -- Depende do seed (Guilda Souza b0..01; Ana a0..01; Lia c0..01 com figuras; Theo c0..02 com PIN).
 begin;
-select plan(47);
+select plan(51);
 
 -- ---------------------------------------------------------------------------
 -- Preparação (como postgres)
@@ -19,6 +19,22 @@ values ('c0000000-0000-4000-8000-000000000031', 'f0000000-0000-4000-8000-0000000
 -- Conta interna do Theo (a Edge Function cria no Auth; aqui simulamos)
 insert into auth.users (id, aud, role, email, raw_app_meta_data)
 values ('e0000000-0000-4000-8000-000000000032', 'authenticated', 'authenticated', null, '{"tipo":"jogador"}');
+
+-- O Auth de verdade insere a conta sem o tipo e só depois grava o app_metadata
+insert into auth.users (id, aud, role, email, raw_app_meta_data) values
+  ('e0000000-0000-4000-8000-000000000033', 'authenticated', 'authenticated', 'jogador-33@jogadores.ludomus.app', '{}');
+update auth.users set raw_app_meta_data = '{"provider":"email","providers":["email"]}'
+  where id = 'e0000000-0000-4000-8000-000000000033';
+select isnt_empty($$ select 1 from public.guardioes where id = 'e0000000-0000-4000-8000-000000000033' $$,
+  'Sem o tipo, a conta nova nasce com perfil de Guardião');
+update auth.users set raw_app_meta_data = raw_app_meta_data || '{"tipo":"jogador"}'
+  where id = 'e0000000-0000-4000-8000-000000000033';
+select is_empty($$ select 1 from public.guardioes where id = 'e0000000-0000-4000-8000-000000000033' $$,
+  'Quando o tipo jogador chega, o perfil de Guardião some');
+update auth.users set raw_app_meta_data = raw_app_meta_data || '{"provider":"email"}'
+  where id = 'a0000000-0000-4000-8000-000000000001';
+select isnt_empty($$ select 1 from public.guardioes where id = 'a0000000-0000-4000-8000-000000000001' $$,
+  'Atualizar a conta da Ana não mexe no perfil de Guardiã');
 
 create temp table t (chave text primary key, valor text);
 grant all on t to authenticated, service_role;
@@ -130,6 +146,9 @@ select results_eq($$ select nome from public.jogadores $$, array['Theo'], 'Theo 
 select is(public.meu_jogador_id(), 'c0000000-0000-4000-8000-000000000002'::uuid, 'meu_jogador_id devolve o Theo');
 select throws_ok($$ select public.gerar_codigo_conexao('b0000000-0000-4000-8000-000000000001') $$,
   'P0001', 'nao_e_guardiao_conta', 'Conta de jogador não gera código');
+select pg_temp.entrar('e0000000-0000-4000-8000-000000000033');
+select throws_ok($$ select public.definir_meu_pin('123456') $$,
+  'P0001', 'nao_e_guardiao_conta', 'Conta de jogador criada pelo Auth não cria PIN de Guardião');
 
 -- ---------------------------------------------------------------------------
 -- Aparelhos no painel
