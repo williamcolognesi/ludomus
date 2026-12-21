@@ -6,7 +6,7 @@ import '../config/env.dart';
 /// Sem elas, o app roda só com os dados de exemplo (repositórios fake).
 Future<void> iniciarSupabase() async {
   if (!Env.temSupabase) return;
-  await Supabase.initialize(url: Env.supabaseUrl, anonKey: Env.supabaseAnonKey);
+  await Supabase.initialize(url: Env.supabaseUrl, publishableKey: Env.supabasePublishableKey);
 }
 
 /// Atalho para a camada de dados. Só use depois de `iniciarSupabase`.

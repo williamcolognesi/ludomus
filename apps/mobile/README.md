@@ -13,7 +13,7 @@ Sem `--dart-define`, o app roda só com os dados de exemplo (Lia e Theo da Guild
 Com o Supabase:
 
 ```bash
-flutter run --dart-define=SUPABASE_URL=https://<ref>.supabase.co --dart-define=SUPABASE_ANON_KEY=<chave pública>
+flutter run --dart-define=SUPABASE_URL=https://<ref>.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=<chave publishable>
 ```
 
 Nunca coloque a chave secreta (service_role) no app.
