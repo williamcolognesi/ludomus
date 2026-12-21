@@ -63,7 +63,7 @@ drop policy convites_select on public.convites;
 create policy convites_select on public.convites
   for select to authenticated
   using (
-    public.eh_guardiao(familia_id)
+    public.eh_guardiao(guilda_id)
     or email = (select public.meu_email_confirmado())
   );
 
@@ -79,7 +79,7 @@ as $$
 declare
   v_uid uuid := public._exigir_guardiao_logado();
   v_nome text := trim(p_nome);
-  v_familia_id uuid;
+  v_guilda_id uuid;
 begin
   if v_nome is null or char_length(v_nome) not between 1 and 60 then
     perform public._erro('nome_invalido', 'O nome da guilda precisa ter de 1 a 60 caracteres.');
@@ -90,19 +90,19 @@ begin
 
   insert into public.guildas (nome, criado_por)
   values (v_nome, v_uid)
-  returning id into v_familia_id;
+  returning id into v_guilda_id;
 
-  insert into public.guardioes_guildas (familia_id, usuario_id, papel)
-  values (v_familia_id, v_uid, p_papel);
+  insert into public.guardioes_guildas (guilda_id, usuario_id, papel)
+  values (v_guilda_id, v_uid, p_papel);
 
-  return v_familia_id;
+  return v_guilda_id;
 end;
 $$;
 
 -- ---------------------------------------------------------------------------
 -- convidar_guardiao: validações e corrida tratada pelo índice de pendente único
 -- ---------------------------------------------------------------------------
-create or replace function public.convidar_guardiao(p_familia_id uuid, p_email text, p_papel public.papel_guardiao)
+create or replace function public.convidar_guardiao(p_guilda_id uuid, p_email text, p_papel public.papel_guardiao)
 returns table (convite_id uuid, codigo text, token uuid, expira_em timestamptz)
 language plpgsql
 security definer
@@ -114,7 +114,7 @@ declare
   v_pendente public.convites%rowtype;
   v_tentativa int := 0;
 begin
-  if not public.eh_guardiao(p_familia_id) then
+  if not public.eh_guardiao(p_guilda_id) then
     perform public._erro('sem_permissao', 'Você não é Guardião desta guilda.');
   end if;
 
@@ -130,14 +130,14 @@ begin
     select 1
     from public.guardioes_guildas gg
     join auth.users u on u.id = gg.usuario_id
-    where gg.familia_id = p_familia_id and lower(u.email) = v_email
+    where gg.guilda_id = p_guilda_id and lower(u.email) = v_email
   ) then
     perform public._erro('ja_e_guardiao', 'Essa pessoa já faz parte desta guilda.');
   end if;
 
   select * into v_pendente
   from public.convites c
-  where c.familia_id = p_familia_id and c.email = v_email and c.status = 'pendente'
+  where c.guilda_id = p_guilda_id and c.email = v_email and c.status = 'pendente'
   for update;
 
   if found then
@@ -153,9 +153,9 @@ begin
       -- Outra chamada simultânea pode ter criado o pendente depois do select acima:
       -- o índice parcial resolve a corrida sem erro cru.
       return query
-        insert into public.convites as c (familia_id, email, papel, convidado_por)
-        values (p_familia_id, v_email, p_papel, v_uid)
-        on conflict (familia_id, email) where status = 'pendente' do nothing
+        insert into public.convites as c (guilda_id, email, papel, convidado_por)
+        values (p_guilda_id, v_email, p_papel, v_uid)
+        on conflict (guilda_id, email) where status = 'pendente' do nothing
         returning c.id, c.codigo, c.token, c.expira_em;
       if not found then
         perform public._erro('convite_ja_pendente', 'Já existe um convite esperando resposta. Use Reenviar.');
@@ -187,7 +187,7 @@ declare
   v_tentativa int := 0;
 begin
   select * into v_convite from public.convites c where c.id = p_convite_id for update;
-  if not found or not public.eh_guardiao(v_convite.familia_id) then
+  if not found or not public.eh_guardiao(v_convite.guilda_id) then
     perform public._erro('convite_nao_encontrado', 'Convite não encontrado.');
   end if;
   if v_convite.status <> 'pendente' then
@@ -249,15 +249,15 @@ begin
     perform public._erro('convite_expirado', 'O convite venceu. Peça para enviarem de novo.');
   end if;
 
-  insert into public.guardioes_guildas (familia_id, usuario_id, papel)
-  values (v_convite.familia_id, v_uid, v_convite.papel)
-  on conflict (familia_id, usuario_id) do nothing;
+  insert into public.guardioes_guildas (guilda_id, usuario_id, papel)
+  values (v_convite.guilda_id, v_uid, v_convite.papel)
+  on conflict (guilda_id, usuario_id) do nothing;
 
   update public.convites c
   set status = 'aceito', respondido_em = now()
   where c.id = v_convite.id;
 
-  return v_convite.familia_id;
+  return v_convite.guilda_id;
 end;
 $$;
 

@@ -84,16 +84,16 @@ set search_path = ''
 as $$
 declare
   v_uid uuid := public._exigir_guardiao_logado();
-  v_familia_id uuid;
+  v_guilda_id uuid;
 begin
   insert into public.guildas (nome, criado_por)
   values (trim(p_nome), v_uid)
-  returning id into v_familia_id;
+  returning id into v_guilda_id;
 
-  insert into public.guardioes_guildas (familia_id, usuario_id, papel)
-  values (v_familia_id, v_uid, p_papel);
+  insert into public.guardioes_guildas (guilda_id, usuario_id, papel)
+  values (v_guilda_id, v_uid, p_papel);
 
-  return v_familia_id;
+  return v_guilda_id;
 end;
 $$;
 
@@ -101,7 +101,7 @@ $$;
 -- convidar_guardiao: cria convite de 7 dias para um e-mail. Devolve código e token do link.
 -- O envio do e-mail fica para uma Edge Function.
 -- ---------------------------------------------------------------------------
-create function public.convidar_guardiao(p_familia_id uuid, p_email text, p_papel public.papel_guardiao)
+create function public.convidar_guardiao(p_guilda_id uuid, p_email text, p_papel public.papel_guardiao)
 returns table (convite_id uuid, codigo text, token uuid, expira_em timestamptz)
 language plpgsql
 security definer
@@ -113,7 +113,7 @@ declare
   v_pendente public.convites%rowtype;
   v_tentativa int := 0;
 begin
-  if not public.eh_guardiao(p_familia_id) then
+  if not public.eh_guardiao(p_guilda_id) then
     perform public._erro('sem_permissao', 'Você não é Guardião desta guilda.');
   end if;
 
@@ -125,14 +125,14 @@ begin
     select 1
     from public.guardioes_guildas gg
     join auth.users u on u.id = gg.usuario_id
-    where gg.familia_id = p_familia_id and lower(u.email) = v_email
+    where gg.guilda_id = p_guilda_id and lower(u.email) = v_email
   ) then
     perform public._erro('ja_e_guardiao', 'Essa pessoa já é Guardiã desta guilda.');
   end if;
 
   select * into v_pendente
   from public.convites c
-  where c.familia_id = p_familia_id and c.email = v_email and c.status = 'pendente'
+  where c.guilda_id = p_guilda_id and c.email = v_email and c.status = 'pendente'
   for update;
 
   if found then
@@ -146,8 +146,8 @@ begin
   loop
     begin
       return query
-        insert into public.convites as c (familia_id, email, papel, convidado_por)
-        values (p_familia_id, v_email, p_papel, v_uid)
+        insert into public.convites as c (guilda_id, email, papel, convidado_por)
+        values (p_guilda_id, v_email, p_papel, v_uid)
         returning c.id, c.codigo, c.token, c.expira_em;
       return;
     exception when unique_violation then
@@ -177,7 +177,7 @@ begin
   perform public._exigir_guardiao_logado();
 
   select * into v_convite from public.convites c where c.id = p_convite_id for update;
-  if not found or not public.eh_guardiao(v_convite.familia_id) then
+  if not found or not public.eh_guardiao(v_convite.guilda_id) then
     perform public._erro('convite_nao_encontrado', 'Convite não encontrado.');
   end if;
   if v_convite.status <> 'pendente' then
@@ -219,7 +219,7 @@ begin
   perform public._exigir_guardiao_logado();
 
   select * into v_convite from public.convites c where c.id = p_convite_id for update;
-  if not found or not public.eh_guardiao(v_convite.familia_id) then
+  if not found or not public.eh_guardiao(v_convite.guilda_id) then
     perform public._erro('convite_nao_encontrado', 'Convite não encontrado.');
   end if;
   if v_convite.status <> 'pendente' then
@@ -237,7 +237,7 @@ $$;
 create function public.listar_meus_convites()
 returns table (
   convite_id uuid,
-  familia_id uuid,
+  guilda_id uuid,
   guilda_nome text,
   papel public.papel_guardiao,
   convidado_por_nome text,
@@ -255,9 +255,9 @@ begin
   v_email := public._email_logado();
 
   return query
-    select c.id, c.familia_id, g.nome, c.papel, coalesce(gu.nome, 'Ex-Guardião'), c.expira_em
+    select c.id, c.guilda_id, g.nome, c.papel, coalesce(gu.nome, 'Ex-Guardião'), c.expira_em
     from public.convites c
-    join public.guildas g on g.id = c.familia_id
+    join public.guildas g on g.id = c.guilda_id
     left join public.guardioes gu on gu.id = c.convidado_por
     where c.email = v_email
       and c.status = 'pendente'
@@ -268,7 +268,7 @@ $$;
 
 -- ---------------------------------------------------------------------------
 -- aceitar_convite: por código (6 caracteres) ou token do link. Só o e-mail convidado aceita.
--- Quem já tem conta aceita sem sair dela. Devolve o familia_id.
+-- Quem já tem conta aceita sem sair dela. Devolve o guilda_id.
 -- ---------------------------------------------------------------------------
 create function public.aceitar_convite(p_codigo text default null, p_token uuid default null)
 returns uuid
@@ -300,15 +300,15 @@ begin
     perform public._erro('convite_de_outro_email', 'Este convite foi enviado para outro e-mail.');
   end if;
 
-  insert into public.guardioes_guildas (familia_id, usuario_id, papel)
-  values (v_convite.familia_id, v_uid, v_convite.papel)
-  on conflict (familia_id, usuario_id) do nothing;
+  insert into public.guardioes_guildas (guilda_id, usuario_id, papel)
+  values (v_convite.guilda_id, v_uid, v_convite.papel)
+  on conflict (guilda_id, usuario_id) do nothing;
 
   update public.convites c
   set status = 'aceito', respondido_em = now()
   where c.id = v_convite.id;
 
-  return v_convite.familia_id;
+  return v_convite.guilda_id;
 end;
 $$;
 
