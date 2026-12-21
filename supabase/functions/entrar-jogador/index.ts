@@ -12,6 +12,7 @@
 // A sessão sai de um link mágico gerado e trocado aqui mesmo; nenhum e-mail é enviado.
 import { clienteAdmin, erro, erroDoBanco, json, lerCorpo, soPost, texto } from '../_shared/comum.ts';
 
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const emailTecnico = (jogadorId: string) => `jogador-${jogadorId}@jogadores.ludomus.app`;
 
 Deno.serve(async (req) => {
@@ -23,7 +24,7 @@ Deno.serve(async (req) => {
   const jogadorId = texto(corpo.jogador_id);
   const segredo = typeof corpo.segredo === 'string' ? corpo.segredo : '';
   if (!token) return erro('aparelho_invalido', 'Este celular não está conectado a uma guilda.', 401);
-  if (!jogadorId) return erro('jogador_nao_encontrado', 'Escolha quem vai jogar.');
+  if (!jogadorId || !UUID.test(jogadorId)) return erro('jogador_nao_encontrado', 'Escolha quem vai jogar.');
 
   const admin = clienteAdmin();
 
