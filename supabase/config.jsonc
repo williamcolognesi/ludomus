@@ -494,5 +494,13 @@
       // and column/key alignment. Set to "null" to emit raw, unformatted SQL.
       // "format_options": "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}",
     }
+  },
+
+  // Edge Functions chamadas pelo celular do jogador antes de ele ter sessão (US-B07).
+  // Elas conferem o token do aparelho por conta própria, então não exigem JWT de usuário.
+  "functions": {
+    "conectar-aparelho": { "verify_jwt": false },
+    "jogadores-do-aparelho": { "verify_jwt": false },
+    "entrar-jogador": { "verify_jwt": false }
   }
 }
