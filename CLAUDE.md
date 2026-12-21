@@ -83,6 +83,7 @@ docs/                 documento da equipe (.md e .pdf), protótipo de telas (doc
 - Missão com autonomia dá XP e não dá moedas.
 - Chefe da semana: só missões da habilidade do chefe tiram vida; prêmio fixo e anunciado, sem sorteio.
 - Pedir ajuda não muda estado nem pontos.
+- Missão devolvida volta como "Para revisar" com o recado. Se a missão se repete, só pode ser refeita no próprio dia; depois encerra como "não feita" (sem tirar nada) e o recado vira "Dica do Guardião" na próxima vez. Nunca duas missões iguais no mesmo dia. Missão de uma vez só fica até o fechamento de domingo. Devolvida não entra na aprovação automática.
 
 ## Fluxo de trabalho local
 
