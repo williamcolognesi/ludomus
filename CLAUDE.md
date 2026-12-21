@@ -1,7 +1,7 @@
 # Ludomus
 
 App de rotina gamificada para famílias com jogadores de 6 a 18 anos (FIAP School · Hackathon Fase 5 da Pós Tech).
-Slogan: "jogue junto, cresça sozinho". Documento completo de requisitos e histórias: `docs/` (divisão da equipe, histórias de usuário e arquitetura).
+Slogan: "jogue junto, cresça do seu jeito". Documento completo de requisitos e histórias: `docs/` (divisão da equipe, histórias de usuário e arquitetura).
 
 ## Princípio do produto (vale para todo código)
 
@@ -55,7 +55,7 @@ docs/                 requisitos, arquitetura, ADRs
 ## Regras do Supabase
 
 - **Tudo por migration** (`npx supabase migration new <nome>`). Nunca criar nada só pelo painel.
-- **RLS em toda tabela desde a migration que a cria.** Toda tabela de jogo tem `familia_id`; só lê quem tem vínculo com a guilda.
+- **RLS em toda tabela desde a migration que a cria.** Toda tabela de jogo tem `guilda_id`; só lê quem tem vínculo com a guilda.
 - Datas como `timestamptz`; funções e rotinas convertem para `America/Sao_Paulo`.
 - Extrato de moedas é feito de lançamentos, nunca um saldo solto. Lançamento negativo só em: troca na loja,
   desfazer aprovação (até o fim do dia seguinte) e ajuste por engano com motivo. O saldo nunca fica negativo.
