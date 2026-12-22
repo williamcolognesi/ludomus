@@ -80,6 +80,12 @@ insert into public.convites (id, guilda_id, email, papel, convidado_por) values
   ('d0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001',
    'tia@exemplo.example', 'tio', 'a0000000-0000-4000-8000-000000000001');
 
+-- Figuras da Lia e PIN do Theo, para testar a entrada no app (US-B07).
+-- As figuras são os nomes do conjunto de figuras do app, em ordem e separados por vírgula.
+insert into public.credenciais_jogador (jogador_id, segredo_hash) values
+  ('c0000000-0000-4000-8000-000000000001', extensions.crypt('gato,sol,bola', extensions.gen_salt('bf', 8))),
+  ('c0000000-0000-4000-8000-000000000002', extensions.crypt('1234', extensions.gen_salt('bf', 8)));
+
 -- ---------------------------------------------------------------------------
 -- Missões da semana (US-B03), com os valores da tela Missões do protótipo.
 -- As missões "Eu escolho" ficam de fora até esse tipo existir.

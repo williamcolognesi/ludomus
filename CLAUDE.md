@@ -35,8 +35,19 @@ supabase/functions/   Edge Functions: login por PIN, conexão por QR, rotinas do
 supabase/tests/       testes pgTAP das regras
 supabase/seed.sql     Guilda Souza (Ana, Carlos, Rosa), Lia (até 10) e Theo (11+)
 packages/design-tokens/  tokens em JSON (gera ThemeData do Flutter e variáveis CSS do Next)
-docs/                 requisitos, arquitetura, ADRs
+docs/                 documento da equipe (.md e .pdf), protótipo de telas (docs/prototipo/), ADRs
 ```
+
+## Onde consultar antes de implementar
+
+- **Regras e histórias:** `docs/Ludomus divisão da equipe, histórias de usuário e arquitetura.md`
+  (o PDF ao lado tem os diagramas). Procure pela história (ex.: `US-B07`, `US-J01`) antes de começar.
+- **Visão geral do fluxo:** `docs/fluxograma.md` (Mermaid): da conta do Guardião até o que a missão rende, em uma página.
+- **Telas:** `docs/prototipo/app/` (app) e `docs/prototipo/web/` (painel). Cada pasta tem um `INDICE.md`.
+  `telas/<Tela>.html` mostra o visual; `fonte/<Tela>.dc.html` tem todos os estados (`sc-if`) e os links entre telas.
+- **Cores, fontes e medidas:** `packages/design-tokens/ludomus-design-tokens.json`. No Flutter, use `context.cores` e `LmTokens`.
+- **Se doc e protótipo divergirem:** o doc manda nas regras, o protótipo manda no visual. Pergunte antes de decidir.
+- `docs/`, `docs/prototipo/` e `docs/fluxograma.md` são gerados a partir do doc, do protótipo e do fluxograma originais: não edite à mão.
 
 ## Regras de arquitetura
 
@@ -68,10 +79,14 @@ docs/                 requisitos, arquitetura, ADRs
 
 - Estrela do dia: 75% das missões do dia, arredondando, mínimo 1.
 - XP pela dificuldade (fácil 10, média 15, difícil 20, desafio 25); XP nunca diminui.
+- Desfazer aprovação e corrigir engano estornam só moedas: XP, estrela do dia e chefe não mudam, e aprovar de novo a mesma missão não soma XP outra vez.
 - Aprovar duas vezes a mesma missão conta uma vez só; o histórico mostra quem aprovou.
 - Missão com autonomia dá XP e não dá moedas.
 - Chefe da semana: só missões da habilidade do chefe tiram vida; prêmio fixo e anunciado, sem sorteio.
+- Estrela do dia e vida do chefe contam quando a missão é feita ou enviada (no dia em que a criança fez), sem esperar a aprovação; devolver não tira e refazer não conta de novo. Moedas e XP entram só na aprovação (nas de só marcar, na hora).
 - Pedir ajuda não muda estado nem pontos.
+- Missão devolvida volta como "Para revisar" com o recado. Se a missão se repete, só pode ser refeita no próprio dia; depois encerra como "devolvida" (nunca "não feita"), sem tirar nada, e o recado vira "Dica do Guardião" na próxima vez. Devolvida no dia seguinte: não volta ao Meu dia, o recado chega em Novidades e a dica já aparece se a mesma missão estiver hoje. Nunca duas missões iguais no mesmo dia. Missão de uma vez só fica até o fechamento de domingo.
+- Sem aprovação automática: só o Guardião aprova. Missão esperando continua esperando até o Guardião responder. A foto ou o áudio da prova é apagado ao aprovar, ao devolver ou depois de 7 dias sem resposta; a missão continua valendo ("A prova expirou" só no painel) e a criança não vê nada diferente.
 
 ## Fluxo de trabalho local
 
