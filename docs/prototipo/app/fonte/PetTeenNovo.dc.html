@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Herói, 11 anos ou mais · jogador novo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#5a44b8}a:hover{color:#43328f}
+.ok{stroke:#262626;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.bob{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.bob{animation:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #f6f5fa; font-family: 'Nunito', sans-serif; color: #22202e; position: relative; overflow: hidden">
+
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 22px 20px 14px">
+<h1 style="margin: 0; font-size: 24px; font-weight: 800">Seu herói</h1>
+<div role="group" aria-label="Estilo do herói" style="display: flex; gap: 2px; background: #fff; border: 1px solid #e7e4f0; border-radius: 999px; padding: 3px"><a href="Pet.dc.html" style="display: flex; align-items: center; height: 32px; padding: 0 14px; border-radius: 999px; color: #66627a; font-size: 13px; font-weight: 700; text-decoration: none">Fofo</a><span aria-current="true" style="display: flex; align-items: center; height: 32px; padding: 0 14px; border-radius: 999px; background: #6a52c4; color: #fff; font-size: 13px; font-weight: 800">Radical</span></div>
+</div>
+
+<div style="margin: 0 20px; height: 176px; background: #ece8fb; border-radius: 24px; position: relative; overflow: hidden">
+<div style="position: absolute; left: -20px; right: -20px; bottom: -46px; height: 84px; background: #ddd6f7; border-radius: 50%"></div>
+<svg role="img" aria-label="{{petAria}}" width="146" height="146" viewBox="-56 -54 112 114" style="position: absolute; left: 50%; margin-left: -73px; top: 8px"><g class="bob">
+<path d="M22,36 Q48,40 46,18" fill="none" stroke="#262626" stroke-width="10" stroke-linecap="round"/><path d="M22,36 Q48,40 46,18" fill="none" stroke="#9b80ec" stroke-width="5.5" stroke-linecap="round"/>
+<path class="ok" fill="#6a52c4" d="M-22,10 Q-48,-8 -47,12 Q-40,10 -38,16 Q-32,12 -28,18 Z"/><path class="ok" fill="#6a52c4" d="M22,10 Q48,-8 47,12 Q40,10 38,16 Q32,12 28,18 Z"/>
+<ellipse class="ok" fill="#6a52c4" cx="-12" cy="54" rx="9" ry="5"/><ellipse class="ok" fill="#6a52c4" cx="12" cy="54" rx="9" ry="5"/>
+<sc-if value="{{eq.tenis}}" hint-placeholder-val="{{ false }}"><ellipse class="ok" fill="#7fe0c4" cx="-12" cy="54" rx="10" ry="5.5"/><ellipse class="ok" fill="#7fe0c4" cx="12" cy="54" rx="10" ry="5.5"/><path d="M-19,55 L-5,55 M5,55 L19,55" stroke="#fff" stroke-width="2" stroke-linecap="round"/></sc-if>
+<path class="ok" fill="#4a4e8c" d="M-24,16 Q0,10 24,16 L28,50 Q0,56 -28,50 Z"/>
+<path d="M-23,19 Q-31,33 -10,40 M23,19 Q31,33 10,40" fill="none" stroke="#262626" stroke-width="13" stroke-linecap="round"/><path d="M-23,19 Q-31,33 -10,40 M23,19 Q31,33 10,40" fill="none" stroke="#4a4e8c" stroke-width="8" stroke-linecap="round"/>
+<rect class="ok" fill="#3c3f75" x="-14" y="35" width="28" height="11" rx="3.5"/>
+<path d="M-6,18 L-7,30 M6,18 L7,30" stroke="#7fe0c4" stroke-width="2.2" stroke-linecap="round"/>
+<path class="ok" fill="#fff1c9" d="M-15,-22 Q-20,-36 -10,-38 Q-10,-30 -6,-24 Z"/><path class="ok" fill="#fff1c9" d="M15,-22 Q20,-36 10,-38 Q10,-30 6,-24 Z"/><path class="ok" fill="#6a52c4" d="M-5,-27 L0,-36 L5,-27 Z"/>
+<ellipse class="ok" fill="#9b80ec" cx="0" cy="-4" rx="31" ry="24"/><ellipse fill="#b9a6f2" cx="0" cy="4" rx="13" ry="8"/>
+<ellipse fill="#6a52c4" cx="-4" cy="2" rx="1.5" ry="1.1"/><ellipse fill="#6a52c4" cx="4" cy="2" rx="1.5" ry="1.1"/>
+<circle fill="#fff" cx="-11" cy="-8" r="5.5"/><circle fill="#fff" cx="11" cy="-8" r="5.5"/><circle fill="#262626" cx="-10" cy="-6.6" r="3"/><circle fill="#262626" cx="12" cy="-6.6" r="3"/>
+<path fill="#9b80ec" d="M-17,-8 A6 6 0 0 1 -5,-8 Z M5,-8 A6 6 0 0 1 17,-8 Z"/>
+<path d="M-17,-8 L-5,-8 M5,-8 L17,-8 M-4,9 Q1,12 7,7" fill="none" stroke="#262626" stroke-width="2.2" stroke-linecap="round"/>
+<sc-if value="{{eq.oculos}}" hint-placeholder-val="{{ false }}"><path class="ok" fill="#15151b" d="M-24,-13 L-3,-13 Q-3,-2 -13,-2 Q-23,-2 -24,-13 Z M3,-13 L24,-13 Q23,-2 13,-2 Q3,-2 3,-13 Z M-3,-12 L3,-12"/><path d="M-20,-10 L-14,-10 M7,-10 L13,-10" stroke="#8fd9ff" stroke-width="1.8" stroke-linecap="round"/></sc-if>
+<sc-if value="{{eq.bone}}" hint-placeholder-val="{{ false }}"><path class="ok" fill="#ff6b6b" d="M-26,-17 Q-25,-44 0,-44 Q25,-44 26,-17 Q0,-23 -26,-17 Z"/><path class="ok" fill="#e04f4f" d="M6,-20 Q30,-26 44,-17 Q28,-12 6,-16 Z"/><circle class="ok" fill="#e04f4f" cx="0" cy="-44" r="2.5"/></sc-if>
+<sc-if value="{{eq.fone}}" hint-placeholder-val="{{ false }}"><path d="M-31,-12 Q-31,-46 0,-46 Q31,-46 31,-12" fill="none" stroke="#262626" stroke-width="4"/><rect class="ok" fill="#ff8f6b" x="-38" y="-20" width="11" height="17" rx="4"/><rect class="ok" fill="#ff8f6b" x="27" y="-20" width="11" height="17" rx="4"/></sc-if>
+<sc-if value="{{eq.dente}}" hint-placeholder-val="{{ false }}"><path d="M1.6,10.9 L5.4,9.3 L4.6,14.4 Z" fill="#ffffff" stroke="#262626" stroke-width="1.3" stroke-linejoin="round"/></sc-if><sc-if value="{{eq.espada}}" hint-placeholder-val="{{ false }}"><g transform="translate(30,26) rotate(20) scale(.72)"><path d="M-3,-44 L3,-44 L3,10 L0,14 L-3,10 Z" fill="#dfe6ee" stroke="#262626" stroke-width="2" stroke-linejoin="round"/><rect x="-10" y="10" width="20" height="5" rx="2.5" fill="#ffc93c" stroke="#262626" stroke-width="2"/><rect x="-2.5" y="15" width="5" height="12" rx="2" fill="#8a5a33" stroke="#262626" stroke-width="2"/></g></sc-if><sc-if value="{{eq.argola}}" hint-placeholder-val="{{ false }}"><circle cx="-31" cy="4" r="4.6" fill="none" stroke="#262626" stroke-width="4"/><circle cx="-31" cy="4" r="4.6" fill="none" stroke="#ffc93c" stroke-width="2.2"/><circle cx="31" cy="4" r="4.6" fill="none" stroke="#262626" stroke-width="4"/><circle cx="31" cy="4" r="4.6" fill="none" stroke="#ffc93c" stroke-width="2.2"/></sc-if><sc-if value="{{eq.estiloso}}" hint-placeholder-val="{{ false }}"><path d="M-25,-14 H25 V-7 Q25,-2 20,-2 H-20 Q-25,-2 -25,-7 Z" fill="#7fe0c4" fill-opacity=".92" stroke="#262626" stroke-width="2" stroke-linejoin="round"/><path d="M-19,-10 L-9,-10" stroke="#fff" stroke-width="2" stroke-linecap="round"/></sc-if><sc-if value="{{eq.cogumelo}}" hint-placeholder-val="{{ false }}"><path d="M-21,-22 Q-21,-46 0,-46 Q21,-46 21,-22 Q10,-18 0,-19 Q-10,-18 -21,-22 Z" fill="#2fa39a" stroke="#262626" stroke-width="2" stroke-linejoin="round"/><circle cx="-9" cy="-33" r="3.6" fill="#c9f1ec"/><circle cx="7" cy="-38" r="2.6" fill="#c9f1ec"/><circle cx="12" cy="-28" r="2.8" fill="#c9f1ec"/></sc-if>
+</g></svg>
+<div style="position: absolute; left: 0; right: 0; bottom: 12px; text-align: center"><span style="background: #fff; border-radius: 999px; padding: 4px 14px; font-size: 15px; font-weight: 800">Brasa</span></div>
+<div style="position: absolute; right: 12px; top: 12px; display: flex; align-items: center; gap: 5px; background: #fff; border: 1px solid #e7e4f0; border-radius: 999px; padding: 6px 11px 6px 8px; font-size: 15px; font-weight: 800">
+<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffc93c" stroke="#e0a816" stroke-width="1.5" stroke-linejoin="round" d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.9l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9z"/></svg>{{stars}} estrelas</div>
+</div>
+
+<div style="margin: 12px 20px 0; background: #fff; border: 1px solid #e7e4f0; border-radius: 20px; padding: 14px 16px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<div style="display: flex; align-items: center; gap: 8px"><div style="font-size: 16px; font-weight: 800">Nível 1</div><span style="font-size: 12px; font-weight: 800; color: #fff; background: #6a52c4; border-radius: 999px; padding: 2px 9px">Novato</span></div>
+<div style="font-size: 13px; font-weight: 600; color: #66627a">0/100 XP</div>
+</div>
+<div role="progressbar" aria-label="Experiência até o nível 2" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="margin-top: 8px; height: 10px; border-radius: 999px; background: #e4e0f2; overflow: hidden"><div style="width: 0%; height: 100%; background: #6a52c4; border-radius: 999px"></div></div>
+<ol aria-label="Classificações do herói" style="display: flex; gap: 6px; margin: 10px 0 0; padding: 0"><li style="flex: 1; list-style: none; text-align: center; border-radius: 12px; padding: 4px 2px; background: #6a52c4; color: #fff; border: 1px solid #6a52c4"><div style="font-size: 12px; font-weight: 800; line-height: 1.2">Novato</div><div style="font-size: 11px; font-weight: 700; opacity: .85">nív. 1–3</div></li><li style="flex: 1; list-style: none; text-align: center; border-radius: 12px; padding: 4px 2px; background: #fff; color: #66627a; border: 1px dashed #e7e4f0"><div style="font-size: 12px; font-weight: 800; line-height: 1.2">Veterano</div><div style="font-size: 11px; font-weight: 700; opacity: .85">nív. 4–6</div></li><li style="flex: 1; list-style: none; text-align: center; border-radius: 12px; padding: 4px 2px; background: #fff; color: #66627a; border: 1px dashed #e7e4f0"><div style="font-size: 12px; font-weight: 800; line-height: 1.2">Elite</div><div style="font-size: 11px; font-weight: 700; opacity: .85">nív. 7–9</div></li><li style="flex: 1; list-style: none; text-align: center; border-radius: 12px; padding: 4px 2px; background: #fff; color: #66627a; border: 1px dashed #e7e4f0"><div style="font-size: 12px; font-weight: 800; line-height: 1.2">Lenda</div><div style="font-size: 11px; font-weight: 700; opacity: .85">nív. 10+</div></li></ol>
+<div style="font-size: 13px; font-weight: 600; color: #66627a; margin-top: 8px">Faltam 100 XP para o nível 2, que libera o tênis neon.</div>
+</div>
+
+<div role="status" style="margin: 12px 20px 0; background: #f3f0fd; border: 1px solid #ddd5f6; border-radius: 18px; padding: 12px 14px"><div style="font-size: 15px; font-weight: 800; color: #5a44b8">Começo de jornada</div><div style="margin-top: 3px; font-size: 13px; font-weight: 600; color: #66627a; line-height: 1.45">Cada estrela do dia que você ganha no Meu dia vem para cá. Com 4 estrelas você troca pelo primeiro item, o boné.</div></div>
+<div style="margin: 12px 20px 0; display: flex; justify-content: space-between; align-items: center">
+<div role="tablist" aria-label="Tipo de item" style="display: flex; gap: 6px"><sc-for list="{{tabs}}" as="tb" hint-placeholder-count="2"><button role="tab" aria-selected="{{tb.on}}" onClick="{{tb.pick}}" style="height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid {{tb.border}}; background: {{tb.bg}}; color: {{tb.color}}; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer">{{tb.label}}</button></sc-for></div>
+<div aria-live="polite" style="font-size: 13px; font-weight: 700; color: #5a44b8">{{msg}}</div>
+</div>
+<div style="margin: 10px 20px 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{items}}" as="it" hint-placeholder-count="6">
+<div style="position: relative; background: #fff; border: 1px solid {{it.border}}; border-radius: 18px; padding: 10px 6px; text-align: center; opacity: {{it.op}}">
+<sc-if value="{{it.rare}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 6px; right: 6px; font-size: 10px; font-weight: 800; color: #8a5d00; background: #fff1c2; border-radius: 999px; padding: 1px 6px">Raro</span></sc-if>
+<div style="width: 48px; height: 48px; margin: 0 auto; border-radius: 50%; background: {{it.bg}}; display: grid; place-items: center">
+<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="{{it.d}}" fill-rule="evenodd" fill="{{it.c}}" stroke="#262626" stroke-width="1.4" stroke-linejoin="round"/></svg>
+</div>
+<div style="font-size: 13px; font-weight: 700; margin-top: 6px; line-height: 1.2; min-height: 32px; display: grid; place-items: center">{{it.name}}</div>
+
+<button onClick="{{it.act}}" disabled="{{it.off}}" aria-label="{{it.aria}}" style="margin-top: 6px; width: 100%; height: 32px; border-radius: 999px; border: 1px solid {{it.btnBorder}}; background: {{it.btnBg}}; color: {{it.btnColor}}; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer">{{it.btn}}</button>
+</div>
+</sc-for>
+</div>
+
+<nav style="position: absolute; left: 0; right: 0; bottom: 0; height: 76px; background: #fff; border-top: 1px solid #e7e4f0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0 8px 6px; box-sizing: border-box">
+<a href="Teen.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #77738a; text-decoration: none; font-size: 12px; font-weight: 700">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>Hoje</a>
+<a href="#" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #5a44b8; text-decoration: none; font-size: 12px; font-weight: 800">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Herói</a>
+<a href="LojaTeen.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #77738a; text-decoration: none; font-size: 12px; font-weight: 700">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>Loja</a>
+<a href="ConquistasTeen.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #77738a; text-decoration: none; font-size: 12px; font-weight: 700">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg>Conquistas</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const LEVEL = 1;
+    const CAT = [
+      { id: 'bone', name: 'Boné', lvl: 1, cost: 4, c: '#ff6b6b', d: 'M4 16a8 8 0 0 1 16 0zM15 14h7v3h-7z' },
+      { id: 'tenis', name: 'Tênis neon', lvl: 2, cost: 6, c: '#7fe0c4', d: 'M3 16l2-7h5l2 3 7 1a2 2 0 0 1 2 2v2H3z' },
+      { id: 'oculos', name: 'Óculos escuros', lvl: 3, cost: 8, c: '#2a2a33', d: 'M2 9h9v4a4 4 0 0 1-8 0zM13 9h9v4a4 4 0 0 1-8 0z' },
+      { id: 'fone', name: 'Fone de ouvido', lvl: 4, cost: 10, c: '#ff8f6b', d: 'M3 13h4v8H3zM17 13h4v8h-4zM4 13a8 8 0 0 1 16 0h-2a6 6 0 0 0-12 0z' },
+      { id: 'skate', name: 'Skate', lvl: 5, cost: 12, c: '#ffc93c', d: 'M2 11h20v3H2zM5 15h4v4H5zM15 15h4v4h-4z' },
+      { id: 'jaqueta', name: 'Jaqueta', lvl: 6, cost: 15, c: '#7fb7e8', d: 'M8 3h8l4 4-2 3-2-1v12H8V9l-2 1-2-3z' }
+    ];
+    const RARE = [
+      { id: 'cogumelo', name: 'Chapéu de cogumelo', rare: true, lvl: 9, cost: 35, c: '#2fa39a', d: 'M2 15a10 10 0 0 1 20 0q-5 2-10 2t-10-2z' },
+      { id: 'estiloso', name: 'Óculos neon', rare: true, lvl: 7, cost: 25, c: '#7fe0c4', d: 'M2 8h20v4.5a3.5 3.5 0 0 1-3.5 3.5h-13A3.5 3.5 0 0 1 2 12.5z' },
+      { id: 'argola', name: 'Brinco de argola', rare: true, lvl: 8, cost: 30, c: '#ffc93c', d: 'M12 6a7 7 0 1 0 .01 0zM12 9a4 4 0 1 1-.01 0zM11 2h2v4.5h-2z' },
+      { id: 'espada', name: 'Espada', rare: true, lvl: 10, cost: 40, c: '#c9d3df', d: 'M20 2l2 2-11 11-2-2zM5.5 12.5l6 6-1.6 1.6-6-6zM4.6 17.4l2 2-3 3-2-2z' },
+      { id: 'dente', name: 'Presa de morcego', rare: true, lvl: 11, cost: 45, c: '#ffffff', d: 'M6.5 5h11l-3.6 14.2a2 2 0 0 1-3.8 0z' }
+    ];
+    const st = this.state || {};
+    const stars = st.stars ?? 0;
+    const owned = st.owned || [];
+    const on = st.on || [];
+    const tab = st.tab || 'acess';
+    const ALL = CAT.concat(RARE);
+    const items = (tab === 'raros' ? RARE : CAT).map(it => {
+      const has = owned.includes(it.id), using = on.includes(it.id), locked = !has && it.lvl > LEVEL, poor = !has && !locked && stars < it.cost;
+      let btn, aria;
+      if (locked) { btn = it.rare ? 'Nív. ' + it.lvl + ' · ★' + it.cost : 'Nível ' + it.lvl; aria = it.name + (it.rare ? ', item raro' : '') + ': libera no nível ' + it.lvl + (it.rare ? ' e custa ' + it.cost + ' estrelas' : ''); }
+      else if (using) { btn = 'Usando'; aria = it.name + ': em uso, toque para tirar'; }
+      else if (has) { btn = 'Usar'; aria = 'Usar ' + it.name; }
+      else { btn = '★ ' + it.cost; aria = 'Trocar ' + it.cost + ' estrelas por ' + it.name; }
+      return {
+        ...it, btn, aria, off: locked || poor,
+        op: locked ? '0.55' : '1',
+        bg: locked ? '#efedf4' : '#f3f0fd',
+        border: using ? '#6a52c4' : '#e7e4f0',
+        btnBg: using ? '#6a52c4' : (has ? '#ffffff' : (locked ? '#f3f1f7' : '#fff6dc')),
+        btnColor: using ? '#ffffff' : (locked ? '#66627a' : '#22202e'),
+        btnBorder: using ? '#6a52c4' : (has ? '#c9c4da' : (locked ? '#e2dfea' : '#f0d58a')),
+        act: () => {
+          if (locked) return;
+          if (has) {
+            const next = using ? on.filter(x => x !== it.id) : on.concat(it.id);
+            this.setState({ on: next, msg: using ? '' : it.name + ' no Brasa.' });
+          } else if (stars >= it.cost) {
+            this.setState({ stars: stars - it.cost, owned: owned.concat(it.id), on: on.concat(it.id), msg: it.name + ' é seu.' });
+          }
+        }
+      };
+    });
+    const eq = { bone: on.includes('bone'), tenis: on.includes('tenis'), oculos: on.includes('oculos'), fone: on.includes('fone'), cogumelo: on.includes('cogumelo'), estiloso: on.includes('estiloso'), argola: on.includes('argola'), espada: on.includes('espada'), dente: on.includes('dente') };
+    const petAria = 'Brasa, o dragão' + (on.length ? ', usando ' + ALL.filter(c => on.includes(c.id)).map(c => c.name.toLowerCase()).join(' e ') : '');
+    const tabs = [['acess', 'Acessórios'], ['raros', 'Raros']].map(([id, label]) => ({ label, on: tab === id, bg: tab === id ? '#22202e' : '#ffffff', color: tab === id ? '#ffffff' : '#22202e', border: tab === id ? '#22202e' : '#e7e4f0', pick: () => this.setState({ tab: id }) }));
+    return { tabs, stars, items, eq, petAria, msg: st.msg || '' };
+  }
+}
+</script>
+</body>
+</html>

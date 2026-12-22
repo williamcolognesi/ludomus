@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Conquistas, 11 anos ou mais · jogador novo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#5a44b8}a:hover{color:#43328f}
+</style>
+</helmet>
+<div style="width: 390px; height: 1440px; box-sizing: border-box; background: #f6f5fa; font-family: 'Nunito', sans-serif; color: #22202e; position: relative; overflow: hidden">
+
+<div style="padding: 22px 20px 0">
+<h1 style="margin: 0; font-size: 24px; font-weight: 800">Conquistas</h1>
+<div style="display: flex; gap: 6px; margin-top: 10px">
+<span style="font-size: 13px; font-weight: 800; background: #ece8fb; color: #5a44b8; border-radius: 999px; padding: 4px 10px">Nível 1</span>
+<span style="font-size: 13px; font-weight: 800; background: #fff6dc; color: #8a5d00; border-radius: 999px; padding: 4px 10px">0 estrelas</span>
+<span style="font-size: 13px; font-weight: 800; background: #ffeede; color: #a24f12; border-radius: 999px; padding: 4px 10px">0 chefes vencidos</span>
+</div>
+</div>
+
+<div role="status" style="margin: 14px 20px 0; background: #f3f0fd; border: 1px solid #ddd5f6; border-radius: 18px; padding: 12px 14px"><div style="font-size: 15px; font-weight: 800; color: #5a44b8">Aqui fica sua história</div><div style="margin-top: 3px; font-size: 13px; font-weight: 600; color: #66627a; line-height: 1.45">Medalhas, chefes vencidos e recordes aparecem conforme você joga. A primeira medalha sai na primeira missão.</div></div>
+
+
+<h2 style="margin: 18px 20px 0; font-size: 17px; font-weight: 800">Suas habilidades</h2>
+<div style="margin: 8px 20px 0; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{skills}}" as="k" hint-placeholder-count="3">
+<div style="background: #fff; border: 1px solid #e7e4f0; border-radius: 18px; padding: 10px 12px; display: flex; gap: 12px; align-items: center">
+<div style="width: 42px; height: 42px; flex: none; border-radius: 14px; background: {{k.tint}}; color: {{k.ink}}; display: grid; place-items: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{k.d}}"/></svg>
+</div>
+<div style="flex: 1; min-width: 0">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<div style="font-size: 15px; font-weight: 800">{{k.name}} <span style="font-size: 13px; color: {{k.ink}}">· nível {{k.lvl}}</span></div>
+<div style="font-size: 12px; font-weight: 700; color: #66627a">{{k.xp}}/{{k.max}} XP</div>
+</div>
+<div role="progressbar" aria-label="{{k.name}}: experiência até o próximo nível" aria-valuenow="{{k.xp}}" aria-valuemin="0" aria-valuemax="{{k.max}}" style="margin-top: 5px; height: 7px; border-radius: 999px; background: #ebe8f3; overflow: hidden"><div style="width: {{k.pct}}; height: 100%; background: {{k.bar}}; border-radius: 999px"></div></div>
+<div style="font-size: 12px; font-weight: 600; color: #66627a; margin-top: 4px">Próximo título: {{k.next}}</div>
+</div>
+</div>
+</sc-for>
+</div>
+
+<div style="margin: 18px 20px 0; display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-size: 17px; font-weight: 800">Medalhas</h2>
+<span style="font-size: 13px; font-weight: 700; color: #66627a">{{earned}} de 8</span>
+</div>
+<div style="margin: 8px 20px 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{medals}}" as="m" hint-placeholder-count="8">
+<button onClick="{{m.pick}}" aria-pressed="{{m.sel}}" aria-label="{{m.aria}}" style="background: #fff; border: 1.5px solid {{m.border}}; border-radius: 16px; padding: 8px 2px 6px; font: inherit; cursor: pointer; color: #22202e">
+<svg width="44" height="44" viewBox="-22 -20 44 46" aria-hidden="true">
+<path d="M-9,6 L-13,22 L-7,19 L-4,24 L-1,9 Z M9,6 L13,22 L7,19 L4,24 L1,9 Z" fill="{{m.ribbon}}"/>
+<circle cx="0" cy="0" r="15" fill="{{m.fill}}" stroke="{{m.ring}}" stroke-width="2.4"/>
+<g transform="translate(-9,-9) scale(.75)"><path d="{{m.d}}" fill="none" stroke="{{m.ink}}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>
+<div style="font-size: 11px; font-weight: 800; line-height: 1.2; margin-top: 3px; color: {{m.label}}">{{m.name}}</div>
+</button>
+</sc-for>
+</div>
+<div aria-live="polite" style="margin: 8px 20px 0; background: #fff; border: 1px solid #e7e4f0; border-radius: 14px; padding: 8px 12px; font-size: 13px; font-weight: 700; line-height: 1.4">{{medalInfo}}</div>
+
+<div style="margin: 18px 20px 0; display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-size: 17px; font-weight: 800">Chefes vencidos</h2>
+<span style="font-size: 13px; font-weight: 700; color: #66627a">0 de 4</span>
+</div>
+<div style="margin: 8px 20px 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+<div style="background: #efedf4; border-radius: 16px; padding: 8px 0 6px; text-align: center">
+<svg role="img" aria-label="Chefe ainda não vencido" width="48" height="48" viewBox="-28 -30 56 58"><path d="M-19,20 Q-24,-12 0,-16 Q24,-12 19,20 Q10,14 0,20 Q-10,14 -19,20 Z" fill="#d6d2e2"/><text x="0" y="8" text-anchor="middle" font-size="20" font-weight="800" fill="#fff" font-family="Nunito, sans-serif">?</text></svg>
+<div style="font-size: 11px; font-weight: 800; color: #66627a">Em breve</div>
+</div>
+<div style="background: #efedf4; border-radius: 16px; padding: 8px 0 6px; text-align: center">
+<svg role="img" aria-label="Chefe ainda não vencido" width="48" height="48" viewBox="-30 -30 60 58"><path d="M-18,16 Q-28,16 -27,6 Q-27,-4 -17,-4 Q-16,-17 -4,-16 Q4,-24 13,-14 Q25,-15 25,-2 Q30,4 25,12 Q22,17 14,16 Z" fill="#d6d2e2"/><text x="0" y="9" text-anchor="middle" font-size="20" font-weight="800" fill="#fff" font-family="Nunito, sans-serif">?</text></svg>
+<div style="font-size: 11px; font-weight: 800; color: #66627a">Em breve</div>
+</div>
+<div style="background: #efedf4; border-radius: 16px; padding: 8px 0 6px; text-align: center">
+<svg role="img" aria-label="Chefe ainda não vencido" width="48" height="48" viewBox="-28 -30 56 58"><path d="M-19,20 Q-24,-12 0,-16 Q24,-12 19,20 Q10,14 0,20 Q-10,14 -19,20 Z" fill="#d6d2e2"/><text x="0" y="8" text-anchor="middle" font-size="20" font-weight="800" fill="#fff" font-family="Nunito, sans-serif">?</text></svg>
+<div style="font-size: 11px; font-weight: 800; color: #66627a">Em breve</div>
+</div>
+<div style="background: #efedf4; border-radius: 16px; padding: 8px 0 6px; text-align: center">
+<svg role="img" aria-label="Chefe ainda não vencido" width="48" height="48" viewBox="-30 -30 60 58"><path d="M-18,16 Q-28,16 -27,6 Q-27,-4 -17,-4 Q-16,-17 -4,-16 Q4,-24 13,-14 Q25,-15 25,-2 Q30,4 25,12 Q22,17 14,16 Z" fill="#d6d2e2"/><text x="0" y="9" text-anchor="middle" font-size="20" font-weight="800" fill="#fff" font-family="Nunito, sans-serif">?</text></svg>
+<div style="font-size: 11px; font-weight: 800; color: #66627a">Em breve</div>
+</div>
+</div>
+
+<h2 style="margin: 18px 20px 0; font-size: 17px; font-weight: 800">Seus recordes</h2>
+<div style="margin: 8px 20px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<div style="background: #fff; border: 1px solid #e7e4f0; border-radius: 16px; padding: 10px 12px">
+<div style="font-size: 12px; font-weight: 700; color: #66627a">Melhor semana</div>
+<div style="font-size: 18px; font-weight: 800; margin-top: 2px">—</div>
+</div>
+<div style="background: #fff; border: 1px solid #e7e4f0; border-radius: 16px; padding: 10px 12px">
+<div style="font-size: 12px; font-weight: 700; color: #66627a">Mês com mais missões</div>
+<div style="font-size: 18px; font-weight: 800; margin-top: 2px">—</div>
+</div>
+</div>
+<nav style="position: absolute; left: 0; right: 0; bottom: 0; height: 76px; background: #fff; border-top: 1px solid #e7e4f0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0 8px 6px; box-sizing: border-box">
+<a href="Teen.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #77738a; text-decoration: none; font-size: 12px; font-weight: 700">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>Hoje</a>
+<a href="PetTeen.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #77738a; text-decoration: none; font-size: 12px; font-weight: 700">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Herói</a>
+<a href="LojaTeen.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #77738a; text-decoration: none; font-size: 12px; font-weight: 700">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>Loja</a>
+<a href="#" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #5a44b8; text-decoration: none; font-size: 12px; font-weight: 800">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg>Conquistas</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1440}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const skills = [
+      { name: 'Intelecto', lvl: 1, xp: 0, max: 100, next: 'Mente afiada', tint: '#ece8fb', ink: '#5a44b8', bar: '#8b72e0', d: 'M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2M8 7h7' },
+      { name: 'Vigor', lvl: 1, xp: 0, max: 100, next: 'Pique total', tint: '#fff1e3', ink: '#a24f12', bar: '#ff9a5a', d: 'M13 3L5 14h6l-1 7 8-11h-6z' },
+      { name: 'Ordem', lvl: 1, xp: 0, max: 100, next: 'Tudo sob controle', tint: '#e8f5e1', ink: '#3d7a2e', bar: '#5bb34a', d: 'M4 9h16v11H4zM3 5h18v4H3zM10 13h4' }
+    ].map(k => ({ ...k, pct: Math.round(k.xp / k.max * 100) + '%' }));
+    const NEW_INFO = {"primeira": "Faça sua primeira missão.", "estrelas": "Ganhe 7 estrelas do dia no mesmo mês.", "chefe": "Vença o chefe de uma semana.", "ideia": "Sugira uma missão e o Guardião aprove.", "semana": "Ganhe a estrela do dia 5 vezes na mesma semana.", "leitura": "Faça 10 missões de leitura.", "cinquenta": "Complete 50 missões.", "colecao": "Vença os 4 chefes do rodízio."};
+    const M = [
+      { id: 'primeira', name: 'Primeira missão', got: true, color: '#5bb34a', d: 'M6 21V4M6 4h10l-2 4 2 4H6', info: 'Primeira missão: você fez sua primeira missão em 2 de novembro.' },
+      { id: 'estrelas', name: '7 estrelas', got: true, color: '#f2a900', d: 'M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z', info: '7 estrelas: ganhou 7 estrelas do dia no mesmo mês.' },
+      { id: 'chefe', name: 'Primeiro chefe', got: true, color: '#ff8a5c', d: 'M14 4l6 0 0 6-9 9-3-3zM5 15l4 4M3 21l3-3', info: 'Primeiro chefe: derrotou o Cogumelo do Depois em 13 de dezembro.' },
+      { id: 'ideia', name: 'Ideia aprovada', got: true, color: '#7fb7e8', d: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z', info: 'Ideia aprovada: seu Guardião aprovou uma missão que você sugeriu.' },
+      { id: 'semana', name: 'Semana cheia', got: true, color: '#b48ae8', d: 'M3.5 5h17v15h-17zM8 3v4M16 3v4M3.5 10h17M8 14l2.5 2.5L16 12', info: 'Semana cheia: ganhou a estrela do dia 5 vezes na mesma semana.' },
+      { id: 'leitura', name: '10 leituras', got: false, color: '#8b72e0', d: 'M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2', info: 'Ainda não: faça 10 missões de leitura. Faltam 3.' },
+      { id: 'cinquenta', name: '50 missões', got: false, color: '#f2a900', d: 'M7 4h10v5a5 5 0 0 1-10 0zM12 14v4M8 20h8', info: 'Ainda não: complete 50 missões. Faltam 12.' },
+      { id: 'colecao', name: 'Caçador de chefes', got: false, color: '#ff8a5c', d: 'M6 3h12l3 6-9 12L3 9z M3 9h18', info: 'Ainda não: vença os 4 chefes do rodízio. Faltam 2.' }
+    ];
+    M.forEach(m => { m.got = false; m.info = m.name + ': ainda não. ' + (NEW_INFO[m.id] || ''); });
+    const st = this.state || {};
+    const sel = st.sel || 'primeira';
+    const medals = M.map(m => ({
+      ...m, sel: m.id === sel,
+      fill: m.got ? m.color : '#ecebf2', ring: m.got ? '#4a3328' : '#cfcadd', ribbon: m.got ? '#e05a5a' : '#dedbe8',
+      ink: m.got ? '#ffffff' : '#b4b0c4', label: m.got ? '#22202e' : '#77738a',
+      border: m.id === sel ? '#6a52c4' : '#e7e4f0',
+      aria: m.name + (m.got ? ', conquistada' : ', ainda não conquistada'),
+      pick: () => this.setState({ sel: m.id })
+    }));
+    const cur = M.find(m => m.id === sel);
+    return { skills, medals, earned: M.filter(m => m.got).length, medalInfo: cur.info };
+  }
+}
+</script>
+</body>
+</html>

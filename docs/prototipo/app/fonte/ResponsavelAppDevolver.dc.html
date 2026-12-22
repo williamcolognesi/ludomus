@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Área do Guardião, devolver missão com recado</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #f6f5fa; font-family: 'Nunito', sans-serif; color: #22202e; position: relative; overflow: hidden; display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; gap: 10px; padding: 16px 20px 6px">
+<div aria-hidden="true" style="width: 40px; height: 40px; border-radius: 50%; background: #ffc93c; display: grid; place-items: center; font-size: 17px; font-weight: 900; color: #4a3328">A</div>
+<div style="flex: 1"><div style="font-size: 18px; font-weight: 900; line-height: 1.1">Olá, Ana</div><div aria-label="Área do Guardião da Guilda Souza" style="margin-top: 3px; display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 999px; background: #ece8fb; font-size: 12px; font-weight: 900; color: #43328f"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg>Guilda Souza</div></div>
+<a href="EsteCelular.dc.html" aria-label="Este celular: PIN e sair da conta" style="width: 40px; height: 40px; flex: none; border-radius: 50%; background: #fff; border: 1px solid #e7e4f0; color: #22202e; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
+<a href="Perfis.dc.html" aria-label="Fechar a Área do Guardião" style="height: 40px; padding: 0 12px; border-radius: 999px; background: #fff; border: 1px solid #e7e4f0; color: #22202e; text-decoration: none; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11"/></svg>Fechar</a>
+</div>
+<div role="tablist" aria-label="Seções" style="margin: 10px 20px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: #ebe8f3; border-radius: 14px; padding: 4px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="2"><button role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="height: 42px; border-radius: 10px; border: none; background: {{t.bg}}; box-shadow: {{t.sh}}; color: #22202e; font: inherit; font-size: 15px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px">{{t.label}}<sc-if value="{{t.hasN}}" hint-placeholder-val="{{ true }}"><span style="min-width: 20px; height: 20px; border-radius: 999px; background: #6a52c4; color: #fff; font-size: 12px; display: grid; place-items: center; padding: 0 5px; box-sizing: border-box">{{t.n}}</span></sc-if></button></sc-for>
+</div>
+
+<sc-if value="{{tabAlert}}" hint-placeholder-val="{{ true }}">
+<div style="flex: 1; overflow: auto; padding: 14px 20px 20px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 900">Precisa de você</h2>
+<sc-if value="{{helpOpen}}" hint-placeholder-val="{{ true }}"><article style="background: #fff; border: 2px solid #e8a39d; border-radius: 22px; padding: 14px 16px">
+<div style="display: flex; gap: 10px; align-items: center"><span style="width: 40px; height: 40px; flex: none; border-radius: 12px; background: #fde8e6; color: #a12f2a; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10V4.5a1.5 1.5 0 0 1 3 0V11M14 10.5V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7-3 0-4.5-1.5-6-4l-1.6-2.8a1.5 1.5 0 0 1 2.6-1.5L8 13"/></svg></span><div><div style="font-size: 16px; font-weight: 900; line-height: 1.2">Lia pediu ajuda</div><div style="font-size: 12px; font-weight: 700; color: #66627a">Arrumar a cama · etapa 2 · 10:05</div></div></div>
+<p style="margin: 10px 0 0; font-size: 15px; font-weight: 800">“Não sei fazer essa parte”</p>
+<div style="margin-top: 8px; display: flex; align-items: center; gap: 10px; background: #f3f0fd; border-radius: 14px; padding: 8px 10px"><button aria-label="Ouvir recado da Lia" style="width: 40px; height: 40px; flex: none; border-radius: 50%; border: none; background: #6a52c4; color: #fff; display: grid; place-items: center; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg></button><span style="font-size: 13px; font-weight: 800">Recado de áudio · 0:06</span></div>
+<sc-if value="{{helpOpen}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 6px; margin-top: 10px"><sc-for list="{{replies}}" as="q" hint-placeholder-count="3"><button onClick="{{q.pick}}" style="height: 46px; border-radius: 999px; border: 1px solid #6a52c4; background: #fff; color: #43328f; font: inherit; font-size: 15px; font-weight: 900; cursor: pointer">{{q.q}}</button></sc-for></div></sc-if>
+<sc-if value="{{helpDone}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 10px 0 0; background: #e8f5e1; border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 800; color: #2c5a21">Você respondeu: “{{reply}}”. A Lia já vê no app dela.</p></sc-if>
+</article></sc-if>
+<sc-if value="{{talkOpen}}" hint-placeholder-val="{{ true }}"><article style="background: #fff; border: 1px solid #cfe7e0; border-radius: 18px; padding: 12px 14px">
+<div style="display: flex; gap: 10px; align-items: center"><span style="width: 36px; height: 36px; flex: none; border-radius: 10px; background: #e6f4f1; color: #1f6b5c; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/></svg></span><span style="flex: 1"><span style="display: block; font-size: 15px; font-weight: 900">Theo quer conversar</span><span style="display: block; font-size: 12px; font-weight: 700; color: #66627a">Combinado “Lição antes do videogame” · 09:30</span></span></div>
+<button onClick="{{talkDone}}" style="margin-top: 10px; height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid #e7e4f0; background: #fff; color: #22202e; font-size: 13px; font-weight: 900; font-family: inherit; cursor: pointer">Já conversamos</button>
+</article></sc-if>
+<sc-if value="{{noNeed}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; background: #e8f5e1; border-radius: 14px; padding: 12px 14px; font-size: 14px; font-weight: 800; color: #2c5a21">Nada esperando por você agora.</p></sc-if>
+<h2 style="margin: 6px 0 0; font-size: 15px; font-weight: 900">Para saber</h2>
+<sc-for list="{{info}}" as="o" hint-placeholder-count="2"><div style="display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #e7e4f0; border-radius: 16px; padding: 10px 12px"><span style="width: 36px; height: 36px; flex: none; border-radius: 10px; background: {{o.bg}}; color: {{o.fg}}; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{o.d}}"/></svg></span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 900">{{o.t}}</span><span style="display: block; font-size: 12px; font-weight: 700; color: #66627a">{{o.s}}</span></span><button onClick="{{o.read}}" aria-label="Marcar como lido: {{o.t}}" style="height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid #e7e4f0; background: #fff; color: #22202e; font-size: 13px; font-weight: 900; font-family: inherit; cursor: pointer">Lido</button></div></sc-for>
+<sc-if value="{{noInfo}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; background: #ece8fb; border-radius: 14px; padding: 12px 14px; font-size: 14px; font-weight: 800; color: #43328f">Nenhum aviso novo.</p></sc-if>
+<p style="margin: 6px 0 0; font-size: 12px; font-weight: 700; color: #66627a; line-height: 1.45">Missões e pedidos esperando ficam na aba Confirmar. Os alertas anteriores ficam no painel web.</p>
+</div>
+</sc-if>
+<sc-if value="{{tabConf}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; overflow: auto; padding: 12px 20px 20px; display: flex; flex-direction: column; gap: 10px">
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><div role="status" style="display: flex; align-items: center; gap: 10px; background: #22202e; color: #fff; border-radius: 14px; padding: 10px 12px; font-size: 13px; font-weight: 800"><span style="flex: 1">{{toast}}</span><sc-if value="{{canUndoLast}}" hint-placeholder-val="{{ false }}"><button onClick="{{undoLast}}" style="border: none; background: none; color: #cbbcff; font: inherit; font-size: 13px; font-weight: 900; text-decoration: underline; cursor: pointer">Desfazer · 5 s</button></sc-if></div></sc-if>
+<div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 15px; font-weight: 900">Missões ({{pending}})</h2><sc-if value="{{hasPending}}" hint-placeholder-val="{{ true }}"><label style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800"><input type="checkbox" checked="{{allSel}}" onChange="{{toggleAll}}" style="width: 18px; height: 18px; accent-color: #6a52c4">Todas</label></sc-if></div>
+<sc-if value="{{noPending}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; background: #e8f5e1; border-radius: 14px; padding: 12px 14px; font-size: 14px; font-weight: 800; color: #2c5a21">Tudo validado por hoje!</p></sc-if>
+<sc-for list="{{items}}" as="i" hint-placeholder-count="3"><div style="display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #e7e4f0; border-radius: 16px; padding: 10px 12px">
+<input type="checkbox" checked="{{i.checked}}" onChange="{{i.toggle}}" aria-label="Selecionar {{i.task}} de {{i.kid}}" style="width: 20px; height: 20px; flex: none; accent-color: #6a52c4">
+<button onClick="{{i.open}}" style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; border: none; background: none; padding: 0; text-align: left; font-family: inherit; cursor: pointer; color: #22202e"><span style="font-size: 12px; font-weight: 900; color: {{i.kc}}">{{i.kid}} · {{i.kind}}</span><span style="font-size: 15px; font-weight: 900">{{i.task}}</span><span style="font-size: 12px; font-weight: 700; color: #66627a">{{i.sub}}</span></button>
+<button onClick="{{i.open}}" style="height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid #e7e4f0; background: #fff; color: #22202e; font-size: 13px; font-weight: 900; font-family: inherit; cursor: pointer">Ver</button>
+</div></sc-for>
+<sc-if value="{{hasSel}}" hint-placeholder-val="{{ false }}"><button onClick="{{approveSel}}" style="height: 46px; border-radius: 999px; border: none; background: #6a52c4; color: #fff; font-size: 15px; font-weight: 900; font-family: inherit; cursor: pointer">Aprovar {{selN}} selecionadas{{selWho}}</button></sc-if>
+<h2 style="margin: 6px 0 0; font-size: 15px; font-weight: 900">Pedidos da loja ({{nShop}})</h2>
+<sc-if value="{{shopWaiting}}" hint-placeholder-val="{{ true }}"><div style="background: #fff; border: 1px solid #e7e4f0; border-radius: 16px; padding: 10px 12px">
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 36px; height: 36px; flex: none; border-radius: 10px; background: #ffeede; color: #a24f12; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg></span><span style="flex: 1"><span style="display: block; font-size: 12px; font-weight: 900; color: #3d7a2e">Lia · 120 moedas</span><span style="display: block; font-size: 15px; font-weight: 900">Sorvete no fim de semana</span></span></div>
+<div style="display: flex; gap: 8px; margin-top: 10px"><button onClick="{{deliver}}" style="height: 34px; padding: 0 12px; border-radius: 999px; border: none; background: #6a52c4; color: #fff; font-size: 13px; font-weight: 900; font-family: inherit; cursor: pointer">Entregue</button><button onClick="{{openRefuse}}" style="height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid #e7e4f0; background: #fff; color: #22202e; font-size: 13px; font-weight: 900; font-family: inherit; cursor: pointer">Recusar com recado</button></div>
+</div></sc-if>
+<sc-if value="{{noShop}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; background: #e8f5e1; border-radius: 14px; padding: 12px 14px; font-size: 14px; font-weight: 800; color: #2c5a21">Nenhum pedido esperando.</p></sc-if>
+<p style="margin: 0; font-size: 12px; font-weight: 700; color: #66627a; line-height: 1.45">O histórico do que já foi validado e 1 sugestão de missão ficam no painel web. Criar missões e recompensas também fica lá.</p>
+</div>
+</sc-if>
+<sc-if value="{{sheetOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(20, 18, 28, 0.42); display: flex; align-items: flex-end">
+<div role="dialog" aria-modal="true" aria-labelledby="sh-t" style="width: 100%; box-sizing: border-box; background: #fff; border-radius: 28px 28px 0 0; padding: 18px 20px 22px">
+<div style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: 12px; font-weight: 900; color: {{sh.kc}}">{{sh.kid}} · {{sh.kind}} · {{sh.when}}</span><button onClick="{{closeSheet}}" aria-label="Fechar" style="width: 36px; height: 36px; border-radius: 50%; border: 1px solid #e7e4f0; background: #fff; font-size: 18px; font-family: inherit; cursor: pointer">×</button></div>
+<h2 id="sh-t" style="margin: 4px 0 0; font-size: 20px; font-weight: 900">{{sh.title}}</h2>
+<sc-if value="{{sh.isMission}}" hint-placeholder-val="{{ true }}"><div role="img" aria-label="Foto enviada" style="margin-top: 10px; height: 200px; border-radius: 18px; background: #efeaf9; display: grid; place-items: center; color: #9a8fc8"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5M15 9h.01"/></svg></div>
+<p style="margin: 6px 0 0; font-size: 12px; font-weight: 700; color: #66627a">A foto é apagada depois que você aprovar ou devolver.</p></sc-if>
+<sc-if value="{{sh.notWriting}}" hint-placeholder-val="{{ true }}"><div style="display: flex; gap: 8px; margin-top: 14px"><button onClick="{{sh.primary}}" style="flex: 1; height: 48px; border-radius: 999px; border: none; background: #6a52c4; color: #fff; font-size: 15px; font-weight: 900; font-family: inherit; cursor: pointer">{{sh.primaryLabel}}</button><button onClick="{{startWrite}}" style="flex: 1; height: 48px; border-radius: 999px; border: 1px solid #dcd8e8; background: #fff; color: #22202e; font-size: 15px; font-weight: 900; font-family: inherit; cursor: pointer">{{sh.secondaryLabel}}</button></div></sc-if>
+<sc-if value="{{sh.writing}}" hint-placeholder-val="{{ false }}">
+<label for="rec" style="display: block; margin-top: 12px; font-size: 13px; font-weight: 800">Recado para {{sh.kid}} <span style="font-weight: 600; color: #66627a">(obrigatório)</span></label>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px"><sc-for list="{{sh.quick}}" as="q" hint-placeholder-count="2"><button onClick="{{q.pick}}" style="height: 32px; padding: 0 10px; border-radius: 999px; border: 1px solid #e7e4f0; background: #f6f5fa; color: #22202e; font-size: 12px; font-weight: 800; font-family: inherit; cursor: pointer">{{q.q}}</button></sc-for></div>
+<textarea id="rec" onInput="{{onRec}}" style="margin-top: 8px; width: 100%; box-sizing: border-box; height: 70px; resize: none; border-radius: 14px; border: 1px solid #dcd8e8; background: #fbfafc; padding: 10px 12px; font: inherit; font-size: 15px; font-weight: 600">{{rec}}</textarea>
+<p style="margin: 6px 0 0; font-size: 12px; font-weight: 700; color: #66627a">{{sh.note}}</p>
+<div style="display: flex; gap: 8px; margin-top: 10px"><button onClick="{{stopWrite}}" style="flex: 1; height: 48px; border-radius: 999px; border: 1px solid #dcd8e8; background: #fff; color: #22202e; font-size: 15px; font-weight: 900; font-family: inherit; cursor: pointer">Voltar</button><button onClick="{{sh.send}}" disabled="{{noRec}}" style="flex: 1.4; height: 48px; border-radius: 999px; border: none; background: {{sendBg}}; color: #fff; font-size: 15px; font-weight: 900; font-family: inherit; cursor: pointer">{{sh.sendLabel}}</button></div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"aba": {"editor": "enum", "options": ["alertas", "conf"], "default": "conf", "section": "Aba"}, "abrir": {"editor": "enum", "options": ["", "missao", "devolver", "recusar"], "default": "devolver", "section": "Exemplo"}, "$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state || {};
+    const D = { cam: 'M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', mic: 'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3', pen: 'M4 20l4-1 11-11-3-3L5 16zM14 6l3 3', school: 'M3 9l9-5 9 5-9 5zM7 11v5c3 2 7 2 10 0v-5', bag: 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2' };
+    const IT = [
+      { id: 't1', kid: 'Lia', kind: 'Foto', task: 'Arrumar a cama', when: 'hoje, 10:12', help: true },
+      { id: 't2', kid: 'Lia', kind: 'Áudio', task: 'Ler um livrinho por 15 min', when: 'hoje, 09:58' },
+      { id: 't3', kid: 'Theo', kind: 'Frase', task: 'Ler 10 páginas', when: 'hoje, 09:40' },
+      { id: 't4', kid: 'Theo', kind: 'Foto', task: 'Estudar matemática 30 min', when: 'seg passada, 08:30', expired: true }
+    ];
+    const ab = this.props.abrir || '';
+    const tab = st.tab || this.props.aba || 'alertas';
+    const status = st.status || {};
+    const sel = st.sel || {};
+    const reply = st.reply || '';
+    const talk = !!st.talk;
+    const readI = st.readI || {};
+    const shop = st.shop || 'wait';
+    const sheet = st.sheet ?? (ab === 'missao' || ab === 'devolver' ? 't1' : ab === 'recusar' ? 'shop' : '');
+    const writing = st.writing ?? (ab === 'devolver' || ab === 'recusar');
+    const rec = st.rec ?? (ab === 'devolver' ? 'Faltou guardar o travesseiro!' : ab === 'recusar' ? 'Neste fim de semana vamos viajar. Escolhe outro dia?' : '');
+    const kc = (k) => k === 'Lia' ? '#3d7a2e' : '#5a44b8';
+    const waitIds = IT.filter(i => !status[i.id]).map(i => i.id);
+    const selWho = (ids, L) => { const c = {}; ids.forEach(id => { const k = L.find(x => x.id === id).kid; c[k] = (c[k] || 0) + 1; }); const s = Object.keys(c).map(k => k + ' ' + c[k]).join(', '); return s ? ' (' + s + ')' : ''; };
+    const selIds = waitIds.filter(id => sel[id] && !IT.find(x => x.id === id).expired);
+    const pending = waitIds.length;
+    const setS = (id, v, msg) => this.setState({ status: { ...status, [id]: v }, sel: { ...sel, [id]: false }, sheet: '', writing: false, rec: '', toast: msg, last: id, lastBatch: null });
+    const items = IT.filter(i => !status[i.id]).map(i => ({ ...i, kc: kc(i.kid), checked: !!sel[i.id],
+      sub: i.when + (i.expired ? ' · prova apagada após 7 dias, por privacidade · ainda dá para confirmar' : '') + (i.help ? ' · pediu ajuda e terminou' : ''),
+      toggle: () => { if (i.expired) return; this.setState({ sel: { ...sel, [i.id]: !sel[i.id] } }); }, open: () => this.setState({ sheet: i.id, writing: false, rec: '' }) }));
+    const doneM = IT.filter(i => status[i.id]).map(i => ({ t: i.task + ' (' + i.kid + ')', s: status[i.id] === 'ok' ? 'Aprovada por você' : 'Devolvida com recado', canUndo: false, undo: () => this.setState({ status: { ...status, [i.id]: undefined }, toast: '' }) }));
+    const doneS = shop === 'wait' ? [] : [{ t: 'Sorvete no fim de semana (Lia)', s: shop === 'ok' ? 'Pedido entregue' : 'Pedido recusado · 120 moedas devolvidas', canUndo: false, undo: () => {} }];
+    const done = doneM.concat(doneS).concat([{ t: 'Caminhada de 20 min (Theo)', s: 'Aprovada por Carlos · 10:20', canUndo: false, undo: () => {} }]);
+    const histOpen = st.histOpen ?? false;
+    const it = IT.find(i => i.id === sheet);
+    const isShop = sheet === 'shop';
+    const sh = isShop
+      ? { kid: 'Lia', kc: kc('Lia'), kind: 'Pedido da loja', when: 'hoje, 11:05', title: 'Sorvete no fim de semana', isMission: false, primaryLabel: 'Entregue', secondaryLabel: 'Recusar com recado', primary: () => this.setState({ shop: 'ok', sheet: '', toast: 'Pedido entregue.', last: '' }), send: () => { if (rec.trim()) this.setState({ shop: 'no', sheet: '', writing: false, rec: '', toast: 'Pedido recusado. As 120 moedas voltaram para a Lia.', last: '' }); }, sendLabel: 'Recusar e devolver moedas', note: 'As 120 moedas voltam na hora, e a Lia vê o recado na loja.', quick: ['Neste fim de semana não vai dar.', 'Vamos combinar juntos primeiro.'] }
+      : it ? { kid: it.kid, kc: kc(it.kid), kind: it.kind, when: it.when, title: it.task, isMission: true, primaryLabel: 'Aprovar', secondaryLabel: 'Devolver com recado', primary: () => setS(it.id, 'ok', 'Aprovada: ' + it.task + '.'), send: () => { if (rec.trim()) setS(it.id, 'back', 'Devolvida com recado: ' + it.task + '.'); }, sendLabel: 'Devolver', note: 'Devolver nunca tira nada. A missão volta para ' + it.kid + ' com o recado.', quick: ['Quase lá! Falta um pedacinho.', 'Manda outra foto, essa ficou escura.'] }
+      : { kid: '', kc: '', kind: '', when: '', title: '', isMission: false, primaryLabel: '', secondaryLabel: '', primary: () => {}, send: () => {}, sendLabel: '', note: '', quick: [] };
+    sh.notWriting = !writing; sh.writing = writing; sh.quick = sh.quick.map(q => ({ q, pick: () => this.setState({ rec: q }) }));
+    const INFO = [
+      { id: 'i1', t: 'Amanhã: Lia leva foto da família', s: 'Agenda escolar', d: D.school, bg: '#fff1c2', fg: '#6b4a00' },
+      { id: 'i2', t: 'Theo cancelou um pedido', s: 'Chamar um amigo pra dormir · moedas devolvidas', d: D.bag, bg: '#f0eef5', fg: '#66627a' }
+    ];
+    const info = INFO.filter(o => !readI[o.id]).map(o => ({ ...o, read: () => this.setState({ readI: { ...readI, [o.id]: true } }) }));
+    const nNeed = (reply ? 0 : 1) + (talk ? 0 : 1);
+    const nShop = shop === 'wait' ? 1 : 0;
+    const tabs = [['alertas', 'Alertas', nNeed], ['conf', 'Confirmar', pending + nShop]].map(([id, label, n]) => ({ label, n, hasN: n > 0, on: tab === id, bg: tab === id ? '#ffffff' : 'transparent', sh: tab === id ? '0 1px 3px rgba(0,0,0,.12)' : 'none', pick: () => this.setState({ tab: id }) }));
+    return {
+      tabs, tabAlert: tab === 'alertas', tabConf: tab === 'conf',
+      helpOpen: !reply, reply, replies: ['Já vou aí!', 'Pode pular essa etapa', 'Tenta de novo, você consegue'].map(q => ({ q, pick: () => this.setState({ reply: q }) })),
+      hasHelpMsg: !!reply, helpMsg: 'Você respondeu à Lia: “' + reply + '”. Foi para os anteriores.',
+      talkOpen: !talk, talkDone: () => this.setState({ talk: true }), noNeed: nNeed === 0,
+      info, noInfo: info.length === 0,
+      items, pending, hasPending: pending > 0, noPending: pending === 0, allSel: pending > 0 && selIds.length === pending,
+      toggleAll: () => { const all = pending > 0 && selIds.length === pending; const n = {}; if (!all) waitIds.forEach(id => { n[id] = true; }); this.setState({ sel: n }); },
+      hasSel: selIds.length > 0, selN: selIds.length, selWho: selWho(selIds, IT),
+      approveSel: () => { const ns = { ...status }; selIds.forEach(id => { ns[id] = 'ok'; }); this.setState({ status: ns, sel: {}, toast: selIds.length + (selIds.length === 1 ? ' aprovada' : ' aprovadas') + selWho(selIds, IT) + '.', last: '', lastBatch: selIds }); },
+      hasToast: !!st.toast, toast: st.toast || '', canUndoLast: (!!st.last && status[st.last] === 'ok') || !!(st.lastBatch && st.lastBatch.length), undoLast: () => { const ns = { ...status }; (st.lastBatch && st.lastBatch.length ? st.lastBatch : [st.last]).forEach(id => { ns[id] = undefined; }); this.setState({ status: ns, toast: '', lastBatch: null }); },
+      shopWaiting: shop === 'wait', noShop: shop !== 'wait', nShop, deliver: () => this.setState({ shop: 'ok', toast: 'Pedido entregue.', last: '' }), openRefuse: () => this.setState({ sheet: 'shop', writing: true, rec: '' }),
+      done, nDone: done.length, histOpen, histLabel: histOpen ? 'Fechar' : 'Ver', toggleHist: () => this.setState({ histOpen: !histOpen }),
+      sheetOpen: !!sheet, sh, closeSheet: () => this.setState({ sheet: '', writing: false }), startWrite: () => this.setState({ writing: true }), stopWrite: () => this.setState({ writing: false }),
+      rec, onRec: (e) => this.setState({ rec: e.target.value }), noRec: !rec.trim(), sendBg: rec.trim() ? '#b3403a' : '#c9c4d6'
+    };
+  }
+}
+</script>
+</body>
+</html>
