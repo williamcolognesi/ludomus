@@ -4,7 +4,8 @@
 --   1. As funções do jogo (aprovar e devolver na US-B03, loja na US-B05, chefe na US-B04) chamam
 --      _criar_novidade na mesma transação: não existe devolução sem aviso.
 --   2. O app lê minhas_novidades() e, ao abrir o sino, chama marcar_novidades_vistas(ids).
---   3. A rotina diária do Cron (US-B06) chama limpar_novidades().
+--   3. Sem rotina de limpeza: o filtro é na consulta, e as novidades saem junto com o jogador ou a
+--      guilda (on delete cascade).
 --
 -- A Dica do Guardião não fica aqui: ela é calculada das devoluções da missão (US-B03).
 
@@ -31,6 +32,7 @@ comment on column public.novidades.referencia_id is 'Missão, pedido ou chefe de
 -- ---------------------------------------------------------------------------
 revoke all on public.novidades from anon, authenticated;
 grant select on public.novidades to authenticated;
+grant select, insert, update, delete on public.novidades to service_role;
 alter table public.novidades enable row level security;
 
 create policy novidades_select_jogador on public.novidades
@@ -106,23 +108,3 @@ end;
 $$;
 revoke execute on function public.marcar_novidades_vistas(uuid[]) from public, anon;
 grant execute on function public.marcar_novidades_vistas(uuid[]) to authenticated;
-
--- Rotina diária: apaga as vistas há mais de 7 dias e as não vistas com mais de 30. Idempotente.
-create function public.limpar_novidades()
-returns int
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  v_total int;
-begin
-  delete from public.novidades
-    where vista_em < now() - interval '7 days'
-       or (vista_em is null and criado_em < now() - interval '30 days');
-  get diagnostics v_total = row_count;
-  return v_total;
-end;
-$$;
-revoke execute on function public.limpar_novidades() from public, anon, authenticated;
-grant execute on function public.limpar_novidades() to service_role;

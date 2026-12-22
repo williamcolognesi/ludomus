@@ -1,22 +1,23 @@
 -- US-B13 · Novidades do jogador.
 -- Depende do seed (Guilda Souza b0..01; Ana a0..01; Lia c0..01; Theo c0..02).
 begin;
-select plan(26);
+select plan(24);
 
--- Preparação (como postgres): outra guilda e as contas internas da Lia e do Theo
+-- Preparação (como postgres): outra guilda e as sessões da Lia e do Theo (passe só com sessao_id)
 insert into auth.users (id, aud, role, email, raw_user_meta_data) values
   ('e0000000-0000-4000-8000-000000000041', 'authenticated', 'authenticated', 'bruno41@martins.example', '{"nome":"Bruno"}');
-insert into auth.users (id, aud, role, email, raw_app_meta_data) values
-  ('e0000000-0000-4000-8000-000000000042', 'authenticated', 'authenticated', null, '{"tipo":"jogador"}'),
-  ('e0000000-0000-4000-8000-000000000043', 'authenticated', 'authenticated', null, '{"tipo":"jogador"}');
 insert into public.guildas (id, nome, criado_por)
 values ('f0000000-0000-4000-8000-000000000041', 'Guilda Martins', 'e0000000-0000-4000-8000-000000000041');
 insert into public.guardioes_guildas (guilda_id, usuario_id, papel)
 values ('f0000000-0000-4000-8000-000000000041', 'e0000000-0000-4000-8000-000000000041', 'pai');
-update public.credenciais_jogador set usuario_id = 'e0000000-0000-4000-8000-000000000042'
-  where jogador_id = 'c0000000-0000-4000-8000-000000000001';
-update public.credenciais_jogador set usuario_id = 'e0000000-0000-4000-8000-000000000043'
-  where jogador_id = 'c0000000-0000-4000-8000-000000000002';
+insert into public.aparelhos (id, guilda_id, nome, uso, token_hash) values
+  ('f1000000-0000-4000-8000-000000000041', 'b0000000-0000-4000-8000-000000000001', 'Teste Lia',  'jogadores', 'novidades-lia'),
+  ('f1000000-0000-4000-8000-000000000042', 'b0000000-0000-4000-8000-000000000001', 'Teste Theo', 'jogadores', 'novidades-theo');
+insert into public.sessoes_jogador (aparelho_id, id, guilda_id, jogador_id, expira_em) values
+  ('f1000000-0000-4000-8000-000000000041', 'f2000000-0000-4000-8000-000000000041',
+   'b0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000001', now() + interval '1 hour'),
+  ('f1000000-0000-4000-8000-000000000042', 'f2000000-0000-4000-8000-000000000042',
+   'b0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000002', now() + interval '1 hour');
 
 create temp table t (chave text primary key, id uuid);
 grant select on t to authenticated;
@@ -24,8 +25,12 @@ create function pg_temp.entrar(p_uid uuid) returns void language sql as $$
   select set_config('request.jwt.claims',
     json_build_object('sub', p_uid, 'role', 'authenticated')::text, true);
 $$;
+create function pg_temp.jogar(p_sessao uuid) returns void language sql as $$
+  select set_config('request.jwt.claims',
+    json_build_object('role', 'authenticated', 'sessao_id', p_sessao)::text, true);
+$$;
 create function pg_temp.id(p text) returns uuid language sql as $$ select id from t where chave = p $$;
-grant execute on function pg_temp.entrar(uuid), pg_temp.id(text) to authenticated;
+grant execute on function pg_temp.entrar(uuid), pg_temp.jogar(uuid), pg_temp.id(text) to authenticated;
 
 -- Criar
 insert into t values
@@ -40,7 +45,7 @@ select throws_ok($$ select public._criar_novidade('c0000000-0000-4000-8000-00000
 select throws_ok($$ select public._criar_novidade('c0000000-0000-4000-8000-000000000001', 'missao_confirmada', '  ') $$,
   '23514', null, 'Novidade sem texto é recusada');
 
--- Idades diferentes, para o sino e a limpeza (todas da Lia)
+-- Idades diferentes, para o filtro do sino (todas da Lia)
 insert into public.novidades (id, guilda_id, jogador_id, tipo, texto, criado_em, vista_em)
 select v.id::uuid, 'b0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000001',
        'missao_confirmada', v.texto, now() - v.criada, now() - v.vista
@@ -59,7 +64,7 @@ select throws_ok($$ select * from public.minhas_novidades() $$, '42501', null, '
 select throws_ok($$ select public.marcar_novidades_vistas('{}') $$, '42501', null, 'anon não marca como vista');
 
 set local role authenticated;
-select pg_temp.entrar('e0000000-0000-4000-8000-000000000042');
+select pg_temp.jogar('f2000000-0000-4000-8000-000000000041');
 select is((select count(distinct jogador_id)::int from public.novidades), 1, 'A Lia só lê as novidades dela');
 select results_eq($$ select texto from public.minhas_novidades() $$,
   array['O Guardião pediu para revisar: Arrumar a cama', 'vista recente', 'nao vista de 20 dias', 'nao vista de 31 dias'],
@@ -71,7 +76,6 @@ select throws_ok($$ update public.novidades set texto = 'x' $$, '42501', null, '
 select throws_ok($$ delete from public.novidades $$, '42501', null, 'O jogador não apaga novidades');
 select throws_ok($$ select public._criar_novidade('c0000000-0000-4000-8000-000000000001', 'missao_confirmada', 'x') $$,
   '42501', null, 'O app não chama _criar_novidade');
-select throws_ok($$ select public.limpar_novidades() $$, '42501', null, 'O app não chama a limpeza');
 
 -- Marcar como vista
 select is(public.marcar_novidades_vistas(array[pg_temp.id('lia'), pg_temp.id('theo')]), 1,
@@ -80,7 +84,7 @@ select is(public.marcar_novidades_vistas(array[pg_temp.id('lia')]), 0, 'Marcar d
 select is(public.marcar_novidades_vistas(null), 0, 'Lista nula não dá erro');
 select isnt((select vista_em from public.novidades where id = pg_temp.id('lia')), null, 'A novidade ficou vista');
 
-select pg_temp.entrar('e0000000-0000-4000-8000-000000000043');
+select pg_temp.jogar('f2000000-0000-4000-8000-000000000042');
 select results_eq($$ select id, vista_em is null from public.minhas_novidades() $$,
   $$ select pg_temp.id('theo'), true $$, 'O Theo vê só a dele, ainda não vista');
 
@@ -92,13 +96,12 @@ select is(public.marcar_novidades_vistas(array[pg_temp.id('theo')]), 0, 'Guardi�
 select pg_temp.entrar('e0000000-0000-4000-8000-000000000041');
 select is_empty($$ select 1 from public.novidades $$, 'Bruno, de outra guilda, não lê nada');
 
--- Limpeza
-set local role service_role;
-select is(public.limpar_novidades(), 2, 'A limpeza apaga a vista há 8 dias e a não vista de 31');
-select is(public.limpar_novidades(), 0, 'Rodar de novo não apaga mais nada');
-select is((select count(*)::int from public.novidades where id in
-  ('91000000-0000-4000-8000-000000000002', '91000000-0000-4000-8000-000000000004')), 2,
-  'Ficam a vista ontem e a não vista de 20 dias');
+-- Excluir o jogador leva as novidades junto (LGPD, US-B09)
+reset role;
+delete from public.jogadores where id = 'c0000000-0000-4000-8000-000000000001';
+select is_empty($$ select 1 from public.novidades where jogador_id = 'c0000000-0000-4000-8000-000000000001' $$,
+  'Excluir a Lia apaga as novidades dela');
+select is((select count(*)::int from public.novidades where id = pg_temp.id('theo')), 1, 'As do Theo ficam');
 
 select * from finish();
 rollback;
