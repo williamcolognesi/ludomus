@@ -17,6 +17,7 @@
 | TeenRevisar | Meu dia 11+ · missão para revisar |
 | MainDica | Meu dia · Dica do Guardião (devolvida ontem) |
 | TeenDica | Meu dia 11+ · Dica do Guardião |
+| TeenEscuro | Meu dia 11+ · tema escuro (Theo, sem alto contraste) |
 | Pet | Herói · até 10 anos |
 | PetTeen | Herói · 11 anos ou mais |
 | MainSugerir | Sugerir missão · até 10 anos |
