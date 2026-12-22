@@ -11,9 +11,6 @@ Deno.serve(async (req) => {
   if (!token) return erro('aparelho_invalido', 'Este celular não está conectado a uma guilda.', 401);
 
   const { data, error } = await clienteAdmin().rpc('jogadores_do_aparelho', { p_token: token });
-  if (error) {
-    if (error.message === 'aparelho_invalido') return erro(error.message, error.hint ?? '', 401);
-    return erroDoBanco(error);
-  }
+  if (error) return erroDoBanco(error);
   return json({ jogadores: data });
 });
