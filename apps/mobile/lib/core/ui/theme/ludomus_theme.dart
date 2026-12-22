@@ -4,54 +4,126 @@ import '../../sessao/faixa.dart';
 import '../tokens/ludomus_tokens.g.dart';
 import 'lm_cores.dart';
 
+/// Tema de cor escolhido na Acessibilidade.
+enum LmTema { claro, escuro }
+
+/// Tipo de letra escolhido na Acessibilidade.
+enum LmFonte {
+  padrao(LmTokens.fontFamilyPadrao),
+  leituraFacil(LmTokens.fontFamilyLeituraFacil),
+  dislexia(LmTokens.fontFamilyDislexia);
+
+  const LmFonte(this.familia);
+  final String familia;
+}
+
+/// Os 4 tamanhos de letra da Acessibilidade. Somam com a escala do sistema.
+enum LmTamanhoLetra {
+  padrao(LmTokens.fontScalePadrao),
+  grande(LmTokens.fontScaleGrande),
+  maior(LmTokens.fontScaleMaior),
+  maximo(LmTokens.fontScaleMaximo);
+
+  const LmTamanhoLetra(this.fator);
+  final double fator;
+}
+
+/// Preferências visuais do jogador, vindas do painel (US-W08).
+@immutable
+class LmPreferenciasVisuais {
+  const LmPreferenciasVisuais({
+    this.tema = LmTema.claro,
+    this.altoContraste = false,
+    this.fonte = LmFonte.padrao,
+    this.tamanho = LmTamanhoLetra.padrao,
+  });
+
+  final LmTema tema;
+  final bool altoContraste;
+  final LmFonte fonte;
+  final LmTamanhoLetra tamanho;
+}
+
 /// Tema do app. As duas faixas usam os mesmos componentes; muda só a cor.
 abstract final class LudomusTheme {
-  static ThemeData para(Faixa faixa) => _montar(faixa == Faixa.kid ? LmCores.kid : LmCores.teen);
+  static ThemeData para(Faixa faixa, {LmPreferenciasVisuais prefs = const LmPreferenciasVisuais()}) {
+    final kid = faixa == Faixa.kid;
+    final escuro = prefs.tema == LmTema.escuro;
+    final contorno = kid ? LmTokens.heroFaiscaOutline : LmTokens.heroBrasaOutline;
+    final LmCores cores;
+    if (prefs.altoContraste) {
+      cores = escuro
+          ? LmCores.altoContrasteEscuro(contornoHeroi: contorno)
+          : LmCores.altoContrasteClaro(contornoHeroi: contorno);
+    } else if (escuro) {
+      cores = kid ? LmCores.kidEscuro : LmCores.teenEscuro;
+    } else {
+      cores = kid ? LmCores.kid : LmCores.teen;
+    }
+    return _montar(cores, escuro ? Brightness.dark : Brightness.light, prefs);
+  }
 
-  static ThemeData _montar(LmCores c) {
+  static ThemeData _montar(LmCores c, Brightness brilho, LmPreferenciasVisuais prefs) {
+    final familia = prefs.fonte.familia;
+    final dislexia = prefs.fonte == LmFonte.dislexia;
     final base = ThemeData(
       useMaterial3: true,
-      brightness: Brightness.light,
-      fontFamily: LmTokens.fontFamily,
+      brightness: brilho,
+      fontFamily: familia,
     );
-    final t = base.textTheme.apply(bodyColor: c.texto, displayColor: c.texto);
-    const botaoTexto = TextStyle(
-      fontFamily: LmTokens.fontFamily,
-      fontSize: LmTokens.fontSizeLg,
+
+    // Para dislexia: mais espaço entre letras e entre palavras, proporcional ao tamanho.
+    TextStyle? espacar(TextStyle? s) {
+      if (s == null || !dislexia) return s;
+      final tam = s.fontSize ?? LmTokens.fontSizeBase;
+      return s.copyWith(
+        letterSpacing: tam * LmTokens.dislexiaLetterSpacingEm,
+        wordSpacing: tam * LmTokens.dislexiaWordSpacingEm,
+      );
+    }
+
+    final f = prefs.tamanho.fator;
+    final t0 = base.textTheme.apply(bodyColor: c.texto, displayColor: c.texto);
+    final t = t0.copyWith(
+      headlineSmall: espacar(t0.headlineSmall?.copyWith(fontSize: LmTokens.fontSize5xl * f, fontWeight: LmTokens.weightExtrabold)),
+      titleLarge: espacar(t0.titleLarge?.copyWith(fontSize: LmTokens.fontSize3xl * f, fontWeight: LmTokens.weightExtrabold)),
+      titleMedium: espacar(t0.titleMedium?.copyWith(fontSize: LmTokens.fontSize2xl * f, fontWeight: LmTokens.weightExtrabold)),
+      titleSmall: espacar(t0.titleSmall?.copyWith(fontSize: LmTokens.fontSizeLg * f, fontWeight: LmTokens.weightExtrabold)),
+      bodyLarge: espacar(t0.bodyLarge?.copyWith(fontSize: LmTokens.fontSizeLg * f, fontWeight: LmTokens.weightRegular)),
+      bodyMedium: espacar(t0.bodyMedium?.copyWith(fontSize: LmTokens.fontSizeBase * f, fontWeight: LmTokens.weightRegular)),
+      bodySmall: espacar(t0.bodySmall?.copyWith(
+        fontSize: LmTokens.fontSizeSm * f,
+        fontWeight: LmTokens.weightRegular,
+        color: c.textoSuave,
+      )),
+      labelLarge: espacar(t0.labelLarge?.copyWith(fontSize: LmTokens.fontSizeLg * f, fontWeight: LmTokens.weightExtrabold)),
+      labelMedium: espacar(t0.labelMedium?.copyWith(fontSize: LmTokens.fontSizeSm * f, fontWeight: LmTokens.weightExtrabold)),
+    );
+    final botaoTexto = espacar(TextStyle(
+      fontFamily: familia,
+      fontSize: LmTokens.fontSizeLg * f,
       fontWeight: LmTokens.weightExtrabold,
+    ));
+
+    final esquema = (brilho == Brightness.dark ? const ColorScheme.dark() : const ColorScheme.light()).copyWith(
+      primary: c.acao,
+      onPrimary: c.sobreAcao,
+      secondary: c.destaque,
+      surface: c.superficie,
+      onSurface: c.texto,
+      outline: c.borda,
+      error: c.perigoAcao,
     );
 
     return base.copyWith(
       scaffoldBackgroundColor: c.fundo,
-      colorScheme: ColorScheme.light(
-        primary: c.primaria,
-        onPrimary: c.sobrePrimaria,
-        secondary: c.destaque,
-        surface: c.superficie,
-        onSurface: c.texto,
-        outline: c.borda,
-        error: c.perigo,
-      ),
+      colorScheme: esquema,
       dividerColor: c.borda,
-      textTheme: t.copyWith(
-        headlineSmall: t.headlineSmall?.copyWith(fontSize: LmTokens.fontSize5xl, fontWeight: LmTokens.weightExtrabold),
-        titleLarge: t.titleLarge?.copyWith(fontSize: LmTokens.fontSize3xl, fontWeight: LmTokens.weightExtrabold),
-        titleMedium: t.titleMedium?.copyWith(fontSize: LmTokens.fontSize2xl, fontWeight: LmTokens.weightExtrabold),
-        titleSmall: t.titleSmall?.copyWith(fontSize: LmTokens.fontSizeLg, fontWeight: LmTokens.weightExtrabold),
-        bodyLarge: t.bodyLarge?.copyWith(fontSize: LmTokens.fontSizeLg, fontWeight: LmTokens.weightRegular),
-        bodyMedium: t.bodyMedium?.copyWith(fontSize: LmTokens.fontSizeBase, fontWeight: LmTokens.weightRegular),
-        bodySmall: t.bodySmall?.copyWith(
-          fontSize: LmTokens.fontSizeSm,
-          fontWeight: LmTokens.weightRegular,
-          color: c.textoSuave,
-        ),
-        labelLarge: t.labelLarge?.copyWith(fontSize: LmTokens.fontSizeLg, fontWeight: LmTokens.weightExtrabold),
-        labelMedium: t.labelMedium?.copyWith(fontSize: LmTokens.fontSizeSm, fontWeight: LmTokens.weightExtrabold),
-      ),
+      textTheme: t,
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: c.primaria,
-          foregroundColor: c.sobrePrimaria,
+          backgroundColor: c.acao,
+          foregroundColor: c.sobreAcao,
           minimumSize: const Size(0, 52),
           shape: const StadiumBorder(),
           textStyle: botaoTexto,
@@ -63,7 +135,7 @@ abstract final class LudomusTheme {
           backgroundColor: c.superficie,
           minimumSize: const Size(0, 52),
           shape: const StadiumBorder(),
-          side: BorderSide(color: c.borda, width: 1.5),
+          side: BorderSide(color: c.borda, width: c.larguraBorda + 0.5),
           textStyle: botaoTexto,
         ),
       ),
@@ -72,8 +144,8 @@ abstract final class LudomusTheme {
         indicatorColor: c.primariaSuave,
         labelTextStyle: WidgetStateProperty.resolveWith(
           (estados) => TextStyle(
-            fontFamily: LmTokens.fontFamily,
-            fontSize: LmTokens.fontSizeSm,
+            fontFamily: familia,
+            fontSize: LmTokens.fontSizeSm * f,
             fontWeight: LmTokens.weightExtrabold,
             color: estados.contains(WidgetState.selected) ? c.primariaEscura : c.textoSuave,
           ),

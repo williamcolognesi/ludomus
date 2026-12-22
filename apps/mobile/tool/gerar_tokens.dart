@@ -11,7 +11,7 @@ const _entrada = '../../packages/design-tokens/ludomus-design-tokens.json';
 const _saida = 'lib/core/ui/tokens/ludomus_tokens.g.dart';
 
 /// Grupos de cor usados no app (o tema `web` é só do painel).
-const _gruposDeCor = ['kid', 'teen', 'reward', 'status', 'hero'];
+const _gruposDeCor = ['kid', 'teen', 'neutral', 'reward', 'status', 'hero'];
 
 void main() {
   final json = jsonDecode(File(_entrada).readAsStringSync()) as Map<String, dynamic>;
@@ -23,8 +23,17 @@ void main() {
     ..writeln()
     ..writeln('abstract final class LmTokens {');
 
+  final a11y = json['a11y'] as Map<String, dynamic>;
+  _numeros(b, 'a11y', a11y);
+
   final font = json['font'] as Map<String, dynamic>;
   b.writeln("  static const String fontFamily = '${font['family']}';");
+  (font['families'] as Map<String, dynamic>).forEach((k, v) {
+    if (k.startsWith(r'$')) return;
+    b.writeln("  static const String fontFamily${_cap(k)} = '$v';");
+  });
+  _numeros(b, 'dislexia', font['dislexia'] as Map<String, dynamic>);
+  _numeros(b, 'fontScale', font['scale'] as Map<String, dynamic>);
   _numeros(b, 'fontSize', font['size'] as Map<String, dynamic>);
   (font['weight'] as Map<String, dynamic>).forEach((k, v) {
     b.writeln('  static const FontWeight weight${_cap(k)} = FontWeight.w$v;');
@@ -34,15 +43,35 @@ void main() {
 
   final cores = json['color'] as Map<String, dynamic>;
   for (final grupo in _gruposDeCor) {
-    (cores[grupo] as Map<String, dynamic>).forEach((k, v) {
-      if (k.startsWith(r'$')) return;
-      final hex = (v as String).substring(1).toUpperCase();
-      b.writeln('  static const Color $grupo${_cap(k)} = Color(0xFF$hex);');
-    });
+    _cores(b, grupo, cores[grupo] as Map<String, dynamic>);
   }
+
+  // Temas da Acessibilidade: dark.kid → darkKid…, highContrastLight.all → highContrastLight…
+  final temas = json['theme'] as Map<String, dynamic>;
+  temas.forEach((tema, grupos) {
+    if (tema.startsWith(r'$')) return;
+    (grupos as Map<String, dynamic>).forEach((grupo, valores) {
+      final prefixo = grupo == 'all' ? tema : '$tema${_cap(grupo)}';
+      _cores(b, prefixo, valores as Map<String, dynamic>);
+    });
+  });
+
   b.writeln('}');
   File(_saida).writeAsStringSync(b.toString());
   stdout.writeln('Tokens gerados em $_saida');
+}
+
+/// Cores viram `Color`; números (ex.: borderWidth) viram `double`.
+void _cores(StringBuffer b, String prefixo, Map<String, dynamic> m) {
+  m.forEach((k, v) {
+    if (k.startsWith(r'$')) return;
+    if (v is num) {
+      b.writeln('  static const double $prefixo${_cap(k)} = ${v.toDouble()};');
+      return;
+    }
+    final hex = (v as String).substring(1).toUpperCase();
+    b.writeln('  static const Color $prefixo${_cap(k)} = Color(0xFF$hex);');
+  });
 }
 
 void _numeros(StringBuffer b, String prefixo, Map<String, dynamic> m) {
