@@ -65,7 +65,7 @@ Missões
 • Devolvida: volta como “Para revisar” com o recado; nada é tirado. Missão que se repete só pode ser refeita no próprio dia; depois fica “devolvida” no histórico e o recado vira “Dica do Guardião” na próxima vez. Devolvida no dia seguinte não volta ao Meu dia.
 • Desfazer aprovação (até o fim do dia seguinte): estorna só as moedas; XP, estrela e chefe não mudam.
 • Comprovação: só marcar, foto, frase ou áudio. Foto e áudio vão sem localização, só o Guardião vê, e são apagados ao aprovar ou devolver.
-• Sem resposta: tudo o que espera é aprovado no fechamento da semana (domingo 23h59, Brasília), e conta para a estrela e o chefe daquela semana. Lembretes ao Guardião na sexta e no domingo de manhã. Desfazer até o fim de segunda, só estornando moedas (a semana fechada não muda).
+• Sem aprovação automática: só o Guardião aprova. O que espera continua esperando e conta para o dia em que for aprovado. Lembretes ao Guardião na sexta e no domingo de manhã. Depois de 7 dias sem resposta, a foto ou o áudio é apagado (“A prova expirou”), mas a missão continua valendo e ainda pode ser aprovada; a criança não vê nada diferente.
 • Editar ou apagar vale só daqui para frente; com dois Guardiões, vale a última edição salva e fica no histórico. O “dia” segue sempre o horário de Brasília e a hora do servidor (datas guardadas em UTC).
 • Missão passo a passo, modo foco e Preciso de ajuda: o tempo é guia, nada é descontado.
 
@@ -95,7 +95,7 @@ Aparelhos e acesso
 • Guardião novo: Missões, Loja, Combinados, Agenda e Validar vazios mostram um card que explica o que fazer primeiro (com modelos ou ideias), nunca uma tela em branco. O menu do primeiro acesso leva a essas versões.
 • Níveis do herói, sempre no masculino: até 10: Aprendiz (1–3), Aventureiro (4–6), Campeão (7–9), Lenda (10+). 11+: Novato, Veterano, Elite, Lenda. “Guardião” é só o nome do adulto.
 • Jogador novo: Herói, Loja, Conquistas e Minhas moedas mostram um card que explica como ganhar a primeira estrela, moeda ou medalha, nunca uma tela vazia.
-• Provas: foto e áudio apagados ao aprovar ou devolver; o que não for validado é aprovado no fechamento da semana (domingo 23h59) e o arquivo é apagado ali.
+• Provas: foto e áudio apagados ao aprovar ou devolver; sem resposta, o arquivo é apagado depois de 7 dias e a missão continua esperando o Guardião.
 • Minhas ideias: até 3 esperando ao mesmo tempo; respondidas ficam 30 dias. Loja: entregues e recusados aparecem só no dia.
 
 Nomes no app: Meu dia, Herói, Loja, Conquistas, Meu diário, Minhas ideias, Combinados da guilda, Missão passo a passo, Modo foco, Preciso de ajuda, Área do Gua
@@ -111,7 +111,7 @@ Entrada: Boas-vindas → Criar conta (aceite LGPD, código no e-mail) → Sua gu
 
 Principais regras do painel
 • Jogador: só nome e faixa de idade; consentimento do responsável legal ao cadastrar; conectar aparelho por QR code ou código.
-• Validar: a fila mostra só o que espera; aprovado ou devolvido sai da fila e vai para “Validadas hoje” (fechado), com Elogiar e Desfazer. Desfazer vale até o fim do dia seguinte; depois, “Corrigir engano” em Acompanhamento › Histórico de moedas vira ajuste em cinza no extrato, com motivo (sem mexer em estrela, chefe ou XP; saldo nunca negativo). Em lote; aprovação dupla conta uma vez; selo “Aprova sozinha domingo à noite” nas missões esperando.
+• Validar: a fila mostra só o que espera; aprovado ou devolvido sai da fila e vai para “Validadas hoje” (fechado), com Elogiar e Desfazer. Desfazer vale até o fim do dia seguinte; depois, “Corrigir engano” em Acompanhamento › Histórico de moedas vira ajuste em cinza no extrato, com motivo (sem mexer em estrela, chefe ou XP; saldo nunca negativo). Em lote; aprovação dupla conta uma vez; missão esperando há mais de 7 dias mostra “A prova expirou” (ainda dá para aprovar ou devolver).
 • Alertas: “Precisa de você” (ajuda sem resposta, Quero conversar), “Para saber” (escola, pedido cancelado; somem ao marcar lido ou quando a data passa) e “Anteriores” fechado, últimos 7 dias. Missões e pedidos esperando não viram alerta: ficam no Validar e na Visão geral. Sem “Resumo de hoje” nem “Como receber” (pedido de ajuda sempre avisa; notificação depende do celular “Só meu”).
 • Agenda escolar: próximos dias com Editar e Remover; “Já passaram” (fechado, últimos 30 dias) com “Usar de novo”. Mudar a data de uma prova move as missões de estudo.
 • Visão geral: cartão do chefe com vida (3 a 10), derrotado ou semana de descanso.
