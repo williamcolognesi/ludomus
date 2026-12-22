@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/sessao/sessao_jogador.dart';
 import '../../../../core/tempo/fuso.dart';
@@ -105,8 +104,8 @@ class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
             novidades: dia.novidades,
             aoAbrirNovidades: () => _emBreve('Novidades'),
             aoSair: () {
+              // A rota volta sozinha para "Quem vai jogar?".
               ref.read(sessaoJogadorProvider.notifier).sair();
-              context.go('/');
             },
           ),
           const SizedBox(height: LmTokens.space6),

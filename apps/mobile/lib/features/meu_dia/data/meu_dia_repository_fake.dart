@@ -11,9 +11,13 @@ import '../domain/repositorios/meu_dia_repository.dart';
 /// de verdade (estrela do dia, chefe, moedas) ficam no servidor.
 class MeuDiaRepositoryFake implements MeuDiaRepository {
   MeuDiaRepositoryFake({this.atraso = const Duration(milliseconds: 300)}) {
-    _dias['lia'] = _lia();
-    _dias['theo'] = _theo();
+    _dias[lia] = _lia();
+    _dias[theo] = _theo();
   }
+
+  /// Os mesmos ids do `supabase/seed.sql`.
+  static const lia = 'c0000000-0000-4000-8000-000000000001';
+  static const theo = 'c0000000-0000-4000-8000-000000000002';
 
   /// Simula a espera da rede.
   final Duration atraso;
@@ -32,26 +36,24 @@ class MeuDiaRepositoryFake implements MeuDiaRepository {
     final missao = dia.missoes.firstWhere((m) => m.id == missaoId);
     if (!missao.pendente) return dia;
 
-    // Missão com prova espera o Guardião; sem prova, conta na hora.
+    // A estrela e o chefe contam no envio. As moedas das missões com prova
+    // só entram quando o Guardião aprova.
     final precisaGuardiao = missao.prova != Prova.nenhuma;
     final novoStatus = precisaGuardiao ? StatusMissao.esperandoGuardiao : StatusMissao.feita;
     final missoes = [for (final m in dia.missoes) m.id == missaoId ? m.copyWith(status: novoStatus) : m];
 
-    var atualizado = dia.copyWith(missoes: missoes);
-    if (!precisaGuardiao) {
-      final feitas = dia.estrela.feitas + 1;
-      final ganhou = feitas >= dia.estrela.meta;
-      final chefe = dia.chefe;
-      atualizado = atualizado.copyWith(
-        moedas: dia.moedas + missao.moedas,
-        estrelas: dia.estrelas + (ganhou && !dia.estrela.ganhou ? 1 : 0),
-        estrela: EstrelaDoDia(feitas: feitas, meta: dia.estrela.meta, ganhou: ganhou),
-        chefe: chefe != null && missao.contaParaChefe
-            ? Chefe(nome: chefe.nome, habilidade: chefe.habilidade, vida: chefe.vida - 1, vidaTotal: chefe.vidaTotal)
-            : null,
-      );
-    }
-    return _dias[jogadorId] = atualizado;
+    final feitas = dia.estrela.feitas + 1;
+    final ganhou = feitas >= dia.estrela.meta;
+    final chefe = dia.chefe;
+    return _dias[jogadorId] = dia.copyWith(
+      missoes: missoes,
+      moedas: precisaGuardiao ? dia.moedas : dia.moedas + missao.moedas,
+      estrelas: dia.estrelas + (ganhou && !dia.estrela.ganhou ? 1 : 0),
+      estrela: EstrelaDoDia(feitas: feitas, meta: dia.estrela.meta, ganhou: ganhou),
+      chefe: chefe != null && missao.contaParaChefe
+          ? Chefe(nome: chefe.nome, habilidade: chefe.habilidade, vida: chefe.vida - 1, vidaTotal: chefe.vidaTotal)
+          : null,
+    );
   }
 
   @override
@@ -73,7 +75,7 @@ class MeuDiaRepositoryFake implements MeuDiaRepository {
   }
 
   static Dia _lia() => Dia(
-        jogadorId: 'lia',
+        jogadorId: lia,
         jogadorNome: 'Lia',
         faixa: Faixa.kid,
         data: agoraEmBrasilia(),
@@ -136,7 +138,7 @@ class MeuDiaRepositoryFake implements MeuDiaRepository {
       );
 
   static Dia _theo() => Dia(
-        jogadorId: 'theo',
+        jogadorId: theo,
         jogadorNome: 'Theo',
         faixa: Faixa.teen,
         data: agoraEmBrasilia(),

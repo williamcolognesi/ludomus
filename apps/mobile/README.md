@@ -4,13 +4,29 @@
 
 ```bash
 cd apps/mobile
-flutter pub add flutter_riverpod go_router supabase_flutter
 flutter pub get
 flutter run
 ```
 
-Sem `--dart-define`, o app roda só com os dados de exemplo (Lia e Theo da Guilda Souza).
-Com o Supabase:
+Sem `--dart-define`, o app roda só com os dados de exemplo da Guilda Souza. Em "Sou o Guardião", qualquer
+código de 6 letras e números conecta o celular. A Lia entra com **Estrela, Sol, Bola** e o Theo com **1234**
+(os mesmos do `supabase/seed.sql`).
+
+Com o Supabase local, no emulador do Android (`10.0.2.2` é o seu computador), deixe `npx supabase start` e
+`npx supabase functions serve` rodando:
+
+```bash
+flutter run --dart-define=SUPABASE_URL=http://10.0.2.2:54321 --dart-define=SUPABASE_PUBLISHABLE_KEY=<PUBLISHABLE_KEY do npx supabase status -o env>
+```
+
+O código para conectar vem do painel; enquanto ele não existe, crie um no Studio local
+(http://127.0.0.1:54323 › SQL Editor):
+
+```sql
+insert into public.codigos_conexao (guilda_id, codigo) values ('b0000000-0000-4000-8000-000000000001', 'TESTE2');
+```
+
+Com o projeto na nuvem:
 
 ```bash
 flutter run --dart-define=SUPABASE_URL=https://<ref>.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=<chave publishable>
@@ -26,7 +42,7 @@ lib/
   core/                     compartilhado entre as funcionalidades
     config/                 variáveis do --dart-define
     router/                 rotas (go_router)
-    sessao/                 jogador ativo e faixa (até 10 / 11+)
+    sessao/                 celular ligado à guilda, passe do jogador e faixa (até 10 / 11+)
     supabase/               cliente do Supabase
     tempo/                  fuso de Brasília e datas
     ui/tokens/              tokens gerados do design (não editar à mão)
