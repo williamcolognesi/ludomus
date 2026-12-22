@@ -55,7 +55,7 @@ a{color:#5a44b8}a:hover{color:#43328f}
 <input id="v-e" value="carlos.souza@email.com" readonly style="margin-top: 6px; width: 100%; box-sizing: border-box; height: 48px; border-radius: 14px; border: 1px solid #dcd8e8; background: #fbfafc; padding: 0 14px; font: inherit; font-size: 15px; font-weight: 600; color: #22202e; background: #f0eef5; color: #4d4866">
 <label for="v-p" style="display: block; margin-top: 16px; font-size: 13px; font-weight: 800">Crie uma senha</label>
 <div style="position: relative"><input id="v-p" type="{{pwType}}" value="{{pw}}" onChange="{{onPw}}" autocomplete="current-password" style="margin-top: 6px; width: 100%; box-sizing: border-box; height: 48px; border-radius: 14px; border: 1px solid #dcd8e8; background: #fbfafc; padding: 0 14px; font: inherit; font-size: 15px; font-weight: 600; color: #22202e; padding-right: 92px"><button onClick="{{togglePw}}" aria-pressed="{{showPw}}" style="position: absolute; right: 6px; top: 12px; height: 36px; padding: 0 12px; border-radius: 10px; border: none; background: none; color: #5a44b8; font: inherit; font-size: 13px; font-weight: 900; cursor: pointer">{{pwBtn}}</button></div>
-<p style="margin: 6px 0 0; font-size: 12px; font-weight: 700; color: #66627a">8 caracteres ou mais, com pelo menos um número.</p>
+<p style="margin: 6px 0 0; font-size: 12px; font-weight: 700; color: #66627a">8 caracteres ou mais, com pelo menos uma letra e um número.</p>
 <label style="display: flex; align-items: flex-start; gap: 10px; margin-top: 14px; font-size: 14px; font-weight: 700; line-height: 1.4; cursor: pointer"><input type="checkbox" checked="{{terms}}" onChange="{{toggleTerms}}" style="width: 20px; height: 20px; margin: 0; flex: none; accent-color: #6a52c4"><span>Tenho 18 anos ou mais e aceito os <a href="#">Termos</a> e a <a href="#">Política de privacidade</a>.</span></label>
 <a href="Painel.dc.html" aria-disabled="{{cant}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; padding: 0 22px; border-radius: 999px; border: none; font: inherit; font-size: 16px; font-weight: 900; cursor: pointer; text-decoration: none; box-sizing: border-box; width: 100%; margin-top: 18px; background: {{okBg}}; color: #fff; pointer-events: {{pe}}">Aceitar convite</a>
 </sc-if>
@@ -79,7 +79,7 @@ class Component extends DCLogic {
     const st = this.state || {};
     const state = st.s || 'open';
     const pw = st.pw ?? '', terms = !!st.terms, showPw = !!st.showPw;
-    const cant = pw.length < 8 || !/[0-9]/.test(pw) || !terms;
+    const cant = pw.length < 8 || !/[0-9]/.test(pw) || !/[A-Za-zÀ-ÿ]/.test(pw) || !terms;
     return {
       open: state !== 'declined', declined: state === 'declined', form: state === 'form', noForm: state === 'open',
       showForm: () => this.setState({ s: 'form' }), decline: () => this.setState({ s: 'declined' }), undoDecline: () => this.setState({ s: 'open' }),

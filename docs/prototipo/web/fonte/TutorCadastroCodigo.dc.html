@@ -70,14 +70,14 @@ class Component extends DCLogic {
     const rel = st.rel || 'Mãe';
     const showPw = !!st.showPw;
     const adult = !!st.adult, terms = !!st.terms;
-    const r1 = pw.length >= 8, r2 = /[0-9]/.test(pw);
+    const r1 = pw.length >= 8, r2 = /[0-9]/.test(pw) && /[A-Za-zÀ-ÿ]/.test(pw);
     const cant = name.trim().length < 2 || !email.includes('@') || !r1 || !r2 || !adult || !terms;
     const rels = ['Mãe', 'Pai', 'Avó ou avô', 'Outro Guardião'].map(l => ({ label: l, on: rel === l, ...vpill(rel === l), pick: () => this.setState({ rel: l }) }));
     const rule = (ok, t) => ({ t, mark: ok ? '✓' : '○', color: ok ? '#2f7a22' : '#66627a' });
     return {
       step, s1: step === 1, s2: step === 2, name, email, pw, rels, showPw,
       pwType: showPw ? 'text' : 'password', pwBtn: showPw ? 'Esconder' : 'Mostrar', togglePw: () => this.setState({ showPw: !showPw }),
-      rules: [rule(r1, '8 caracteres ou mais'), rule(r2, 'Pelo menos um número')],
+      rules: [rule(r1, '8 caracteres ou mais'), rule(r2, 'Pelo menos uma letra e um número')],
       adult, terms, toggleAdult: () => this.setState({ adult: !adult }), toggleTerms: () => this.setState({ terms: !terms }),
       onName: (e) => this.setState({ name: e.target.value }), onEmail: (e) => this.setState({ email: e.target.value }), onPw: (e) => this.setState({ pw: e.target.value }),
       cant, createBg: cant ? '#c9c4d6' : '#6a52c4',
