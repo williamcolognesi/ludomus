@@ -42,11 +42,12 @@ docs/                 documento da equipe (.md e .pdf), protótipo de telas (doc
 
 - **Regras e histórias:** `docs/Ludomus divisão da equipe, histórias de usuário e arquitetura.md`
   (o PDF ao lado tem os diagramas). Procure pela história (ex.: `US-B07`, `US-J01`) antes de começar.
+- **Visão geral do fluxo:** `docs/fluxograma.md` (Mermaid): da conta do Guardião até o que a missão rende, em uma página.
 - **Telas:** `docs/prototipo/app/` (app) e `docs/prototipo/web/` (painel). Cada pasta tem um `INDICE.md`.
   `telas/<Tela>.html` mostra o visual; `fonte/<Tela>.dc.html` tem todos os estados (`sc-if`) e os links entre telas.
 - **Cores, fontes e medidas:** `packages/design-tokens/ludomus-design-tokens.json`. No Flutter, use `context.cores` e `LmTokens`.
 - **Se doc e protótipo divergirem:** o doc manda nas regras, o protótipo manda no visual. Pergunte antes de decidir.
-- `docs/` e `docs/prototipo/` são gerados a partir do doc e do protótipo originais: não edite à mão.
+- `docs/`, `docs/prototipo/` e `docs/fluxograma.md` são gerados a partir do doc, do protótipo e do fluxograma originais: não edite à mão.
 
 ## Regras de arquitetura
 
