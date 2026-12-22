@@ -4,6 +4,9 @@
 begin;
 select plan(20);
 
+-- Começa sem as missões do seed: este teste monta os próprios dados (o delete leva ocorrências e lançamentos).
+delete from public.missoes where guilda_id = 'b0000000-0000-4000-8000-000000000001';
+
 -- ---------------------------------------------------------------------------
 -- Preparação (como postgres)
 -- ---------------------------------------------------------------------------
