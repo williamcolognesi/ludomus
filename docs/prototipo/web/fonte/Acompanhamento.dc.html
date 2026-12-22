@@ -96,7 +96,7 @@ a{color:#5a44b8}a:hover{color:#43328f}
 <div class="tb" role="table">
 <div role="rowgroup"><div role="row" class="tr th2"><div role="columnheader" class="th" >Quando</div><div role="columnheader" class="th" >Jogador</div><div role="columnheader" class="th" >O quê</div><div role="columnheader" class="th" >Quem fez</div><div role="columnheader" class="th" style="text-align: right">Moedas</div><div role="columnheader" class="th" style="text-align: right"><span class="sr" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Ações</span></div></div></div>
 <div role="rowgroup" class="tbody">
-<sc-for list="{{hist}}" as="h" hint-placeholder-count="6"><div role="row" class="tr th2"><div role="cell" class="td" style="color: #66627a; white-space: nowrap">{{h.w}}</div><div role="cell" class="td"><span style="font-size: 12px; font-weight: 900; color: {{h.kc}}; background: {{h.kb}}; border-radius: 999px; padding: 2px 9px">{{h.k}}</span></div><div role="rowheader" class="td" style="text-align: left; padding: 12px 14px; border-bottom: 1px solid #f0eef5; font-size: 14px">{{h.t}}<div style="font-size: 12px; font-weight: 700; color: #66627a">{{h.type}}</div></div><div role="cell" class="td" style="color: #4d4866">{{h.by}}</div><div role="cell" class="td" style="text-align: right; font-size: 15px; font-weight: 900; color: {{h.vc}}">{{h.v}}</div><div role="cell" class="td" style="text-align: right"><sc-if value="{{h.canUndo}}" hint-placeholder-val="{{ false }}"><button onClick="{{h.undo}}" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #e7e4f0; background: #fff; color: #22202e; font: inherit; font-size: 13px; font-weight: 900; cursor: pointer">Desfazer</button></sc-if><sc-if value="{{h.canFix}}" hint-placeholder-val="{{ false }}"><button onClick="{{h.fix}}" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #e7e4f0; background: #fff; color: #43328f; font: inherit; font-size: 13px; font-weight: 900; cursor: pointer">Corrigir engano</button></sc-if></div></div></sc-for>
+<sc-for list="{{hist}}" as="h" hint-placeholder-count="6"><div role="row" class="tr th2"><div role="cell" class="td" style="color: #66627a; white-space: nowrap">{{h.w}}</div><div role="cell" class="td"><span style="font-size: 12px; font-weight: 900; color: {{h.kc}}; background: {{h.kb}}; border-radius: 999px; padding: 2px 9px">{{h.k}}</span></div><div role="rowheader" class="td" style="text-align: left; padding: 12px 14px; border-bottom: 1px solid #f0eef5; font-size: 14px">{{h.t}}<div style="font-size: 12px; font-weight: 700; color: #66627a">{{h.type}}</div></div><div role="cell" class="td" style="color: #4d4866">{{h.by}}</div><div role="cell" class="td" style="text-align: right; font-size: 15px; font-weight: 900; color: {{h.vc}}">{{h.v}}</div><div role="cell" class="td" style="text-align: right"></div></div></sc-for>
 </div>
 </div>
 <p style="margin: 10px 0 0; font-size: 13px; font-weight: 700; color: #66627a; line-height: 1.45">Aprovações são definitivas: moedas que entraram não saem. Só as trocas na loja tiram moedas do saldo.</p>
@@ -105,24 +105,11 @@ a{color:#5a44b8}a:hover{color:#43328f}
 </div>
 </section>
 </div>
-<sc-if value="{{fixOpen}}" hint-placeholder-val="{{ false }}">
-<div style="position: fixed; inset: 0; background: rgba(20, 18, 28, 0.45); display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 10">
-<div role="dialog" aria-modal="true" aria-labelledby="fx-t" style="width: 100%; max-width: 480px; background: #fff; border-radius: 24px; padding: 24px">
-<h3 id="fx-t" style="margin: 0; font-size: 20px; font-weight: 900">Corrigir engano em “{{fx.t}}”?</h3>
-<p style="margin: 8px 0 0; font-size: 15px; font-weight: 600; color: #4d4866; line-height: 1.45">Vira um ajuste de <b>−{{fx.abs}} moedas</b> no extrato de {{fx.k}}, em cinza, com o motivo. A missão, o XP, a estrela do dia e o chefe ficam como estão. Se faltar saldo, o ajuste para no zero.</p>
-<div style="margin-top: 14px; font-size: 13px; font-weight: 800" id="fx-m">Motivo (aparece para {{fx.k}})</div>
-<div role="radiogroup" aria-labelledby="fx-m" style="display: flex; flex-direction: column; gap: 6px; margin-top: 6px"><sc-for list="{{motivos}}" as="m" hint-placeholder-count="3"><button role="radio" aria-checked="{{m.on}}" onClick="{{m.pick}}" style="text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid {{m.border}}; background: {{m.bg}}; color: #22202e; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer">{{m.label}}</button></sc-for></div>
-<div style="display: flex; gap: 8px; margin-top: 18px; justify-content: flex-end">
-<button onClick="{{closeFix}}" style="height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid #e7e4f0; background: #fff; color: #22202e; font: inherit; font-size: 14px; font-weight: 900; cursor: pointer">Cancelar</button>
-<button onClick="{{doFix}}" style="height: 44px; padding: 0 18px; border-radius: 999px; border: none; background: #6a52c4; color: #fff; font: inherit; font-size: 14px; font-weight: 900; cursor: pointer">Lançar ajuste</button>
-</div>
-</div>
-</div>
-</sc-if>
+
 </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"abrirCorrigir":{"editor":"boolean","default":false,"section":"Exemplo"},"$preview":{"width":1440,"height":1120}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1120}}'>
 class Component extends DCLogic {
   renderVals() {
     const st = this.state || {};
@@ -144,12 +131,7 @@ class Component extends DCLogic {
     ];
     const added = st.added || [];
     const gone = st.gone || {};
-    const fixedIds = st.fixedIds || {};
     const H2 = added.concat(H.map((h, i) => ({ ...h, id: 'h' + i }))).filter(h => !gone[h.id]);
-    const fixId = st.fixId ?? (this.props.abrirCorrigir ? 'h7' : '');
-    const fxH = H2.find(h => h.id === fixId);
-    const mot = st.mot || 'engano';
-    const MOT = [['engano', 'Aprovei por engano'], ['dupla', 'Foi aprovada duas vezes'], ['outro', 'A missão era de outro jogador']];
     const who = st.who || 'todos';
     const kind = st.kind || 'tudo';
     const wk = st.wk || 0;
@@ -167,21 +149,14 @@ class Component extends DCLogic {
       });
       return { ...r, f: F, a: A, n: N };
     });
-    const isKind = (h) => kind === 'tudo' || (kind === 'ganho' && h.v > 0) || (kind === 'troca' && h.type.startsWith('Troca')) || (kind === 'estorno' && (h.type.startsWith('Estorno') || h.type.startsWith('Ajuste')));
+    const isKind = (h) => kind === 'tudo' || (kind === 'ganho' && h.v > 0) || (kind === 'troca' && h.type.startsWith('Troca'));
     const wkSel = Math.min(2, wk);
-    const hist = H2.filter(h => (h.wk || 0) === wkSel).filter(h => (who === 'todos' || h.k === who) && isKind(h)).map(h => { const K = KIDS.find(x => x.name === h.k); const appr = h.type === 'Missão aprovada' && !fixedIds[h.id]; const recent = /^(hoje|ontem|dom 13)/.test(h.w);
-      return { ...h, kc: K.kc, kb: K.kb, v: (h.v > 0 ? '+' : '−') + Math.abs(h.v), vc: h.adj ? '#5f5850' : (h.v > 0 ? '#2c5a21' : '#8f2c26'),
-        canUndo: false, canFix: false,
-        undo: () => this.setState({ gone: { ...gone, [h.id]: true }, toast: 'Aprovação desfeita: ' + h.t + ' voltou para a fila do Validar e as ' + h.v + ' moedas foram estornadas.' }),
-        fix: () => this.setState({ fixId: h.id, mot: 'engano', toast: '' }) }; });
+    const hist = H2.filter(h => (h.wk || 0) === wkSel).filter(h => (who === 'todos' || h.k === who) && isKind(h)).map(h => { const K = KIDS.find(x => x.name === h.k);
+      return { ...h, kc: K.kc, kb: K.kb, v: (h.v > 0 ? '+' : '−') + Math.abs(h.v), vc: h.v > 0 ? '#2c5a21' : '#8f2c26' }; });
     const LABELS = ['14 a 20 de dez', '7 a 13 de dez', '30 de nov a 6 de dez'];
     const HEADS = [['Hoje, seg 14', 'Ter 15', 'Qua 16', 'Qui 17', 'Sex 18', 'Sáb 19', 'Dom 20'], ['Seg 7', 'Ter 8', 'Qua 9', 'Qui 10', 'Sex 11', 'Sáb 12', 'Dom 13'], ['Seg 30', 'Ter 1', 'Qua 2', 'Qui 3', 'Sex 4', 'Sáb 5', 'Dom 6']];
     const hd = HEADS[Math.min(2, wk)];
-    const motivos = MOT.map(([id, l]) => ({ label: l, on: mot === id, bg: mot === id ? '#f3f0fd' : '#fff', border: mot === id ? '#6a52c4' : '#e7e4f0', pick: () => this.setState({ mot: id }) }));
-    return { motivos, fixOpen: !!fxH, fx: fxH ? { t: fxH.t, k: fxH.k, abs: Math.abs(fxH.v) } : { t: '', k: '', abs: 0 },
-      closeFix: () => this.setState({ fixId: '' }),
-      doFix: () => { if (!fxH) return; const label = MOT.find(m => m[0] === mot)[1]; this.setState({ fixId: '', fixedIds: { ...fixedIds, [fxH.id]: true }, added: [{ id: 'a' + added.length, k: fxH.k, w: 'agora', t: fxH.t, type: 'Ajuste: ' + label.toLowerCase(), by: 'Ana', v: -Math.abs(fxH.v), adj: true }].concat(added), toast: 'Ajuste lançado. ' + fxH.k + ' vê no extrato, em cinza: “' + label + '”.' }); },
-      hasToast: !!st.toast, toast: st.toast || '',
+    return { hasToast: !!st.toast, toast: st.toast || '',
       h0: hd[0], h1: hd[1], h2: hd[2], h3: hd[3], h4: hd[4], h5: hd[5], h6: hd[6],
       whoOpts, kindOpts, rows, hist, noHist: hist.length === 0, weekLabel: LABELS[wk] || LABELS[2], isNow: wk === 0, nextColor: wk === 0 ? '#c9c4d6' : '#22202e',
       prev: () => this.setState({ wk: Math.min(2, wk + 1) }), next: () => this.setState({ wk: Math.max(0, wk - 1) }) };
