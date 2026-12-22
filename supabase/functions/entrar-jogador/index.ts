@@ -60,9 +60,18 @@ Deno.serve(async (req) => {
       });
   }
 
-  // 2. Garante a conta interna do jogador no Auth.
-  const email = emailTecnico(jogadorId);
-  if (!r.usuario_id) {
+  // 2. Garante a conta interna do jogador no Auth. Se já existe uma ligada, o e-mail é o dela
+  //    (pode não ser o técnico, como nos logins do seed): com outro e-mail, o generateLink
+  //    criaria uma conta nova, sem jogador.
+  let email = emailTecnico(jogadorId);
+  if (r.usuario_id) {
+    const conta = await admin.auth.admin.getUserById(r.usuario_id);
+    if (conta.error || !conta.data.user?.email) {
+      console.error(conta.error ?? 'conta do jogador sem e-mail');
+      return erro('erro_interno', 'Não conseguimos abrir o jogo agora. Tente de novo.', 500);
+    }
+    email = conta.data.user.email;
+  } else {
     const criada = await admin.auth.admin.createUser({
       email,
       email_confirm: true,

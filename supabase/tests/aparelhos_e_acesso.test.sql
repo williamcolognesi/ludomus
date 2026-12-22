@@ -16,7 +16,10 @@ insert into public.jogadores (id, guilda_id, nome, faixa_idade, criado_por)
 values ('c0000000-0000-4000-8000-000000000031', 'f0000000-0000-4000-8000-000000000031', 'Bia', '9_10',
         'e0000000-0000-4000-8000-000000000031');
 
--- Conta interna do Theo (a Edge Function cria no Auth; aqui simulamos)
+-- Conta interna do Theo (a Edge Function cria no Auth; aqui simulamos).
+-- O teste começa sem vínculo, mesmo que o seed já ligue uma conta.
+update public.credenciais_jogador set usuario_id = null
+  where jogador_id = 'c0000000-0000-4000-8000-000000000002';
 insert into auth.users (id, aud, role, email, raw_app_meta_data)
 values ('e0000000-0000-4000-8000-000000000032', 'authenticated', 'authenticated', null, '{"tipo":"jogador"}');
 
