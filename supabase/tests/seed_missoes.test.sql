@@ -39,9 +39,8 @@ select cmp_ok((select max(data) from public.missoes_dia), '>=', public.inicio_se
 select ok(exists (select 1 from public.missoes_dia where status = 'concluida'), 'há missões concluídas');
 select ok(exists (select 1 from public.missoes_dia where status = 'devolvida' and recado_devolucao is not null),
   'há missão devolvida com recado');
-select ok(public.hoje_sp() = public.inicio_semana(public.hoje_sp())
-          or exists (select 1 from public.missoes_dia where status = 'aguardando'),
-  'há missões esperando o Guardião (fora da segunda-feira)');
+select ok(exists (select 1 from public.missoes_dia where status = 'aguardando'),
+  'há sempre missão esperando o Guardião, mesmo na segunda-feira');
 select ok(not exists (select 1 from public.missoes_dia where status <> 'pendente' and data > public.hoje_sp()),
   'nada feito em dia que ainda não chegou');
 select is(public.saldo_moedas('c0000000-0000-4000-8000-000000000001'),

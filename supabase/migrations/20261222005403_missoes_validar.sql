@@ -3,10 +3,12 @@
 -- aprovar_missao   aguardando → concluída, com quem e quando, e lança XP e moedas.
 --                  Aprovar de novo não dá erro e não conta outra vez: devolve quem aprovou primeiro.
 -- devolver_missao  aguardando → devolvida, com recado obrigatório. Não tira nada.
+--                  Missão removida não é devolvida: o jogador não conseguiria refazer (só pode ser aprovada).
 --
 -- Erros (chave na mensagem, texto no HINT):
 --   ocorrencia_nao_encontrada  a ocorrência não existe ou não é da guilda de quem chamou
 --   missao_nao_aguardando      a missão não está esperando confirmação
+--   missao_removida            devolver missão que saiu do app (aprovar continua valendo)
 --   recado_obrigatorio         devolver sem recado
 --   recado_invalido            recado com mais de 280 letras
 
@@ -64,6 +66,10 @@ begin
   select * into o from public.missoes_dia where id = p_ocorrencia_id for update;
   if not found or not public.eh_guardiao(o.guilda_id) then
     perform public._erro('ocorrencia_nao_encontrada', 'Essa missão não está na sua guilda.');
+  end if;
+
+  if exists (select 1 from public.missoes where id = o.missao_id and removida_em is not null) then
+    perform public._erro('missao_removida', 'Essa missão saiu do app. Ela só pode ser aprovada.');
   end if;
 
   if v_recado is null then

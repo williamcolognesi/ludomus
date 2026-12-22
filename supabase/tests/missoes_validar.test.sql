@@ -2,7 +2,7 @@
 -- Aprovar duas vezes conta uma vez e mantém quem aprovou primeiro; devolver não tira nada.
 -- Depende do seed (Guilda Souza, Ana a0..01, Carlos a0..02, Lia c0..01).
 begin;
-select plan(20);
+select plan(23);
 
 -- Começa sem as missões do seed: este teste monta os próprios dados (o delete leva ocorrências e lançamentos).
 delete from public.missoes where guilda_id = 'b0000000-0000-4000-8000-000000000001';
@@ -107,6 +107,21 @@ select is(public.concluir_missao(pg_temp.id('03')), 'aguardando'::public.status_
 select pg_temp.como('a0000000-0000-4000-8000-000000000001');  -- Ana
 select results_eq($$select ja_estava_aprovada from public.aprovar_missao(pg_temp.id('03'))$$, $$values (false)$$,
   'Ana aprova depois da nova tentativa: lança os pontos');
+
+-- ---------------------------------------------------------------------------
+-- Missão removida: o que estava esperando só pode ser aprovado (devolver deixaria a criança sem poder refazer)
+-- ---------------------------------------------------------------------------
+reset role;
+select pg_temp.oc('04', public.hoje_sp() - 2, 'aguardando');
+update public.missoes set removida_em = now() where id = 'e2000000-0000-4000-8000-000000000001';
+set local role authenticated;
+select pg_temp.como('a0000000-0000-4000-8000-000000000001');  -- Ana
+select throws_ok($$select public.devolver_missao(pg_temp.id('04'), 'Refaz')$$, 'P0001', 'missao_removida',
+  'missão removida não pode ser devolvida');
+select is((select status::text from public.missoes_dia where id = pg_temp.id('04')), 'aguardando',
+  'a ocorrência continua esperando');
+select results_eq($$select ja_estava_aprovada from public.aprovar_missao(pg_temp.id('04'))$$, $$values (false)$$,
+  'missão removida que estava esperando ainda pode ser aprovada');
 
 select * from finish();
 rollback;

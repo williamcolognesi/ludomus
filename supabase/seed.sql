@@ -142,24 +142,28 @@ begin
 end;
 $$;
 
--- Ana devolve a mais antiga que ficou esperando e aprova a mais recente; as outras seguem na fila do Validar.
+-- Ana devolve a mais antiga que ficou esperando e aprova a mais recente, mas sempre sobra pelo menos uma
+-- na fila do Validar (com 2 esperando, só devolve; com 1, não mexe).
 do $$
 declare
   v_mais_antiga uuid;
   v_mais_nova   uuid;
+  v_esperando   int;
 begin
   perform set_config('request.jwt.claims',
     '{"sub":"a0000000-0000-4000-8000-000000000001","role":"authenticated"}', true);
+
+  select count(*) into v_esperando from public.missoes_dia where status = 'aguardando';
 
   select id into v_mais_antiga from public.missoes_dia where status = 'aguardando'
    order by data, periodo, jogador_id limit 1;
   select id into v_mais_nova from public.missoes_dia where status = 'aguardando'
    order by data desc, periodo desc, jogador_id desc limit 1;
 
-  if v_mais_antiga is not null then
+  if v_esperando >= 2 then
     perform public.devolver_missao(v_mais_antiga, 'Faltou uma parte. Dá uma olhada e tenta de novo!');
   end if;
-  if v_mais_nova is not null and v_mais_nova <> v_mais_antiga then
+  if v_esperando >= 3 then
     perform public.aprovar_missao(v_mais_nova, 'Mandou bem!');
   end if;
 end;
