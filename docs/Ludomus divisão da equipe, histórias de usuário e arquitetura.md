@@ -493,7 +493,7 @@ Dev 5 faz as telas que o Guardião usa toda semana: planejar missões, confirmar
 **US-D03 · Validar** Como Guardião, quero aprovar missões uma a uma ou em lote, para dar retorno rápido.
 
 - Ver foto, ouvir áudio ou ler a frase; aprovar com recado de parabéns opcional ou devolver com recado.
-- Se outro Guardião já confirmou, o card mostra quem e quando. Missão esperando mostra há quantos dias espera; depois de 7 dias sem resposta, o card mostra “A prova expirou” (a foto ou o áudio foi apagado) e ainda dá para aprovar ou devolver.
+- Se outro Guardião já confirmou, o card mostra quem e quando. Missão esperando mostra há quantos dias espera; depois de 7 dias sem resposta, o card mostra “A prova expirou. Para proteger a privacidade do jogador, fotos e áudios são apagados depois de 7 dias sem resposta” e ainda dá para aprovar ou devolver.
 - A fila mostra só o que espera. Aprovada ou devolvida, a missão sai da fila (aviso “Desfazer” por 5 segundos; depois, é definitivo) e vai para **Validadas hoje**, que vem fechado, com Elogiar; inclui as aprovadas por outro Guardião. Link “Ver histórico completo” para Acompanhamento. Pedidos da loja e sugestões seguem a mesma regra.
 - Aprovar em lote: o botão mostra de quem são (“Aprovar selecionadas (Lia 2, Theo 1)”); um só aviso “Desfazer · 5 s” desfaz o lote inteiro, e depois disso todas ficam definitivas. Missão com a prova expirada fica fora da seleção e é vista uma a uma.
 - Visão geral: o cartão do chefe de cada jogador mostra vida (x de 3 a 10, com barra) e a habilidade, “Derrotado!” ou “Semana de descanso” com link para Missões.

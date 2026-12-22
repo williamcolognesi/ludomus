@@ -115,7 +115,7 @@ class Component extends DCLogic {
     const pending = waitIds.length;
     const setS = (id, v, msg) => this.setState({ status: { ...status, [id]: v }, sel: { ...sel, [id]: false }, sheet: '', writing: false, rec: '', toast: msg, last: id, lastBatch: null });
     const items = IT.filter(i => !status[i.id]).map(i => ({ ...i, kc: kc(i.kid), checked: !!sel[i.id],
-      sub: i.when + (i.expired ? ' · a prova expirou (7 dias), ainda dá para confirmar' : '') + (i.help ? ' · pediu ajuda e terminou' : ''),
+      sub: i.when + (i.expired ? ' · prova apagada após 7 dias, por privacidade · ainda dá para confirmar' : '') + (i.help ? ' · pediu ajuda e terminou' : ''),
       toggle: () => { if (i.expired) return; this.setState({ sel: { ...sel, [i.id]: !sel[i.id] } }); }, open: () => this.setState({ sheet: i.id, writing: false, rec: '' }) }));
     const doneM = IT.filter(i => status[i.id]).map(i => ({ t: i.task + ' (' + i.kid + ')', s: status[i.id] === 'ok' ? 'Aprovada por você' : 'Devolvida com recado', canUndo: false, undo: () => this.setState({ status: { ...status, [i.id]: undefined }, toast: '' }) }));
     const doneS = shop === 'wait' ? [] : [{ t: 'Sorvete no fim de semana (Lia)', s: shop === 'ok' ? 'Pedido entregue' : 'Pedido recusado · 120 moedas devolvidas', canUndo: false, undo: () => {} }];
