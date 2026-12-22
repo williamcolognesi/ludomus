@@ -1,4 +1,4 @@
--- US-B10 · O seed traz as missões da semana da Lia e do Theo, os logins provisórios dos dois e estados variados.
+-- US-B10 · O seed traz as missões da semana da Lia e do Theo e estados variados, sem criar conta para eles.
 begin;
 select plan(12);
 
@@ -21,15 +21,10 @@ select results_eq(
 select is((select cardinality(etapas) from public.missoes where titulo = 'Arrumar a cama'), 3,
   'Arrumar a cama tem 3 etapas');
 
-select results_eq(
-  $$select email::text, raw_app_meta_data ->> 'tipo', raw_app_meta_data ->> 'jogador_id'
-      from auth.users where email in ('lia@souza.example', 'theo@souza.example') order by email$$,
-  $$values ('lia@souza.example', 'jogador', 'c0000000-0000-4000-8000-000000000001'),
-           ('theo@souza.example', 'jogador', 'c0000000-0000-4000-8000-000000000002')$$,
-  'logins provisórios da Lia e do Theo marcados como jogador');
-select is_empty($$select 1 from public.guardioes g join auth.users u on u.id = g.id
-                  where u.email in ('lia@souza.example', 'theo@souza.example')$$,
-  'conta de jogador não vira Guardião');
+select is_empty($$select 1 from auth.users where email in ('lia@souza.example', 'theo@souza.example')
+                    or raw_app_meta_data ->> 'tipo' = 'jogador'$$,
+  'Lia e Theo não têm conta no Auth');
+select is_empty('select 1 from public.aparelhos', 'o aparelho usado para montar o seed não fica no banco');
 
 select is((select min(data) from public.missoes_dia), public.inicio_semana(public.hoje_sp()),
   'a semana começa na segunda');

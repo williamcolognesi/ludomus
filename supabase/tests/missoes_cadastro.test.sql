@@ -3,6 +3,16 @@
 begin;
 select plan(32);
 
+-- Sessões da Lia e do Theo (US-B07): o passe leva só o sessao_id, sem sub.
+insert into public.aparelhos (id, guilda_id, nome, uso, token_hash) values
+  ('f1000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', 'Teste Lia',  'jogadores', 'teste-lia'),
+  ('f1000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000001', 'Teste Theo', 'jogadores', 'teste-theo');
+insert into public.sessoes_jogador (aparelho_id, id, guilda_id, jogador_id, expira_em) values
+  ('f1000000-0000-4000-8000-000000000001', 'f2000000-0000-4000-8000-000000000001',
+   'b0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000001', now() + interval '1 hour'),
+  ('f1000000-0000-4000-8000-000000000002', 'f2000000-0000-4000-8000-000000000002',
+   'b0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000002', now() + interval '1 hour');
+
 -- ---------------------------------------------------------------------------
 -- Preparação (como postgres): Guilda Martins e helpers
 -- ---------------------------------------------------------------------------
@@ -79,9 +89,8 @@ select pg_temp.como('e0000000-0000-4000-8000-000000000001');  -- Bruno (Martins)
 select throws_ok($$select pg_temp.salvar()$$, 'P0001', 'sem_permissao', 'Guardião de outra guilda não cria na Souza');
 
 select set_config('request.jwt.claims',
-  '{"sub":"99000000-0000-4000-8000-000000000001","role":"authenticated",'
-  '"app_metadata":{"tipo":"jogador","jogador_id":"c0000000-0000-4000-8000-000000000001"}}', true);
-select throws_ok($$select pg_temp.salvar()$$, 'P0001', 'nao_e_guardiao_conta', 'jogador não cria missão');
+  '{"role":"authenticated","sessao_id":"f2000000-0000-4000-8000-000000000001"}', true);
+select throws_ok($$select pg_temp.salvar()$$, 'P0001', 'nao_autenticado', 'jogador não cria missão');
 
 -- ---------------------------------------------------------------------------
 -- Editar: vale daqui para frente

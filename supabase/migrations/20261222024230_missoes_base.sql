@@ -1,8 +1,8 @@
 -- US-B03 · Base das missões
 -- Habilidades, tipos das missões, datas no fuso de São Paulo, XP por dificuldade e sessão do jogador.
 --
--- Sessão do jogador: um usuário do Auth com app_metadata {"tipo":"jogador","jogador_id":"<uuid>"}.
--- O app_metadata só é escrito pelo servidor (a US-B07 emite essa sessão pela Edge Function de QR e PIN).
+-- Sessão do jogador: o passe da US-B07, sem conta no Auth (auth.uid() é nulo). Quem é o jogador vem
+-- sempre de meu_jogador_id(), criada lá.
 
 -- ---------------------------------------------------------------------------
 -- Tipos
@@ -86,22 +86,6 @@ grant execute on function public.hoje_sp(), public.inicio_semana(date),
 -- Sessão do jogador
 -- ---------------------------------------------------------------------------
 
--- Id do jogador da sessão, só se a conta é de jogador e o jogador existe. Senão, null.
-create function public.meu_jogador_id()
-returns uuid
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select j.id
-  from public.jogadores j
-  where (auth.jwt() -> 'app_metadata' ->> 'tipo') = 'jogador'
-    and (auth.jwt() -> 'app_metadata' ->> 'jogador_id')
-          ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-    and j.id = (auth.jwt() -> 'app_metadata' ->> 'jogador_id')::uuid;
-$$;
-
 -- Guilda do jogador da sessão (null se não for jogador). Usada pelas políticas.
 create function public._guilda_do_jogador()
 returns uuid
@@ -113,14 +97,11 @@ as $$
   select j.guilda_id from public.jogadores j where j.id = public.meu_jogador_id();
 $$;
 
-revoke execute on function public.meu_jogador_id(), public._guilda_do_jogador() from public, anon;
-grant execute on function public.meu_jogador_id(), public._guilda_do_jogador() to authenticated;
+revoke execute on function public._guilda_do_jogador() from public, anon;
+grant execute on function public._guilda_do_jogador() to authenticated;
 
--- O jogador lê o próprio perfil e o nome e o papel dos Guardiões da guilda dele ("Recado da Mãe").
-create policy jogadores_select_jogador on public.jogadores
-  for select to authenticated
-  using (id = public.meu_jogador_id());
-
+-- O jogador lê o nome e o papel dos Guardiões da guilda dele ("Recado da Mãe").
+-- O próprio perfil ele já lê pela política jogadores_select_proprio (US-B07).
 create policy guardioes_guildas_select_jogador on public.guardioes_guildas
   for select to authenticated
   using (guilda_id = public._guilda_do_jogador());
