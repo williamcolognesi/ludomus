@@ -501,6 +501,7 @@
   "functions": {
     "conectar-aparelho": { "verify_jwt": false },
     "jogadores-do-aparelho": { "verify_jwt": false },
-    "entrar-jogador": { "verify_jwt": false }
+    "entrar-jogador": { "verify_jwt": false },
+    "renovar-jogador": { "verify_jwt": false }
   }
 }
