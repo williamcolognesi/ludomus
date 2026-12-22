@@ -82,18 +82,20 @@ class Component extends DCLogic {
     const note = st.note ?? '';
     const fixed = st.fixed || {};
     const sel = st.sel || {};
-    const set = (id, v) => { const tk = TASKS.find(x => x.id === id); this.setState({ status: { ...status, [id]: v }, open: '', note: '', bulkMsg: '', last: id, toast: (v === 'ok' ? 'Aprovada: ' : 'Devolvida com recado: ') + tk.task + ' (' + tk.kid + '). Foi para Validadas hoje.' }); };
+    const set = (id, v) => { const tk = TASKS.find(x => x.id === id); this.setState({ status: { ...status, [id]: v }, open: '', note: '', bulkMsg: '', last: id, lastBatch: null, toast: (v === 'ok' ? 'Aprovada: ' : 'Devolvida com recado: ') + tk.task + ' (' + tk.kid + '). Foi para Validadas hoje.' }); };
     const stOf = (t) => status[t.id] || (t.by && !fixed[t.id] ? 'other' : undefined);
     const waitingIds = TASKS.filter(t => !stOf(t)).map(t => t.id);
     const pending = waitingIds.length;
-    const selIds = waitingIds.filter(id => sel[id]);
+    const selWho = (ids, L) => { const c = {}; ids.forEach(id => { const k = L.find(x => x.id === id).kid; c[k] = (c[k] || 0) + 1; }); const s = Object.keys(c).map(k => k + ' ' + c[k]).join(', '); return s ? ' (' + s + ')' : ''; };
+    const selectable = waitingIds.filter(id => !TASKS.find(x => x.id === id).expired);
+    const selIds = selectable.filter(id => sel[id]);
     const tasksAll = TASKS.map(t => {
       const s = stOf(t);
       return {
         ...t, isFoto: t.kind === 'foto' && !t.expired, isAudio: t.kind === 'audio', isTexto: t.kind === 'texto',
         expired: !!t.expired, kindLabel: { foto: 'Foto', audio: 'Áudio', texto: 'Frase', marcar: 'Sem anexo' }[t.kind],
         hasHelp: !!t.help, other: s === 'other', byTxt: t.by ? 'Já confirmada por ' + t.by + ' às ' + t.byAt + '. Os pontos foram creditados uma vez só.' : '',
-        wasFixed: !s && !!fixed[t.id], checked: !!sel[t.id], toggleSel: () => this.setState({ sel: { ...sel, [t.id]: !sel[t.id] } }),
+        wasFixed: !s && !!fixed[t.id], checked: !!sel[t.id], toggleSel: () => { if (t.expired) return; this.setState({ sel: { ...sel, [t.id]: !sel[t.id] } }); },
         undoApprove: () => this.setState({ status: { ...status, [t.id]: undefined }, fixed: { ...fixed, [t.id]: true } }),
         kidColor: t.kid === 'Lia' ? '#3d7a2e' : '#5a44b8', kidBg: t.kid === 'Lia' ? '#e8f5e1' : '#ece8fb',
         waiting: !s, approved: s === 'ok', returned: s === 'back', writing: open === t.id && !s, notWriting: open !== t.id && !s,
@@ -119,7 +121,7 @@ class Component extends DCLogic {
     const doneTasks = tasksAll.filter(t => !t.waiting).map(t => ({ ...t,
       stTxt: t.other ? 'Aprovada por ' + t.by + ' · ' + t.byAt : t.approved ? 'Aprovada por você · ' + nowTxt(t.id) : 'Devolvida com recado · ' + nowTxt(t.id),
       stColor: t.returned ? '#8a5d00' : '#2c5a21',
-      canUndo: t.approved || t.other,
+      canUndo: false,
       undo: () => this.setState({ status: { ...status, [t.id]: undefined }, fixed: { ...fixed, [t.id]: true }, toast: '' }),
       canPraise: (t.approved || t.other) && !praise[t.id] && praiseOpen !== t.id,
       praising: (t.approved || t.other) && !praise[t.id] && praiseOpen === t.id,
@@ -139,11 +141,11 @@ class Component extends DCLogic {
     const diffs = [['facil', 'Fácil · 10 XP'], ['media', 'Média · 15 XP'], ['dificil', 'Difícil · 20 XP'], ['desafio', 'Desafio · 25 XP']].map(([id, label]) => ({ label, on: diff === id, bg: diff === id ? '#6a52c4' : '#fff', color: diff === id ? '#fff' : '#22202e', border: diff === id ? '#6a52c4' : '#e7e4f0', pick: () => this.setState({ diff: id }) }));
     return {
       tabs, tasks, note, done, nDone: done.length, histOpen, histLabel: histOpen ? 'Fechar' : 'Ver', toggleHist: () => this.setState({ histOpen: !histOpen }),
-      hasToast: !!st.toast, toast: st.toast || '', undoLast: () => this.setState({ status: { ...status, [st.last]: undefined }, toast: '' }),
+      hasToast: !!st.toast, toast: st.toast || '', undoLast: () => { const ns = { ...status }; (st.lastBatch && st.lastBatch.length ? st.lastBatch : [st.last]).forEach(id => { ns[id] = undefined; }); this.setState({ status: ns, toast: '', lastBatch: null }); },
       doneSummary: done.length + ' validadas hoje. Os jogadores já receberam XP e moedas.',
-      selN: selIds.length, hasSel: selIds.length > 0, noSel: selIds.length === 0, bulkBg: selIds.length ? '#6a52c4' : '#c9c4d6', allSel: pending > 0 && selIds.length === pending, showBulk: pending > 0,
-      toggleAll: () => { const all = pending > 0 && selIds.length === pending; const n = {}; if (!all) waitingIds.forEach(id => { n[id] = true; }); this.setState({ sel: n }); },
-      approveSel: () => { if (!selIds.length) return; const ns = { ...status }; selIds.forEach(id => { ns[id] = 'ok'; }); this.setState({ status: ns, sel: {}, toast: '', bulkMsg: selIds.length + (selIds.length === 1 ? ' missão aprovada' : ' missões aprovadas') + ' de uma vez. Estão em Validadas hoje, com o seu nome.' }); },
+      selN: selIds.length, hasSel: selIds.length > 0, noSel: selIds.length === 0, bulkBg: selIds.length ? '#6a52c4' : '#c9c4d6', allSel: selectable.length > 0 && selIds.length === selectable.length, selWho: selWho(selIds, TASKS), showBulk: pending > 0,
+      toggleAll: () => { const all = selectable.length > 0 && selIds.length === selectable.length; const n = {}; if (!all) selectable.forEach(id => { n[id] = true; }); this.setState({ sel: n }); },
+      approveSel: () => { if (!selIds.length) return; const ns = { ...status }; selIds.forEach(id => { ns[id] = 'ok'; }); this.setState({ status: ns, sel: {}, bulkMsg: '', last: '', lastBatch: selIds, toast: selIds.length + (selIds.length === 1 ? ' missão aprovada' : ' missões aprovadas') + selWho(selIds, TASKS) + '.' }); },
       bulkMsg: st.bulkMsg || '', hasBulkMsg: !!st.bulkMsg, onNote: (e) => this.setState({ note: e.target.value }),
       praiseNote, onPraise: (e) => this.setState({ praiseNote: e.target.value }), praiseCant: (praiseNote || '').trim().length < 2, praiseBg: (praiseNote || '').trim().length < 2 ? '#c9c4d6' : '#6a52c4',
       showTasks: tab === 'tarefas', showShop: tab === 'loja', showSug: tab === 'sugestoes',
