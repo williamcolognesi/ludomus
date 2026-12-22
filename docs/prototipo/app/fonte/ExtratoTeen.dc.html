@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Minhas moedas, 11 anos ou mais</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&amp;family=Lexend:wght@400;600;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #f6f5fa; font-family: 'Nunito', sans-serif; color: #22202e; position: relative; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 10px; padding: 14px 16px 6px">
+<a href="LojaTeen.dc.html" aria-label="Voltar para a loja" style="width: 44px; height: 44px; flex: none; border-radius: 50%; background: #fff; border: 1px solid #e7e4f0; color: #22202e; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+<h1 style="margin: 0; font-size: 22px; font-weight: 900">Minhas moedas</h1>
+</div>
+<section style="margin: 8px 20px 0; background: #fff; border: 1px solid #e7e4f0; border-radius: 24px; padding: 16px 18px">
+<div style="display: flex; align-items: center; gap: 10px"><svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="#f2a900" stroke="#b97800" stroke-width="1.4"/><circle cx="12" cy="11.4" r="7.4" fill="#ffd23f" stroke="#d99400" stroke-width="1.2"/><rect x="10.5" y="7.4" width="3" height="8" rx="1.5" fill="#e09a00"/></svg><div><div style="font-size: 13px; font-weight: 800; color: #66627a">Você tem agora</div><div style="font-size: 30px; font-weight: 900; line-height: 1">{{balance}} moedas</div></div></div>
+<div style="display: flex; align-items: center; gap: 8px; margin-top: 14px"><button onClick="{{prevWk}}" disabled="{{noPrev}}" aria-label="Semana anterior" style="width: 40px; height: 40px; flex: none; border-radius: 50%; border: 1px solid #e7e4f0; background: #fff; color: {{prevColor}}; font: inherit; font-size: 18px; font-weight: 900; cursor: pointer">‹</button><div style="flex: 1; text-align: center"><div style="font-size: 15px; font-weight: 900">{{wkTitle}}</div><div style="font-size: 12px; font-weight: 700; color: #66627a">{{wkDates}}</div></div><button onClick="{{nextWk}}" disabled="{{noNext}}" aria-label="Semana seguinte" style="width: 40px; height: 40px; flex: none; border-radius: 50%; border: 1px solid #e7e4f0; background: #fff; color: {{nextColor}}; font: inherit; font-size: 18px; font-weight: 900; cursor: pointer">›</button></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px">
+<div style="background: #ece8fb; border-radius: 14px; padding: 10px 12px"><div style="font-size: 12px; font-weight: 800; color: #66627a">Ganhou</div><div style="font-size: 20px; font-weight: 900; color: #5a44b8">{{earnedTxt}}</div></div>
+<div style="background: #fff1e3; border-radius: 14px; padding: 10px 12px"><div style="font-size: 12px; font-weight: 800; color: #66627a">Trocou</div><div style="font-size: 20px; font-weight: 900; color: #a24f12">{{spent}}</div></div>
+</div>
+</section>
+<div role="group" aria-label="Filtrar" style="margin: 14px 20px 0; display: flex; gap: 6px"><sc-for list="{{filters}}" as="o" hint-placeholder-count="3"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid {{o.border}}; background: {{o.bg}}; color: {{o.color}}; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer">{{o.label}}</button></sc-for></div>
+<ul style="list-style: none; margin: 10px 20px 0; padding: 0; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6"><li style="display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid #e7e4f0; border-radius: 16px; padding: 10px 12px">
+<span style="min-width: 58px; height: 34px; border-radius: 10px; background: {{r.bg}}; color: {{r.fg}}; display: grid; place-items: center; font-size: 15px; font-weight: 900">{{r.v}}</span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 15px; font-weight: 800; line-height: 1.2">{{r.t}}</span><span style="display: block; font-size: 12px; font-weight: 700; color: #66627a">{{r.s}}</span></span>
+</li></sc-for>
+</ul>
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><p style="margin: 10px 20px 0; background: #fff; border: 1px solid #e7e4f0; border-radius: 16px; padding: 12px 14px; font-size: 14px; font-weight: 800; color: #66627a">Nada nesta semana com este filtro.</p></sc-if>
+<p style="margin: 12px 20px 0; font-size: 12px; font-weight: 700; color: #66627a; line-height: 1.45">Você vê as últimas 4 semanas, de segunda a domingo. As moedas entram quando o seu Guardião aprova a missão. Se ele pedir para revisar, nada é tirado: a missão volta para você e as moedas entram quando for aprovada. Ajustes em cinza só consertam um engano do Guardião. Pedido cancelado ou recusado devolve as moedas.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state || {};
+    const ROWS = [{"wk": 0, "v": "+20", "t": "Estudar matemática 30 min", "s": "hoje · aprovada", "k": "ganho"}, {"wk": 0, "v": "10", "t": "O pai corrigiu um engano", "s": "hoje · confirmação repetida; a missão continua feita", "k": "ajuste"}, {"wk": 0, "v": "+10", "t": "Ler 10 páginas", "s": "hoje · aprovada", "k": "ganho"}, {"wk": 1, "v": "−60", "t": "Escolher o filme da sexta", "s": "sex 11 · entregue", "k": "troca"}, {"wk": 1, "v": "+250", "t": "Chamar um amigo pra dormir", "s": "qui 10 · você cancelou o pedido · moedas devolvidas", "k": "volta"}, {"wk": 1, "v": "+10", "t": "Caminhada de 20 min", "s": "qui 10 · aprovada", "k": "ganho"}, {"wk": 1, "v": "+5", "t": "Organizar a mochila", "s": "qui 10 · contou na hora", "k": "ganho"}, {"wk": 2, "v": "−400", "t": "Ingresso de cinema", "s": "sáb 5 · entregue", "k": "troca"}, {"wk": 2, "v": "+20", "t": "Estudar para a prova", "s": "qua 2 · aprovada", "k": "ganho"}, {"wk": 3, "v": "+15", "t": "Lavar a louça", "s": "ter 24 · aprovada", "k": "ganho"}];
+    const f = st.f || 'todas';
+    const pos = (v) => v.startsWith('+');
+    const wk = st.wk || 0;
+    const WK = ROWS.filter(r => r.wk === wk);
+    const rows = WK.filter(r => f === 'todas' || (f === 'ganhos' ? (pos(r.v) && r.k !== 'volta') : !(pos(r.v) && r.k !== 'volta'))).map(r => ({ ...r, bg: r.k === 'volta' ? '#e3f2fd' : r.k === 'ajuste' ? '#f1eff6' : (pos(r.v) ? '#ece8fb' : '#fff1e3'), fg: r.k === 'volta' ? '#2c6aa0' : r.k === 'ajuste' ? '#5d5878' : (pos(r.v) ? '#5a44b8' : '#a24f12') }));
+    const earned = WK.filter(r => pos(r.v) && r.k !== 'volta').reduce((a, r) => a + parseInt(r.v.slice(1), 10), 0);
+    const spent = WK.filter(r => !pos(r.v) && r.k === 'troca').reduce((a, r) => a + parseInt(r.v.slice(1), 10), 0);
+    const filters = [['todas', 'Tudo'], ['ganhos', 'Ganhos'], ['gastos', 'Trocas e ajustes']].map(([id, l]) => ({ label: l, on: f === id, bg: f === id ? '#22202e' : '#fff', color: f === id ? '#fff' : '#22202e', border: f === id ? '#22202e' : '#e7e4f0', pick: () => this.setState({ f: id }) }));
+    const TIT = ['Esta semana', 'Semana passada', '2 semanas atrás', '3 semanas atrás'];
+    const DAT = ['14 a 20 de dez', '7 a 13 de dez', '30 de nov a 6 de dez', '23 a 29 de nov'];
+    return { wkTitle: TIT[wk], wkDates: DAT[wk], noPrev: wk >= 3, noNext: wk <= 0, prevColor: wk >= 3 ? '#c9c4d6' : '#22202e', nextColor: wk <= 0 ? '#c9c4d6' : '#22202e',
+      prevWk: () => this.setState({ wk: Math.min(3, wk + 1) }), nextWk: () => this.setState({ wk: Math.max(0, wk - 1) }), empty: rows.length === 0,
+      rows, filters, earned, earnedTxt: earned ? '+' + earned : '0', spent: spent ? '−' + spent : '0', balance: 310 };
+  }
+}
+</script>
+</body>
+</html>

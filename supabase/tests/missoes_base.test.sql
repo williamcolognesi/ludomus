@@ -1,8 +1,18 @@
 -- US-B03 · Base das missões: habilidades, datas no fuso de São Paulo, XP por dificuldade e sessão do jogador.
--- A sessão do jogador é um usuário do Auth com app_metadata {"tipo":"jogador","jogador_id":...}.
+-- A sessão do jogador é o passe da US-B07: claim sessao_id, sem conta no Auth.
 -- Depende do seed (Guilda Souza, Lia c0..01, Theo c0..02).
 begin;
 select plan(22);
+
+-- Sessões da Lia e do Theo (US-B07): o passe leva só o sessao_id, sem sub.
+insert into public.aparelhos (id, guilda_id, nome, uso, token_hash) values
+  ('f1000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', 'Teste Lia',  'jogadores', 'teste-lia'),
+  ('f1000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000001', 'Teste Theo', 'jogadores', 'teste-theo');
+insert into public.sessoes_jogador (aparelho_id, id, guilda_id, jogador_id, expira_em) values
+  ('f1000000-0000-4000-8000-000000000001', 'f2000000-0000-4000-8000-000000000001',
+   'b0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000001', now() + interval '1 hour'),
+  ('f1000000-0000-4000-8000-000000000002', 'f2000000-0000-4000-8000-000000000002',
+   'b0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000002', now() + interval '1 hour');
 
 -- ---------------------------------------------------------------------------
 -- Datas
@@ -31,8 +41,7 @@ select results_eq(
 -- ---------------------------------------------------------------------------
 set local role authenticated;
 select set_config('request.jwt.claims',
-  '{"sub":"99000000-0000-4000-8000-000000000001","role":"authenticated",'
-  '"app_metadata":{"tipo":"jogador","jogador_id":"c0000000-0000-4000-8000-000000000001"}}', true);
+  '{"role":"authenticated","sessao_id":"f2000000-0000-4000-8000-000000000001"}', true);
 
 select is(public.meu_jogador_id(), 'c0000000-0000-4000-8000-000000000001'::uuid, 'Lia: meu_jogador_id é o dela');
 select results_eq('select nome from public.jogadores', $$values ('Lia')$$, 'Lia só vê a própria linha em jogadores');
@@ -50,16 +59,15 @@ select set_config('request.jwt.claims',
 select ok(public.meu_jogador_id() is null, 'Ana (Guardiã) não tem jogador');
 
 select set_config('request.jwt.claims',
-  '{"sub":"99000000-0000-4000-8000-000000000002","role":"authenticated",'
-  '"app_metadata":{"tipo":"jogador","jogador_id":"c0000000-0000-4000-8000-0000000000ff"}}', true);
-select ok(public.meu_jogador_id() is null, 'jogador excluído ou inexistente: sem jogador');
-select is_empty('select 1 from public.jogadores', 'jogador inexistente não lê jogadores');
-select is_empty('select 1 from public.guardioes', 'jogador inexistente não lê Guardiões');
+  '{"role":"authenticated","sessao_id":"f2000000-0000-4000-8000-0000000000ff"}', true);
+select ok(public.meu_jogador_id() is null, 'sessão encerrada ou inexistente: sem jogador');
+select is_empty('select 1 from public.jogadores', 'sem sessão não lê jogadores');
+select is_empty('select 1 from public.guardioes', 'sem sessão não lê Guardiões');
 
 select set_config('request.jwt.claims',
   '{"sub":"99000000-0000-4000-8000-000000000003","role":"authenticated",'
   '"app_metadata":{"jogador_id":"c0000000-0000-4000-8000-000000000001"}}', true);
-select ok(public.meu_jogador_id() is null, 'sem tipo jogador no app_metadata: sem jogador');
+select ok(public.meu_jogador_id() is null, 'jogador_id no app_metadata, sem sessão: sem jogador');
 
 -- ---------------------------------------------------------------------------
 -- anon

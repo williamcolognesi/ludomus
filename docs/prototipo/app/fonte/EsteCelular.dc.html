@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Área do Guardião, este celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #f6f5fa; font-family: 'Nunito', sans-serif; color: #22202e; position: relative; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 10px; padding: 16px 20px 6px">
+<a href="ResponsavelApp.dc.html" aria-label="Voltar para a Área do Guardião" style="width: 40px; height: 40px; border-radius: 50%; background: #fff; border: 1px solid #e7e4f0; color: #22202e; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+<div><div style="font-size: 18px; font-weight: 900; line-height: 1.1">Este celular</div><div style="font-size: 12px; font-weight: 800; color: #5a44b8">Área do Guardião · Guilda Souza</div></div>
+</div>
+<div style="padding: 10px 20px 0">
+<div style="display: flex; gap: 12px; align-items: center; background: #fff; border: 1px solid #e7e4f0; border-radius: 18px; padding: 14px">
+<span style="width: 40px; height: 40px; flex: none; border-radius: 12px; background: #e8f5e1; color: #2c5a21; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2h10v20H7zM11 18h2"/></svg></span>
+<div style="flex: 1; min-width: 0"><div style="font-size: 16px; font-weight: 900">Este celular é da Guilda Souza</div><div style="font-size: 13px; font-weight: 700; color: #66627a">Celular da família · Lia e Theo jogam aqui</div><div style="margin-top: 2px; font-size: 13px; font-weight: 700; color: #66627a">Guardiões neste celular: {{guardioes}}</div><div style="margin-top: 6px; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: #66627a; background: #f4f3f8; border-radius: 999px; padding: 3px 10px">Notificações dos Guardiões: desligadas aqui</div></div>
+</div>
+<div style="margin-top: 14px; display: flex; flex-direction: column; gap: 10px">
+<a href="CriarPin.dc.html" style="display: flex; gap: 12px; align-items: center; background: #fff; border: 1px solid #e7e4f0; border-radius: 18px; padding: 14px; color: #22202e; text-decoration: none"><span style="width: 40px; height: 40px; flex: none; border-radius: 12px; background: #ece8fb; color: #5a44b8; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 14a4 4 0 1 1 3.9-5H21v3h-2v3h-3v-3h-5.1A4 4 0 0 1 7 14z"/></svg></span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 16px; font-weight: 900">Trocar meu PIN</span><span style="display: block; margin-top: 2px; font-size: 13px; font-weight: 700; color: #66627a; line-height: 1.4">O PIN é da sua conta: o novo vale em todos os celulares da guilda.</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+<button onClick="{{pickTrocar}}" style="width: 100%; display: flex; gap: 12px; align-items: flex-start; text-align: left; background: #fff; border: 1px solid #e7e4f0; border-radius: 18px; padding: 14px; font: inherit; color: #22202e; cursor: pointer">
+<span style="width: 40px; height: 40px; flex: none; border-radius: 12px; background: #ece8fb; color: #5a44b8; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l-4 4 4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 16px; font-weight: 900">Trocar a guilda deste celular</span><span style="display: block; margin-top: 2px; font-size: 13px; font-weight: 700; color: #66627a; line-height: 1.4">Para quando o aparelho passa a ser usado por outra guilda sua. Os jogadores da Guilda Souza não perdem nada.</span></span></button>
+<button onClick="{{pickSair}}" style="width: 100%; display: flex; gap: 12px; align-items: flex-start; text-align: left; background: #fff; border: 1px solid #e7e4f0; border-radius: 18px; padding: 14px; font: inherit; color: #22202e; cursor: pointer">
+<span style="width: 40px; height: 40px; flex: none; border-radius: 12px; background: #ece8fb; color: #5a44b8; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></svg></span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 16px; font-weight: 900">Sair da minha conta neste celular</span><span style="display: block; margin-top: 2px; font-size: 13px; font-weight: 700; color: #66627a; line-height: 1.4">{{sairDesc}}</span></span></button>
+<button onClick="{{pickDesc}}" style="width: 100%; display: flex; gap: 12px; align-items: flex-start; text-align: left; background: #fff; border: 1px solid #e7e4f0; border-radius: 18px; padding: 14px; font: inherit; color: #a12f2a; cursor: pointer">
+<span style="width: 40px; height: 40px; flex: none; border-radius: 12px; background: #fde8e6; color: #a12f2a; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 15l-3 3a3 3 0 0 1-4-4l3-3M15 9l3-3a3 3 0 0 1 4 4l-3 3M3 3l18 18"/></svg></span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 16px; font-weight: 900">Desconectar este celular da guilda</span><span style="display: block; margin-top: 2px; font-size: 13px; font-weight: 700; color: #66627a; line-height: 1.4">O celular sai da Guilda Souza e volta para a tela de configurar. O progresso da Lia e do Theo fica guardado.</span></span></button>
+</div>
+<p style="margin: 14px 4px 0; font-size: 13px; font-weight: 700; color: #66627a; line-height: 1.45">Perdeu o celular? No painel web, em Guardiões › Segurança no app, dá para desconectar à distância.</p>
+</div>
+<sc-if value="{{sheet}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(20, 18, 28, 0.42); display: flex; align-items: flex-end">
+<div role="dialog" aria-modal="true" aria-labelledby="sh-t" style="width: 100%; box-sizing: border-box; background: #fff; border-radius: 28px 28px 0 0; padding: 22px 20px 24px">
+<sc-if value="{{form}}" hint-placeholder-val="{{ true }}">
+<h2 id="sh-t" style="margin: 0; font-size: 22px; font-weight: 900">{{shTitle}}</h2>
+<p style="margin: 6px 0 0; font-size: 15px; font-weight: 700; color: #4d4866; line-height: 1.45">{{shText}}</p>
+<sc-if value="{{trocar}}" hint-placeholder-val="{{ false }}"><div role="radiogroup" aria-label="Nova guilda" style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px"><div role="radio" aria-checked="true" style="display: flex; align-items: center; gap: 10px; border: 2px solid #6a52c4; background: #f5f2fe; border-radius: 14px; padding: 10px 12px"><span style="width: 18px; height: 18px; border-radius: 50%; border: 6px solid #6a52c4; box-sizing: border-box"></span><span><b style="display: block; font-size: 15px">Guilda Martins</b><span style="font-size: 13px; font-weight: 700; color: #66627a">Davi joga aqui</span></span></div></div></sc-if>
+<sc-if value="{{temPend}}" hint-placeholder-val="{{ true }}"><p style="margin: 12px 0 0; background: #fff4cf; border-radius: 14px; padding: 10px 12px; font-size: 14px; font-weight: 700; color: #4d3a00; line-height: 1.4">{{pendTxt}}</p></sc-if>
+<label for="pin" style="display: block; margin-top: 14px; font-size: 13px; font-weight: 800">Confirme com o seu PIN</label>
+<input id="pin" type="password" inputmode="numeric" maxlength="6" value="{{pin}}" onChange="{{onPin}}" placeholder="6 números" style="margin-top: 6px; width: 100%; box-sizing: border-box; height: 52px; border-radius: 14px; border: 1px solid #dcd8e8; background: #fbfafc; padding: 0 14px; font: inherit; font-size: 20px; font-weight: 800; color: #22202e">
+<div style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px"><button onClick="{{go}}" disabled="{{cant}}" style="display: grid; place-items: center; width: 100%; height: 52px; border-radius: 999px; font: inherit; font-size: 16px; font-weight: 900; text-decoration: none; cursor: pointer; box-sizing: border-box; border: none; background: {{bg}}; color: #fff">{{shBtn}}</button><button onClick="{{close}}" style="display: grid; place-items: center; width: 100%; height: 52px; border-radius: 999px; font: inherit; font-size: 16px; font-weight: 900; text-decoration: none; cursor: pointer; box-sizing: border-box; height: 46px; border: 1px solid #dcd8e8; background: #fff; color: #22202e; font-size: 15px">Cancelar</button></div>
+</sc-if>
+<sc-if value="{{feito}}" hint-placeholder-val="{{ false }}"><div role="status">
+<h2 style="margin: 0; font-size: 22px; font-weight: 900">{{doneTitle}}</h2>
+<p style="margin: 6px 0 0; font-size: 15px; font-weight: 700; color: #4d4866; line-height: 1.45">{{doneText}}</p>
+<a href="{{doneHref}}" style="display: grid; place-items: center; width: 100%; height: 52px; border-radius: 999px; font: inherit; font-size: 16px; font-weight: 900; text-decoration: none; cursor: pointer; box-sizing: border-box; margin-top: 16px; border: none; background: #6a52c4; color: #fff">{{doneBtn}}</a>
+</div></sc-if>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"abrir": {"editor": "enum", "options": ["", "sair", "desc", "trocar"], "default": "", "section": "Este celular"}, "unicoGuardiao": {"editor": "boolean", "default": false, "section": "Este celular"}, "pendentes": {"editor": "int", "default": 1, "min": 0, "max": 3, "section": "Este celular"}, "$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state || {}; const unico = !!this.props.unicoGuardiao; const n = Number(this.props.pendentes ?? 1);
+    const mode = st.mode || this.props.abrir || ''; const pin = st.pin ?? ''; const ok = pin.length === 6; const sair = mode === 'sair'; const tro = mode === 'trocar';
+    return {
+      guardioes: unico ? 'Ana (você)' : 'Ana (você) e Carlos',
+      sairDesc: unico ? 'Você é o único Guardião aqui. Os jogadores continuam jogando; a Área do Guardião só volta com um novo login.' : 'Os jogadores continuam jogando e o Carlos ainda entra com o PIN dele.',
+      pickSair: () => this.setState({ mode: 'sair', pin: '', feito: false }), pickDesc: () => this.setState({ mode: 'desc', pin: '', feito: false }), pickTrocar: () => this.setState({ mode: 'trocar', pin: '', feito: false }), trocar: tro,
+      sheet: mode !== '', form: !st.feito, feito: !!st.feito, close: () => this.setState({ mode: 'none_', pin: '' }),
+      shTitle: tro ? 'Trocar a guilda deste celular?' : sair ? 'Sair da sua conta neste celular?' : 'Desconectar da Guilda Souza?',
+      shText: tro ? 'Lia e Theo deixam de aparecer aqui, mas não perdem nada. O celular e a Área do Guardião passam a mostrar só a guilda escolhida.' : sair ? 'Seu login sai deste aparelho. Seu PIN continua valendo nos outros celulares da guilda.' : 'Este celular deixa de ser da Guilda Souza. Lia e Theo não perdem nada: missões, moedas e herói ficam guardados e aparecem em outro aparelho conectado.',
+      temPend: n > 0, pendTxt: n + (n === 1 ? ' missão da Lia ainda espera a internet. Ela será enviada antes de continuar.' : ' missões ainda esperam a internet. Elas serão enviadas antes de continuar.'),
+      pin, onPin: (e) => this.setState({ pin: String(e.target.value).replace(/\D/g, '').slice(0, 6) }), cant: !ok,
+      bg: ok ? (sair || tro ? '#6a52c4' : '#a12f2a') : (sair || tro ? '#c9bff0' : '#d9b3b0'),
+      shBtn: tro ? 'Trocar para a Guilda Martins' : sair ? 'Sair da minha conta' : 'Desconectar este celular', go: () => { if (ok) this.setState({ feito: true }); },
+      doneTitle: tro ? 'Agora este celular é da Guilda Martins' : sair ? 'Pronto, você saiu' : 'Celular desconectado',
+      doneText: tro ? 'Em Quem vai jogar? aparece o Davi. Os outros Guardiões da Guilda Souza receberam um aviso.' : sair ? (unico ? 'Lia e Theo continuam jogando neste celular. Para abrir a Área do Guardião, entre de novo com e-mail e senha.' : 'Lia e Theo continuam jogando. O Carlos ainda entra com o PIN dele.') : 'Os outros Guardiões receberam um aviso. Para usar de novo, configure pelo painel web.',
+      doneHref: tro ? 'ResponsavelApp.dc.html' : sair ? 'Perfis.dc.html' : 'EntradaSemFamilia.dc.html', doneBtn: tro ? 'Voltar para a Área do Guardião' : sair ? 'Ir para Quem vai jogar?' : 'Continuar'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Meu diário, 11 anos ou mais</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#5a44b8}a:hover{color:#43328f}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #f6f5fa; font-family: 'Nunito', sans-serif; color: #22202e; position: relative; overflow: hidden">
+
+<div style="display: flex; align-items: center; gap: 10px; padding: 18px 20px 10px">
+<a href="Teen.dc.html" aria-label="Voltar para hoje" style="width: 40px; height: 40px; border-radius: 50%; background: #fff; border: 1px solid #e7e4f0; display: grid; place-items: center; color: #22202e">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+<div>
+<h1 style="margin: 0; font-size: 22px; font-weight: 800; line-height: 1.1">Meu diário</h1>
+<div style="font-size: 13px; font-weight: 700; color: #66627a">Dezembro de 2026</div>
+</div>
+</div>
+
+<div style="margin: 4px 20px 0; display: flex; gap: 8px">
+<div style="flex: 1; background: #fff6dc; border-radius: 16px; padding: 8px 12px; display: flex; align-items: center; gap: 8px">
+<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffc93c" stroke="#e0a816" stroke-width="1.5" stroke-linejoin="round" d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.9l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9z"/></svg>
+<div><div style="font-size: 17px; font-weight: 800; line-height: 1.1">{{totalStars}}</div><div style="font-size: 12px; font-weight: 700; color: #66627a">estrelas no mês</div></div>
+</div>
+<div style="flex: 1; background: #ece8fb; border-radius: 16px; padding: 8px 12px; display: flex; align-items: center; gap: 8px">
+<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#6a52c4"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div><div style="font-size: 17px; font-weight: 800; line-height: 1.1">{{totalDone}}</div><div style="font-size: 12px; font-weight: 700; color: #66627a">missões feitas</div></div>
+</div>
+</div>
+
+<div style="margin: 12px 20px 0; background: #fff; border: 1px solid #e7e4f0; border-radius: 22px; padding: 12px 10px 10px">
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; font-size: 12px; font-weight: 800; color: #66627a; margin-bottom: 4px">
+<div>D</div><div>S</div><div>T</div><div>Q</div><div>Q</div><div>S</div><div>S</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{cells}}" as="c" hint-placeholder-count="35">
+<button onClick="{{c.pick}}" disabled="{{c.off}}" aria-label="{{c.aria}}" aria-pressed="{{c.sel}}" style="height: 44px; padding: 0; border-radius: 14px; border: 2px solid {{c.ring}}; background: {{c.bg}}; color: {{c.color}}; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; visibility: {{c.vis}}">
+<span style="line-height: 1.1">{{c.n}}</span>
+<span style="display: flex; gap: 2px; height: 5px" aria-hidden="true"><sc-for list="{{c.dots}}" as="dt" hint-placeholder-count="2"><span style="width: 5px; height: 5px; border-radius: 50%; background: {{c.dotColor}}"></span></sc-for></span>
+<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" style="opacity: {{c.starOp}}"><path fill="#ffc93c" stroke="#e0a816" stroke-width="2" stroke-linejoin="round" d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.9l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9z"/></svg>
+</button>
+</sc-for>
+</div>
+</div>
+
+<div style="margin: 14px 20px 0">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<h2 style="margin: 0; font-size: 17px; font-weight: 800">{{dayTitle}}</h2>
+<span style="font-size: 12px; font-weight: 800; color: {{badgeColor}}; background: {{badgeBg}}; border-radius: 999px; padding: 3px 10px">{{badge}}</span>
+</div>
+<div style="font-size: 13px; font-weight: 600; color: #66627a; margin-top: 2px">{{daySub}}</div>
+<div style="margin-top: 10px; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{dayTasks}}" as="t" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #e7e4f0; border-radius: 14px; padding: 8px 12px">
+<div style="width: 24px; height: 24px; flex: none; border-radius: 50%; background: {{t.dot}}; border: 2px solid {{t.dotRing}}; display: grid; place-items: center">
+<sc-if value="{{t.done}}" hint-placeholder-val="{{ true }}"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if>
+</div>
+<div style="flex: 1; min-width: 0; font-size: 14px; font-weight: 700">{{t.title}}</div>
+<span style="font-size: 12px; font-weight: 700; color: {{t.stColor}}">{{t.status}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+
+<nav style="position: absolute; left: 0; right: 0; bottom: 0; height: 76px; background: #fff; border-top: 1px solid #e7e4f0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0 8px 6px; box-sizing: border-box">
+<a href="Teen.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #5a44b8; text-decoration: none; font-size: 12px; font-weight: 800">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>Hoje</a>
+<a href="PetTeen.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #77738a; text-decoration: none; font-size: 12px; font-weight: 700">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Herói</a>
+<a href="LojaTeen.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #77738a; text-decoration: none; font-size: 12px; font-weight: 700">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>Loja</a>
+<a href="ConquistasTeen.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #77738a; text-decoration: none; font-size: 12px; font-weight: 700">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg>Conquistas</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const TASKS = ['Estudar matemática 30 min', 'Organizar a mochila', 'Caminhada ou treino 20 min', 'Ler 10 páginas'];
+    const TODAY = 14, OFFSET = 2;
+    const STAR_DAYS = [1, 2, 4, 5, 7, 8, 9, 11, 12, 13];
+    const WD = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+    const doneOf = (d) => {
+      if (d === TODAY) return [true, false, false, false];
+      const k = STAR_DAYS.includes(d) ? (d % 3 === 0 ? 4 : 3) : (d % 2 ? 1 : 2);
+      return TASKS.map((_, i) => ((i + d) % 4) < k);
+    };
+    const sel = (this.state && this.state.sel) || 13;
+    const cells = [];
+    for (let i = 0; i < 35; i++) {
+      const d = i - OFFSET + 1;
+      const real = d >= 1 && d <= 31;
+      const future = d > TODAY;
+      const star = real && STAR_DAYS.includes(d);
+      const isSel = d === sel, isToday = d === TODAY;
+      cells.push({
+        n: real ? String(d) : '', vis: real ? 'visible' : 'hidden', off: !real || future, sel: isSel,
+        bg: isSel ? '#6a52c4' : '#ffffff',
+        color: isSel ? '#ffffff' : (future ? '#b4b0c4' : '#22202e'),
+        ring: isToday && !isSel ? '#6a52c4' : (isSel ? '#6a52c4' : 'transparent'),
+        starOp: '0', dots: Array.from({ length: real && !future ? doneOf(d).filter(Boolean).length : 0 }, (_, j) => ({ j })), dotColor: isSel ? '#ffffff' : '#6a52c4',
+        aria: real ? d + ' de dezembro' + (isToday ? ', hoje' : '') + (real && !future ? ', ' + doneOf(d).filter(Boolean).length + ' missões feitas' : '') + (future ? ', ainda não chegou' : '') : 'vazio',
+        pick: () => { if (real && !future) this.setState({ sel: d }); }
+      });
+    }
+    let totalDone = 0;
+    for (let d = 1; d <= TODAY; d++) totalDone += doneOf(d).filter(Boolean).length;
+    const done = doneOf(sel);
+    const count = done.filter(Boolean).length;
+    const star = STAR_DAYS.includes(sel);
+    const isToday = sel === TODAY;
+    const wd = WD[(sel - 1 + OFFSET) % 7];
+    const dayTasks = TASKS.map((title, i) => ({
+      title, done: done[i],
+      dot: done[i] ? '#6a52c4' : '#ffffff', dotRing: done[i] ? '#6a52c4' : '#cfcadd',
+      status: done[i] ? (isToday ? 'Aguardando' : 'Feita') : (isToday ? 'Pra fazer' : 'Não feita'),
+      stColor: done[i] ? '#5a44b8' : '#77738a'
+    }));
+    return {
+      cells, dayTasks, totalDone, totalStars: STAR_DAYS.length,
+      dayTitle: (isToday ? 'Hoje, ' : wd + ', ') + sel + ' de dezembro',
+      daySub: count + ' de 4 missões' + (isToday ? ' até agora' : ''),
+      badge: star ? 'Ganhou a estrela' : (isToday ? 'Em andamento' : count + ' feitas'),
+      badgeBg: star ? '#fff1c2' : '#efedf4', badgeColor: star ? '#8a5d00' : '#66627a'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -21,5 +21,11 @@ grant select, insert, update, delete on
   public.guildas,
   public.guardioes_guildas,
   public.convites,
-  public.jogadores
+  public.jogadores,
+  public.codigos_conexao,
+  public.aparelhos,
+  public.credenciais_jogador,
+  public.pins_guardiao,
+  public.tentativas_acesso,
+  public.sessoes_jogador
 to service_role;

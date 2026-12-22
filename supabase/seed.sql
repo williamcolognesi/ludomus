@@ -3,7 +3,7 @@
 -- UUIDs fixos para a equipe usar nos dados falsos e nos testes.
 --
 -- Login local dos Guardiões: <nome>@souza.example / senha: ludomus-dev
--- Login provisório dos jogadores (até a US-B07 trocar por QR e PIN): lia@ e theo@souza.example / ludomus-dev
+-- Jogadores não têm conta: entram num aparelho conectado com figuras (Lia: gato,sol,bola) ou PIN (Theo: 1234)
 --
 --   Ana     a0000000-0000-4000-8000-000000000001
 --   Carlos  a0000000-0000-4000-8000-000000000002
@@ -12,8 +12,6 @@
 --   Lia (até 10, kid)    c0000000-0000-4000-8000-000000000001
 --   Theo (11+, teen)     c0000000-0000-4000-8000-000000000002
 --   Convite pendente      d0000000-0000-4000-8000-000000000001
---   Login da Lia          a1000000-0000-4000-8000-000000000001
---   Login do Theo         a1000000-0000-4000-8000-000000000002
 --   Missões               e1000000-0000-4000-8000-00000000000N (1 a 3 da Lia, 4 a 6 do Theo)
 
 -- Guardiões no Auth (o gatilho criar_perfil_guardiao cria o perfil em public.guardioes).
@@ -33,24 +31,6 @@ from (values
   ('a0000000-0000-4000-8000-000000000002'::uuid, 'carlos@souza.example', 'Carlos'),
   ('a0000000-0000-4000-8000-000000000003'::uuid, 'rosa@souza.example',   'Rosa')
 ) as u (id, email, nome);
-
--- Jogadores no Auth (login provisório). O app_metadata marca a conta como jogador; o gatilho não cria perfil de Guardião.
-insert into auth.users (
-  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
-  confirmation_token, recovery_token, email_change_token_new, email_change
-)
-select
-  '00000000-0000-0000-0000-000000000000', u.id, 'authenticated', 'authenticated', u.email,
-  extensions.crypt('ludomus-dev', extensions.gen_salt('bf')), now(),
-  jsonb_build_object('provider', 'email', 'providers', jsonb_build_array('email'),
-                     'tipo', 'jogador', 'jogador_id', u.jogador_id),
-  '{}'::jsonb, now(), now(),
-  '', '', '', ''
-from (values
-  ('a1000000-0000-4000-8000-000000000001'::uuid, 'lia@souza.example',  'c0000000-0000-4000-8000-000000000001'),
-  ('a1000000-0000-4000-8000-000000000002'::uuid, 'theo@souza.example', 'c0000000-0000-4000-8000-000000000002')
-) as u (id, email, jogador_id);
 
 insert into auth.identities (id, user_id, provider_id, provider, identity_data, last_sign_in_at, created_at, updated_at)
 select gen_random_uuid(), u.id, u.id::text, 'email',
@@ -79,6 +59,12 @@ insert into public.jogadores (id, guilda_id, nome, faixa_idade, criado_por) valu
 insert into public.convites (id, guilda_id, email, papel, convidado_por) values
   ('d0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001',
    'tia@exemplo.example', 'tio', 'a0000000-0000-4000-8000-000000000001');
+
+-- Figuras da Lia e PIN do Theo, para testar a entrada no app (US-B07).
+-- As figuras são os nomes do conjunto de figuras do app, em ordem e separados por vírgula.
+insert into public.credenciais_jogador (jogador_id, segredo_hash) values
+  ('c0000000-0000-4000-8000-000000000001', extensions.crypt('gato,sol,bola', extensions.gen_salt('bf', 8))),
+  ('c0000000-0000-4000-8000-000000000002', extensions.crypt('1234', extensions.gen_salt('bf', 8)));
 
 -- ---------------------------------------------------------------------------
 -- Missões da semana (US-B03), com os valores da tela Missões do protótipo.
@@ -119,12 +105,20 @@ select public.gerar_ocorrencias(m.id, public.inicio_semana(public.hoje_sp()), pu
 from public.missoes m
 where m.guilda_id = 'b0000000-0000-4000-8000-000000000001';
 
--- Estados de exemplo, pelas próprias RPCs com a sessão simulada:
+-- Estados de exemplo, pelas próprias RPCs com a sessão simulada num aparelho que só existe aqui:
 -- cada jogador fez os dias que já passaram e a manhã e a tarde de hoje.
 do $$
 declare
-  o record;
+  o        record;
+  v_sessao uuid;
 begin
+  insert into public.aparelhos (id, guilda_id, nome, uso, token_hash)
+  select j.id, j.guilda_id, 'Seed', 'jogadores', 'seed-' || j.id
+  from public.jogadores j where j.guilda_id = 'b0000000-0000-4000-8000-000000000001';
+  insert into public.sessoes_jogador (aparelho_id, guilda_id, jogador_id, expira_em)
+  select j.id, j.guilda_id, j.id, now() + interval '1 hour'
+  from public.jogadores j where j.guilda_id = 'b0000000-0000-4000-8000-000000000001';
+
   for o in
     select md.id, md.jogador_id, md.confirmacao
       from public.missoes_dia md
@@ -132,13 +126,13 @@ begin
         or (md.data = public.hoje_sp() and md.periodo in ('manha', 'tarde'))
      order by md.data, md.periodo, md.jogador_id
   loop
-    perform set_config('request.jwt.claims', json_build_object(
-      'sub', case o.jogador_id when 'c0000000-0000-4000-8000-000000000001' then 'a1000000-0000-4000-8000-000000000001'
-                               else 'a1000000-0000-4000-8000-000000000002' end,
-      'role', 'authenticated',
-      'app_metadata', json_build_object('tipo', 'jogador', 'jogador_id', o.jogador_id))::text, true);
+    select s.id into v_sessao from public.sessoes_jogador s where s.jogador_id = o.jogador_id;
+    perform set_config('request.jwt.claims',
+      json_build_object('role', 'authenticated', 'sessao_id', v_sessao)::text, true);
     perform public.concluir_missao(o.id, case when o.confirmacao = 'frase' then 'Li 10 páginas do meu livro' end);
   end loop;
+
+  delete from public.aparelhos where token_hash like 'seed-%';
 end;
 $$;
 

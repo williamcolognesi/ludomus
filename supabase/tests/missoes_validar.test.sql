@@ -4,6 +4,16 @@
 begin;
 select plan(23);
 
+-- Sessões da Lia e do Theo (US-B07): o passe leva só o sessao_id, sem sub.
+insert into public.aparelhos (id, guilda_id, nome, uso, token_hash) values
+  ('f1000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', 'Teste Lia',  'jogadores', 'teste-lia'),
+  ('f1000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000001', 'Teste Theo', 'jogadores', 'teste-theo');
+insert into public.sessoes_jogador (aparelho_id, id, guilda_id, jogador_id, expira_em) values
+  ('f1000000-0000-4000-8000-000000000001', 'f2000000-0000-4000-8000-000000000001',
+   'b0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000001', now() + interval '1 hour'),
+  ('f1000000-0000-4000-8000-000000000002', 'f2000000-0000-4000-8000-000000000002',
+   'b0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000002', now() + interval '1 hour');
+
 -- Começa sem as missões do seed: este teste monta os próprios dados (o delete leva ocorrências e lançamentos).
 delete from public.missoes where guilda_id = 'b0000000-0000-4000-8000-000000000001';
 
@@ -75,9 +85,8 @@ select throws_ok($$select * from public.aprovar_missao(pg_temp.id('03'))$$, 'P00
   'Guardião de outra guilda não aprova');
 
 select set_config('request.jwt.claims',
-  '{"sub":"99000000-0000-4000-8000-000000000001","role":"authenticated",'
-  '"app_metadata":{"tipo":"jogador","jogador_id":"c0000000-0000-4000-8000-000000000001"}}', true);
-select throws_ok($$select * from public.aprovar_missao(pg_temp.id('03'))$$, 'P0001', 'nao_e_guardiao_conta',
+  '{"role":"authenticated","sessao_id":"f2000000-0000-4000-8000-000000000001"}', true);
+select throws_ok($$select * from public.aprovar_missao(pg_temp.id('03'))$$, 'P0001', 'nao_autenticado',
   'jogador não aprova a própria missão');
 
 -- ---------------------------------------------------------------------------
@@ -101,8 +110,7 @@ select throws_ok($$select public.devolver_missao(pg_temp.id('01'), 'Ops')$$, 'P0
 -- Ciclo: devolvida → feita de novo → aprovada
 -- ---------------------------------------------------------------------------
 select set_config('request.jwt.claims',
-  '{"sub":"99000000-0000-4000-8000-000000000001","role":"authenticated",'
-  '"app_metadata":{"tipo":"jogador","jogador_id":"c0000000-0000-4000-8000-000000000001"}}', true);
+  '{"role":"authenticated","sessao_id":"f2000000-0000-4000-8000-000000000001"}', true);
 select is(public.concluir_missao(pg_temp.id('03')), 'aguardando'::public.status_ocorrencia, 'Lia faz a devolvida de novo');
 select pg_temp.como('a0000000-0000-4000-8000-000000000001');  -- Ana
 select results_eq($$select ja_estava_aprovada from public.aprovar_missao(pg_temp.id('03'))$$, $$values (false)$$,
