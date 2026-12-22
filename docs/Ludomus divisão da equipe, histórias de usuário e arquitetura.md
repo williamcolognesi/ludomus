@@ -285,7 +285,7 @@ O backend guarda as regras do jogo e a segurança: os dois apps só chamam funç
 - Tipos iniciais: `missao_confirmada` e `missao_para_revisar`. As outras histórias só acrescentam tipos: `ideia_aprovada` e `pedido_entregue` / `pedido_recusado` (US-B05), `chefe_vencido` (US-B04).
 - As funções de aprovar e devolver da US-B03 gravam a novidade na mesma transação, para não existir devolução sem aviso.
 - RLS: o jogador lê só as dele (`meu_jogador_id()`, da US-B07); o Guardião lê as dos jogadores da guilda. Ninguém faz UPDATE direto: o app marca como vista pela função `marcar_novidades_vistas(ids)`, que só muda `vista_em` e só nas do próprio jogador.
-- O sino mostra os últimos 7 dias e qualquer novidade ainda não vista. A rotina diária do Cron apaga as vistas há mais de 7 dias e as não vistas com mais de 30, para a criança que fica dias sem abrir o app não perder o aviso.
+- O sino mostra os últimos 7 dias e qualquer novidade ainda não vista, filtrando na própria consulta (como os alertas da US-B08). Sem rotina de limpeza: o texto repete o que já está no histórico da missão, e as novidades saem junto quando o jogador ou a conta é excluído (US-B09, on delete cascade).
 - Dica do Guardião: não é um campo guardado, é calculada. É o recado da devolução mais recente daquela missão que se repete, se não houver aprovação depois dela. Aparece na próxima vez que a missão vier; se o Guardião desfizer a aprovação, a dica volta sozinha.
 
 ## Dev 2 · App do jogador (Flutter)
