@@ -261,6 +261,8 @@ Missões do protótipo, com valores da tela Missões:
 | Jogador vê quem aprovou | Lê nome e papel dos Guardiões da guilda | Claude |
 | Login provisório dos jogadores do seed | E-mail e senha de exemplo com `app_metadata` de jogador | Claude |
 | Seed com estados variados | Sim, pelas RPCs | Claude |
+| Aprovação automática no domingo (citada no documento) | Não existe: missão esperando só sai da fila pelo Guardião | Equipe (21/12) |
+| Permissões no remoto | Tudo explícito; `service_role` com acesso às tabelas e às funções do servidor | William (21/12) |
 
 **Para a história da estrela do dia:** com o "para depois" sem prazo, falta decidir se uma ocorrência antiga concluída
 hoje conta para a estrela do dia dela ou de hoje. Não afeta esta etapa.
