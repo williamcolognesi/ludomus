@@ -432,6 +432,7 @@ Dev 4 monta a base do painel e cuida de quem entra, de qual guilda está aberta 
 
 - Entrar com e-mail e senha ou Google; esqueci a senha.
 - Criar conta: dados e aceite da LGPD, depois código no e-mail.
+- Senha da conta: 8 caracteres ou mais, com pelo menos uma letra e um número (a mesma regra configurada no Supabase Auth); a tela mostra as regras enquanto a pessoa digita.
 - São 3 passos: dados e aceite, código no e-mail e a guilda. A relação com os jogadores (Mãe, Pai, Avó ou avô, Tia ou tio, Professor(a), Outro) é perguntada só no passo da guilda, porque muda de uma guilda para outra; a mesma lista vale ao convidar um Guardião e ao entrar em outra guilda.
 - Faixa de idade aparece sempre como faixa (6 a 8, 9 a 10, 11 a 13, 14 a 18 anos) no painel; “até 10” e “11+” são só os nomes das duas versões do app.
 
