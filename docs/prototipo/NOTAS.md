@@ -54,8 +54,8 @@ Vocabulário
 Guilda = a família no app. Guardião = quem cuida dos jogadores. Jogador = criança ou adolescente de 6 a 18 anos. Missão = tarefa da rotina. Faixas: até 10 anos (Faísca) e 11+ (Brasa).
 
 Pontos
-• Estrela do dia: 75% das missões do dia, arredondando, mínimo 1. Regra fixa. Estrelas compram acessórios do herói.
-• Moedas: entram quando a missão é aprovada; compram recompensas da loja.
+• Estrela do dia: 75% das missões do dia, arredondando, mínimo 1. Regra fixa. Conta quando a missão é feita ou enviada, sem esperar o Guardião. Estrelas compram acessórios do herói.
+• Moedas e XP: entram quando a missão é aprovada; moedas compram recompensas da loja.
 • XP: pela dificuldade (10, 15, 20, 25), nunca diminui.
 • Autonomia: missão dominada continua dando XP e para de dar moedas.
 • Nunca punir: nada é tirado; dia sem estrela fica neutro; sem ranking; sem sequência que zera.
@@ -65,12 +65,12 @@ Missões
 • Devolvida: volta como “Para revisar” com o recado; nada é tirado. Missão que se repete só pode ser refeita no próprio dia; depois fica “devolvida” no histórico e o recado vira “Dica do Guardião” na próxima vez. Devolvida no dia seguinte não volta ao Meu dia.
 • Desfazer aprovação (até o fim do dia seguinte): estorna só as moedas; XP, estrela e chefe não mudam.
 • Comprovação: só marcar, foto, frase ou áudio. Foto e áudio vão sem localização, só o Guardião vê, e são apagados ao aprovar ou devolver.
-• Sem aprovação automática: só o Guardião aprova. O que espera continua esperando e conta para o dia em que for aprovado. Lembretes ao Guardião na sexta e no domingo de manhã. Depois de 7 dias sem resposta, a foto ou o áudio é apagado (“A prova expirou”), mas a missão continua valendo e ainda pode ser aprovada; a criança não vê nada diferente.
+• Sem aprovação automática: só o Guardião aprova. O que espera continua esperando; estrela e chefe já contaram no envio, moedas e XP entram na aprovação. Lembretes ao Guardião na sexta e no domingo de manhã. Depois de 7 dias sem resposta, a foto ou o áudio é apagado (“A prova expirou”), mas a missão continua valendo e ainda pode ser aprovada; a criança não vê nada diferente.
 • Editar ou apagar vale só daqui para frente; com dois Guardiões, vale a última edição salva e fica no histórico. O “dia” segue sempre o horário de Brasília e a hora do servidor (datas guardadas em UTC).
 • Missão passo a passo, modo foco e Preciso de ajuda: o tempo é guia, nada é descontado.
 
 Chefe da semana e loja
-• 4 chefes em rodízio; só missões da habilidade do chefe tiram vida. Vida = 80% dessas missões na semana, de 3 a 10. Menos de 3 missões: pula para o próximo; nenhuma: semana de descanso.
+• 4 chefes em rodízio; só missões da habilidade do chefe tiram vida, já no envio (devolvida não devolve a vida). Vida = 80% dessas missões na semana, de 3 a 10. Menos de 3 missões: pula para o próximo; nenhuma: semana de descanso.
 • Baú do chefe: sempre 5 estrelas, sem sorteio (ECA Digital).
 • Loja: troca confirmada vira pedido. O jogador pode cancelar enquanto espera (Loja › Seus pedidos); o Guardião pode recusar com recado obrigatório (web › Validar › Pedidos da loja). Nos dois casos as moedas voltam e aparecem no extrato.
 

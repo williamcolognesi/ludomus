@@ -82,9 +82,10 @@ docs/                 documento da equipe (.md e .pdf), protótipo de telas (doc
 - Aprovar duas vezes a mesma missão conta uma vez só; o histórico mostra quem aprovou.
 - Missão com autonomia dá XP e não dá moedas.
 - Chefe da semana: só missões da habilidade do chefe tiram vida; prêmio fixo e anunciado, sem sorteio.
+- Estrela do dia e vida do chefe contam quando a missão é feita ou enviada (no dia em que a criança fez), sem esperar a aprovação; devolver não tira e refazer não conta de novo. Moedas e XP entram só na aprovação (nas de só marcar, na hora).
 - Pedir ajuda não muda estado nem pontos.
 - Missão devolvida volta como "Para revisar" com o recado. Se a missão se repete, só pode ser refeita no próprio dia; depois encerra como "devolvida" (nunca "não feita"), sem tirar nada, e o recado vira "Dica do Guardião" na próxima vez. Devolvida no dia seguinte: não volta ao Meu dia, o recado chega em Novidades e a dica já aparece se a mesma missão estiver hoje. Nunca duas missões iguais no mesmo dia. Missão de uma vez só fica até o fechamento de domingo.
-- Sem aprovação automática: só o Guardião aprova. Missão esperando continua esperando e conta para o dia em que for aprovada. A foto ou o áudio da prova é apagado ao aprovar, ao devolver ou depois de 7 dias sem resposta; a missão continua valendo ("A prova expirou" só no painel) e a criança não vê nada diferente.
+- Sem aprovação automática: só o Guardião aprova. Missão esperando continua esperando até o Guardião responder. A foto ou o áudio da prova é apagado ao aprovar, ao devolver ou depois de 7 dias sem resposta; a missão continua valendo ("A prova expirou" só no painel) e a criança não vê nada diferente.
 
 ## Fluxo de trabalho local
 
