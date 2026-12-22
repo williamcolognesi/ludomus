@@ -179,7 +179,7 @@
       "infoSoftAlt": "#e3f2fd",
       "infoIcon": "#3d7ccf",
       "infoIconSoft": "#eef5fd",
-      "$note": "info = pedido recusado na loja e missão para revisar (azul, sem tom de erro). danger (#e05a3a) é para ícones e contadores sem texto; com texto branco use dangerAction."
+      "$note": "info = pedido recusado na loja e missão para revisar (azul, sem tom de erro). danger (#e05a3a) é só para ícones, bolinhas e marcas sem texto (branco sobre ele dá 3,7:1). Contador com número, como o do sino de Novidades, e botão ou etiqueta com texto branco usam dangerAction (#b3403a, 5,7:1)."
     },
     "hero": {
       "faiscaOutline": "#4a3328",
@@ -189,6 +189,7 @@
   },
   "theme": {
     "$description": "Temas da Acessibilidade, vindos da tela Preferências do protótipo. Cada tema troca as cores base; recompensa (estrela, moeda) e contorno dos heróis não mudam. borderWidth em px.",
+    "$note": "Os fundos suaves (goldSoft, warningSoft, dangerSoft, successSoft, infoSoft) e os textos de cada tipo trocam junto com o tema: nunca use os de color.reward e color.status num tema escuro ou de alto contraste. No alto contraste, o fundo suave é igual à superfície, então avisos e etiquetas se separam pela borda (borderWidth 2), não pela cor.",
     "dark": {
       "kid": {
         "background": "#1c1a26",
@@ -201,6 +202,14 @@
         "accentText": "#8fe07c",
         "dangerText": "#ff9b8f",
         "warningText": "#ffd66b",
+        "goldSoft": "#3d3420",
+        "goldText": "#ffd66b",
+        "warningSoft": "#3d3420",
+        "dangerSoft": "#452a2c",
+        "successSoft": "#24382a",
+        "successText": "#8fe07c",
+        "infoSoft": "#22344a",
+        "infoText": "#9cc8f5",
         "borderWidth": 1
       },
       "teen": {
@@ -214,6 +223,14 @@
         "accentText": "#bcaeff",
         "dangerText": "#ff9b8f",
         "warningText": "#ffd66b",
+        "goldSoft": "#3d3420",
+        "goldText": "#ffd66b",
+        "warningSoft": "#3d3420",
+        "dangerSoft": "#452a2c",
+        "successSoft": "#24382a",
+        "successText": "#8fe07c",
+        "infoSoft": "#22344a",
+        "infoText": "#9cc8f5",
         "borderWidth": 1
       }
     },
@@ -229,6 +246,14 @@
         "accentText": "#000000",
         "dangerText": "#8f2c26",
         "warningText": "#4d3a00",
+        "goldSoft": "#ffffff",
+        "goldText": "#4d3a00",
+        "warningSoft": "#ffffff",
+        "dangerSoft": "#ffffff",
+        "successSoft": "#ffffff",
+        "successText": "#2c5a21",
+        "infoSoft": "#ffffff",
+        "infoText": "#1f5fa8",
         "borderWidth": 2
       }
     },
@@ -244,6 +269,14 @@
         "accentText": "#ffd400",
         "dangerText": "#ff9b8f",
         "warningText": "#ffd400",
+        "goldSoft": "#000000",
+        "goldText": "#ffd400",
+        "warningSoft": "#000000",
+        "dangerSoft": "#000000",
+        "successSoft": "#000000",
+        "successText": "#ffffff",
+        "infoSoft": "#000000",
+        "infoText": "#9cc8f5",
         "borderWidth": 2
       }
     }

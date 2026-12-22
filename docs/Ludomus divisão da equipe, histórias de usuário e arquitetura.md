@@ -25,7 +25,7 @@ Dec 16, 2026 · @Queity
 | Confirmação e semana | US-D03, US-D08, US-E06, US-B03, US-B13 | Validar, Acompanhamento, Área do Guardião | pgTAP da aprovação; Playwright: concluir → aprovar |
 | Moedas e loja | US-J07, US-D07, US-B05 | Loja, Minhas moedas, Loja de recompensas | pgTAP do extrato; Playwright: trocar |
 | Progresso, habilidades e conquistas | US-J06, US-J08 | Herói, Conquistas | pgTAP de XP e níveis |
-| Acessibilidade | US-W08, US-E07 | Acessibilidade, Meu dia acessível | jest-axe; VoiceOver e TalkBack |
+| Acessibilidade | US-W08, US-E07, US-B14 | Acessibilidade, Meu dia acessível | jest-axe; VoiceOver e TalkBack |
 | Agenda, alertas e vários Guardiões | US-D05, US-D04, US-B08, US-W07 | Agenda escolar, Alertas, Guardiões | Playwright; Realtime entre dois navegadores |
 | Diferenciais: chefe, autonomia, combinados, foco e ajuda | US-B04, US-D06, US-J09, US-J10 | Chefes, Combinados, Modo foco, Preciso de ajuda | pgTAP do chefe e da autonomia |
 | Privacidade (LGPD) | US-B06, US-B09, US-B12, US-W09 | Excluir jogador, Excluir conta, Minha conta | pgTAP: arquivo apagado na validação |
@@ -166,7 +166,7 @@ ludomus/
 
 - Flutter: Semantics em todo elemento de toque, textScaler respeitando a escala de letra do sistema, temas de alto contraste e escuro vindos dos tokens e animações que desligam com o movimento reduzido.
 - Next.js: atributos ARIA, CSS com as variáveis dos tokens e prefers-reduced-motion.
-- Preferências salvas por jogador no Supabase, valendo em qualquer aparelho.
+- Preferências salvas por jogador no Supabase (US-B14), valendo em qualquer aparelho.
 
 ### Padrões da equipe
 
@@ -288,6 +288,14 @@ O backend guarda as regras do jogo e a segurança: os dois apps só chamam funç
 - RLS: o jogador lê só as dele (`meu_jogador_id()`, da US-B07); o Guardião lê as dos jogadores da guilda. Ninguém faz UPDATE direto: o app marca como vista pela função `marcar_novidades_vistas(ids)`, que só muda `vista_em` e só nas do próprio jogador.
 - O sino mostra os últimos 7 dias e qualquer novidade ainda não vista, filtrando na própria consulta (como os alertas da US-B08). Sem rotina de limpeza: o texto repete o que já está no histórico da missão, e as novidades saem junto quando o jogador ou a conta é excluído (US-B09, on delete cascade).
 - Dica do Guardião: não é um campo guardado, é calculada. É o recado da devolução mais recente daquela missão que se repete, se não houver aprovação depois dela. Aparece na próxima vez que a missão vier.
+
+**US-B14 · Preferências do jogador** Como Guardião, quero que as preferências de acessibilidade de cada jogador fiquem salvas, para o app abrir do jeito certo em qualquer aparelho.
+
+- Tabela `preferencias_jogador`: uma linha por jogador, com `guilda_id`. Campos: tamanho da letra (`padrao`, `grande`, `maior`, `maximo`), tipo de letra (`padrao`, `leituraFacil`, `dislexia`), tema (`claro`, `escuro`), alto contraste, modo simples, menos movimento e sons.
+- RLS: o Guardião da guilda lê e altera; o jogador só lê as dele, pela sessão do jogador da US-B07. Jogador sem linha salva usa o padrão (claro, sem alto contraste, letra padrão, tamanho padrão, movimento e sons ligados).
+- Valem em qualquer aparelho em que o jogador entrar. A mudança feita no painel chega ao app quando ele abre ou volta do segundo plano, sem tempo real.
+- Antes de entrar, o castelo e o “Quem vai jogar” usam sempre o tema padrão, porque ainda não se sabe quem vai jogar. Escolhido o jogador, a senha de figuras ou o PIN já abrem com as preferências dele: a lista de jogadores do aparelho traz as preferências junto.
+- Teste pgTAP: Guardião de outra guilda não lê nem altera; o jogador não altera; jogador sem linha recebe o padrão.
 
 ## Dev 2 · App do jogador (Flutter)
 
@@ -412,6 +420,7 @@ Dev 3 faz tudo o que acontece antes de jogar, além da área do adulto no celula
 
 - Tamanho da letra, letra para dislexia, tema escuro, contraste alto, modo simples, menos movimento e sem som, vindos do painel.
 - Tour de 3 passos com o Faísca (até 10) ou tela única com a Brasa (11+), que dá para pular.
+- Depende da US-B14 (preferências salvas no banco). As telas antes de entrar usam o tema padrão; a partir da senha do jogador, as preferências dele.
 
 ## Dev 4 · Web: conta, guilda e jogadores
 
@@ -466,6 +475,7 @@ Dev 4 monta a base do painel e cuida de quem entra, de qual guilda está aberta 
 **US-W08 · Acessibilidade do jogador** Como Guardião, quero ajustar o app de cada jogador, para respeitar as necessidades dele.
 
 - Tamanho da letra, tipo de letra, tema, contraste, modo simples, movimento e sons, com prévia ao vivo.
+- Depende da US-B14: o painel grava na tabela de preferências, e o app aplica quando o jogador abre ou volta para ele.
 
 **US-W09 · Privacidade: excluir e sair** Como Guardião, quero excluir dados e sair da guilda com segurança, para exercer meus direitos.
 
