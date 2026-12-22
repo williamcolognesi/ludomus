@@ -4,6 +4,9 @@ import '../tokens/ludomus_tokens.g.dart';
 
 /// Cores do Ludomus com nomes de uso, iguais nas duas faixas.
 /// Nas telas, use `context.cores.primaria`, nunca uma cor fixa.
+///
+/// Regra de contraste: texto sobre cor usa `acao` + `sobreAcao` (4,5:1 ou mais).
+/// `primaria` é para barras, ícones e bordas; no Faísca ela não aguenta texto branco.
 @immutable
 class LmCores extends ThemeExtension<LmCores> {
   const LmCores({
@@ -18,7 +21,10 @@ class LmCores extends ThemeExtension<LmCores> {
     required this.primariaMaisSuave,
     required this.destaque,
     required this.sobrePrimaria,
+    required this.acao,
+    required this.sobreAcao,
     required this.contornoHeroi,
+    this.larguraBorda = 1,
     this.estrela = LmTokens.rewardStar,
     this.moeda = LmTokens.rewardCoin,
     this.moedaEscura = LmTokens.rewardCoinDark,
@@ -26,10 +32,16 @@ class LmCores extends ThemeExtension<LmCores> {
     this.ouroSuave = LmTokens.rewardGoldSoft,
     this.ouroMaisSuave = LmTokens.rewardGoldSofter,
     this.perigo = LmTokens.statusDanger,
+    this.perigoAcao = LmTokens.statusDangerAction,
     this.textoPerigo = LmTokens.statusDangerText,
     this.perigoSuave = LmTokens.statusDangerSoft,
+    this.textoSucesso = LmTokens.statusSuccessText,
+    this.sucessoSuave = LmTokens.statusSuccessSoft,
+    this.textoAviso = LmTokens.statusWarningText,
+    this.avisoSuave = LmTokens.statusWarningSoft,
     this.info = LmTokens.statusInfo,
     this.infoSuave = LmTokens.statusInfoSoft,
+    this.desabilitado = LmTokens.neutralDisabled,
   });
 
   final Color fundo;
@@ -43,7 +55,14 @@ class LmCores extends ThemeExtension<LmCores> {
   final Color primariaMaisSuave;
   final Color destaque;
   final Color sobrePrimaria;
+
+  /// Fundo de botão e etiqueta com texto. Sempre com `sobreAcao`.
+  final Color acao;
+  final Color sobreAcao;
   final Color contornoHeroi;
+
+  /// 1 nos temas normais, 2 no alto contraste.
+  final double larguraBorda;
   final Color estrela;
   final Color moeda;
   final Color moedaEscura;
@@ -51,10 +70,16 @@ class LmCores extends ThemeExtension<LmCores> {
   final Color ouroSuave;
   final Color ouroMaisSuave;
   final Color perigo;
+  final Color perigoAcao;
   final Color textoPerigo;
   final Color perigoSuave;
+  final Color textoSucesso;
+  final Color sucessoSuave;
+  final Color textoAviso;
+  final Color avisoSuave;
   final Color info;
   final Color infoSuave;
+  final Color desabilitado;
 
   /// Até 10 anos (Faísca).
   static const LmCores kid = LmCores(
@@ -69,6 +94,8 @@ class LmCores extends ThemeExtension<LmCores> {
     primariaMaisSuave: LmTokens.kidPrimarySofter,
     destaque: LmTokens.kidAccent,
     sobrePrimaria: LmTokens.kidOnPrimary,
+    acao: LmTokens.kidAction,
+    sobreAcao: LmTokens.kidOnAction,
     contornoHeroi: LmTokens.heroFaiscaOutline,
   );
 
@@ -85,11 +112,101 @@ class LmCores extends ThemeExtension<LmCores> {
     primariaMaisSuave: LmTokens.teenPrimarySofter,
     destaque: LmTokens.teenAccent,
     sobrePrimaria: LmTokens.teenOnPrimary,
+    acao: LmTokens.teenAction,
+    sobreAcao: LmTokens.teenOnAction,
     contornoHeroi: LmTokens.heroBrasaOutline,
   );
 
+  /// Tema escuro do Faísca.
+  static const LmCores kidEscuro = LmCores(
+    fundo: LmTokens.darkKidBackground,
+    superficie: LmTokens.darkKidSurface,
+    borda: LmTokens.darkKidBorder,
+    texto: LmTokens.darkKidText,
+    textoSuave: LmTokens.darkKidTextMuted,
+    primaria: LmTokens.darkKidAction,
+    primariaEscura: LmTokens.darkKidAccentText,
+    primariaSuave: LmTokens.darkKidBorder,
+    primariaMaisSuave: LmTokens.darkKidSurface,
+    destaque: LmTokens.darkKidAction,
+    sobrePrimaria: LmTokens.darkKidOnAction,
+    acao: LmTokens.darkKidAction,
+    sobreAcao: LmTokens.darkKidOnAction,
+    contornoHeroi: LmTokens.heroFaiscaOutline,
+    larguraBorda: LmTokens.darkKidBorderWidth,
+    textoPerigo: LmTokens.darkKidDangerText,
+    textoAviso: LmTokens.darkKidWarningText,
+    textoSucesso: LmTokens.darkKidAccentText,
+  );
+
+  /// Tema escuro do Brasa.
+  static const LmCores teenEscuro = LmCores(
+    fundo: LmTokens.darkTeenBackground,
+    superficie: LmTokens.darkTeenSurface,
+    borda: LmTokens.darkTeenBorder,
+    texto: LmTokens.darkTeenText,
+    textoSuave: LmTokens.darkTeenTextMuted,
+    primaria: LmTokens.darkTeenAction,
+    primariaEscura: LmTokens.darkTeenAccentText,
+    primariaSuave: LmTokens.darkTeenBorder,
+    primariaMaisSuave: LmTokens.darkTeenSurface,
+    destaque: LmTokens.darkTeenAction,
+    sobrePrimaria: LmTokens.darkTeenOnAction,
+    acao: LmTokens.darkTeenAction,
+    sobreAcao: LmTokens.darkTeenOnAction,
+    contornoHeroi: LmTokens.heroBrasaOutline,
+    larguraBorda: LmTokens.darkTeenBorderWidth,
+    textoPerigo: LmTokens.darkTeenDangerText,
+    textoAviso: LmTokens.darkTeenWarningText,
+    textoSucesso: LmTokens.darkKidAccentText,
+  );
+
+  /// Alto contraste claro (preto no branco). Igual nas duas faixas, só muda o herói.
+  static LmCores altoContrasteClaro({required Color contornoHeroi}) => LmCores(
+        fundo: LmTokens.highContrastLightBackground,
+        superficie: LmTokens.highContrastLightSurface,
+        borda: LmTokens.highContrastLightBorder,
+        texto: LmTokens.highContrastLightText,
+        textoSuave: LmTokens.highContrastLightTextMuted,
+        primaria: LmTokens.highContrastLightAction,
+        primariaEscura: LmTokens.highContrastLightAccentText,
+        primariaSuave: LmTokens.highContrastLightSurface,
+        primariaMaisSuave: LmTokens.highContrastLightSurface,
+        destaque: LmTokens.highContrastLightAction,
+        sobrePrimaria: LmTokens.highContrastLightOnAction,
+        acao: LmTokens.highContrastLightAction,
+        sobreAcao: LmTokens.highContrastLightOnAction,
+        contornoHeroi: contornoHeroi,
+        larguraBorda: LmTokens.highContrastLightBorderWidth,
+        textoPerigo: LmTokens.highContrastLightDangerText,
+        textoAviso: LmTokens.highContrastLightWarningText,
+        textoSucesso: LmTokens.highContrastLightText,
+      );
+
+  /// Alto contraste escuro (branco e amarelo no preto).
+  static LmCores altoContrasteEscuro({required Color contornoHeroi}) => LmCores(
+        fundo: LmTokens.highContrastDarkBackground,
+        superficie: LmTokens.highContrastDarkSurface,
+        borda: LmTokens.highContrastDarkBorder,
+        texto: LmTokens.highContrastDarkText,
+        textoSuave: LmTokens.highContrastDarkTextMuted,
+        primaria: LmTokens.highContrastDarkAction,
+        primariaEscura: LmTokens.highContrastDarkAccentText,
+        primariaSuave: LmTokens.highContrastDarkSurface,
+        primariaMaisSuave: LmTokens.highContrastDarkSurface,
+        destaque: LmTokens.highContrastDarkAction,
+        sobrePrimaria: LmTokens.highContrastDarkOnAction,
+        acao: LmTokens.highContrastDarkAction,
+        sobreAcao: LmTokens.highContrastDarkOnAction,
+        contornoHeroi: contornoHeroi,
+        larguraBorda: LmTokens.highContrastDarkBorderWidth,
+        textoPerigo: LmTokens.highContrastDarkDangerText,
+        textoAviso: LmTokens.highContrastDarkWarningText,
+        textoSucesso: LmTokens.highContrastDarkText,
+      );
+
   @override
-  LmCores copyWith({Color? primaria, Color? fundo}) => LmCores(
+  LmCores copyWith({Color? primaria, Color? fundo, Color? acao}) => LmCores(
         fundo: fundo ?? this.fundo,
         superficie: superficie,
         borda: borda,
@@ -101,7 +218,10 @@ class LmCores extends ThemeExtension<LmCores> {
         primariaMaisSuave: primariaMaisSuave,
         destaque: destaque,
         sobrePrimaria: sobrePrimaria,
+        acao: acao ?? this.acao,
+        sobreAcao: sobreAcao,
         contornoHeroi: contornoHeroi,
+        larguraBorda: larguraBorda,
         estrela: estrela,
         moeda: moeda,
         moedaEscura: moedaEscura,
@@ -109,10 +229,16 @@ class LmCores extends ThemeExtension<LmCores> {
         ouroSuave: ouroSuave,
         ouroMaisSuave: ouroMaisSuave,
         perigo: perigo,
+        perigoAcao: perigoAcao,
         textoPerigo: textoPerigo,
         perigoSuave: perigoSuave,
+        textoSucesso: textoSucesso,
+        sucessoSuave: sucessoSuave,
+        textoAviso: textoAviso,
+        avisoSuave: avisoSuave,
         info: info,
         infoSuave: infoSuave,
+        desabilitado: desabilitado,
       );
 
   @override
@@ -131,7 +257,10 @@ class LmCores extends ThemeExtension<LmCores> {
       primariaMaisSuave: l(primariaMaisSuave, other.primariaMaisSuave),
       destaque: l(destaque, other.destaque),
       sobrePrimaria: l(sobrePrimaria, other.sobrePrimaria),
+      acao: l(acao, other.acao),
+      sobreAcao: l(sobreAcao, other.sobreAcao),
       contornoHeroi: l(contornoHeroi, other.contornoHeroi),
+      larguraBorda: larguraBorda + (other.larguraBorda - larguraBorda) * t,
       estrela: l(estrela, other.estrela),
       moeda: l(moeda, other.moeda),
       moedaEscura: l(moedaEscura, other.moedaEscura),
@@ -139,10 +268,16 @@ class LmCores extends ThemeExtension<LmCores> {
       ouroSuave: l(ouroSuave, other.ouroSuave),
       ouroMaisSuave: l(ouroMaisSuave, other.ouroMaisSuave),
       perigo: l(perigo, other.perigo),
+      perigoAcao: l(perigoAcao, other.perigoAcao),
       textoPerigo: l(textoPerigo, other.textoPerigo),
       perigoSuave: l(perigoSuave, other.perigoSuave),
+      textoSucesso: l(textoSucesso, other.textoSucesso),
+      sucessoSuave: l(sucessoSuave, other.sucessoSuave),
+      textoAviso: l(textoAviso, other.textoAviso),
+      avisoSuave: l(avisoSuave, other.avisoSuave),
       info: l(info, other.info),
       infoSuave: l(infoSuave, other.infoSuave),
+      desabilitado: l(desabilitado, other.desabilitado),
     );
   }
 }
