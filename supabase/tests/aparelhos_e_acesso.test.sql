@@ -1,7 +1,7 @@
 -- US-B07 · Conexão de aparelho, figuras/PIN do jogador e PIN do Guardião.
 -- Depende do seed (Guilda Souza b0..01; Ana a0..01; Lia c0..01 com figuras; Theo c0..02 com PIN).
 begin;
-select plan(51);
+select plan(62);
 
 -- ---------------------------------------------------------------------------
 -- Preparação (como postgres)
@@ -16,26 +16,6 @@ insert into public.jogadores (id, guilda_id, nome, faixa_idade, criado_por)
 values ('c0000000-0000-4000-8000-000000000031', 'f0000000-0000-4000-8000-000000000031', 'Bia', '9_10',
         'e0000000-0000-4000-8000-000000000031');
 
--- Conta interna do Theo (a Edge Function cria no Auth; aqui simulamos)
-insert into auth.users (id, aud, role, email, raw_app_meta_data)
-values ('e0000000-0000-4000-8000-000000000032', 'authenticated', 'authenticated', null, '{"tipo":"jogador"}');
-
--- O Auth de verdade insere a conta sem o tipo e só depois grava o app_metadata
-insert into auth.users (id, aud, role, email, raw_app_meta_data) values
-  ('e0000000-0000-4000-8000-000000000033', 'authenticated', 'authenticated', 'jogador-33@jogadores.ludomus.app', '{}');
-update auth.users set raw_app_meta_data = '{"provider":"email","providers":["email"]}'
-  where id = 'e0000000-0000-4000-8000-000000000033';
-select isnt_empty($$ select 1 from public.guardioes where id = 'e0000000-0000-4000-8000-000000000033' $$,
-  'Sem o tipo, a conta nova nasce com perfil de Guardião');
-update auth.users set raw_app_meta_data = raw_app_meta_data || '{"tipo":"jogador"}'
-  where id = 'e0000000-0000-4000-8000-000000000033';
-select is_empty($$ select 1 from public.guardioes where id = 'e0000000-0000-4000-8000-000000000033' $$,
-  'Quando o tipo jogador chega, o perfil de Guardião some');
-update auth.users set raw_app_meta_data = raw_app_meta_data || '{"provider":"email"}'
-  where id = 'a0000000-0000-4000-8000-000000000001';
-select isnt_empty($$ select 1 from public.guardioes where id = 'a0000000-0000-4000-8000-000000000001' $$,
-  'Atualizar a conta da Ana não mexe no perfil de Guardiã');
-
 create temp table t (chave text primary key, valor text);
 grant all on t to authenticated, service_role;
 
@@ -43,8 +23,13 @@ create function pg_temp.entrar(p_uid uuid) returns void language sql as $$
   select set_config('request.jwt.claims',
     json_build_object('sub', p_uid, 'role', 'authenticated')::text, true);
 $$;
+-- Passe do jogador: sem sub, só o id da sessão
+create function pg_temp.jogar(p_chave text) returns void language sql as $$
+  select set_config('request.jwt.claims',
+    json_build_object('role', 'authenticated', 'sessao_id', (select valor from t where chave = p_chave))::text, true);
+$$;
 create function pg_temp.token() returns text language sql as $$ select valor from t where chave = 'token' $$;
-grant execute on function pg_temp.entrar(uuid), pg_temp.token() to authenticated, service_role;
+grant execute on function pg_temp.entrar(uuid), pg_temp.jogar(text), pg_temp.token() to authenticated, service_role;
 
 -- ---------------------------------------------------------------------------
 -- Quem pode chamar o quê
@@ -109,52 +94,86 @@ select is((select tem_segredo from public.jogadores_do_aparelho(pg_temp.token())
   'A Lia já tem figuras');
 select throws_ok($$ select * from public.jogadores_do_aparelho('token-errado') $$,
   'P0001', 'aparelho_invalido', 'Token desconhecido é recusado');
-select throws_ok($$ select * from public.conferir_segredo_jogador(pg_temp.token(), 'c0000000-0000-4000-8000-000000000031', '1234') $$,
+select throws_ok($$ select * from public.entrar_jogador(pg_temp.token(), 'c0000000-0000-4000-8000-000000000031', '1234') $$,
   'P0001', 'jogador_nao_encontrado', 'Jogador de outra guilda não entra neste celular');
 
 -- Figuras da Lia: certo, depois 5 erros, bloqueio
-select is((select status from public.conferir_segredo_jogador(pg_temp.token(),
+select is((select status from public.entrar_jogador(pg_temp.token(),
   'c0000000-0000-4000-8000-000000000001', ' Gato, SOL ,bola ')), 'ok', 'Lia entra com as figuras certas');
-select is((select tentativas_restantes from public.conferir_segredo_jogador(pg_temp.token(),
+select is((select tentativas_restantes from public.entrar_jogador(pg_temp.token(),
   'c0000000-0000-4000-8000-000000000001', 'sol,gato,bola')), 4, 'Figuras na ordem errada: restam 4 tentativas');
-select is((select status from public.conferir_segredo_jogador(pg_temp.token(),
+select is((select status from public.entrar_jogador(pg_temp.token(),
   'c0000000-0000-4000-8000-000000000001', 'x,y,z')), 'segredo_errado', '2º erro');
-select is((select status from public.conferir_segredo_jogador(pg_temp.token(),
+select is((select status from public.entrar_jogador(pg_temp.token(),
   'c0000000-0000-4000-8000-000000000001', 'x,y,z')), 'segredo_errado', '3º erro');
-select is((select status from public.conferir_segredo_jogador(pg_temp.token(),
+select is((select status from public.entrar_jogador(pg_temp.token(),
   'c0000000-0000-4000-8000-000000000001', 'x,y,z')), 'segredo_errado', '4º erro');
-select is((select status from public.conferir_segredo_jogador(pg_temp.token(),
+select is((select status from public.entrar_jogador(pg_temp.token(),
   'c0000000-0000-4000-8000-000000000001', 'x,y,z')), 'bloqueado', '5º erro bloqueia por 1 minuto');
-select is((select status from public.conferir_segredo_jogador(pg_temp.token(),
+select is((select status from public.entrar_jogador(pg_temp.token(),
   'c0000000-0000-4000-8000-000000000001', 'gato,sol,bola')), 'bloqueado', 'Bloqueada, nem o certo entra');
 
--- PIN do Theo e conta interna
-select is((select status from public.conferir_segredo_jogador(pg_temp.token(),
-  'c0000000-0000-4000-8000-000000000002', '1234')), 'ok', 'Theo entra com o PIN (o bloqueio da Lia não afeta)');
-select lives_ok($$ select public.vincular_conta_jogador('c0000000-0000-4000-8000-000000000002',
-  'e0000000-0000-4000-8000-000000000032') $$, 'Edge Function liga a conta interna do Theo');
-select is((select usuario_id from public.conferir_segredo_jogador(pg_temp.token(),
-  'c0000000-0000-4000-8000-000000000002', '1234')), 'e0000000-0000-4000-8000-000000000032'::uuid,
-  'Depois disso, o login devolve a conta do Theo');
+-- Sessão do Theo (o bloqueio da Lia não afeta)
+insert into t select 'theo', sessao_id from public.entrar_jogador(pg_temp.token(), 'c0000000-0000-4000-8000-000000000002', '1234');
+select isnt((select valor from t where chave = 'theo'), null, 'Theo entra com o PIN e abre uma sessão');
+select is((select count(*)::int from public.sessoes_jogador), 1, 'Cada aparelho tem uma sessão só: a do Theo substitui a da Lia');
+select is((select jogador_id from public.renovar_sessao_jogador(pg_temp.token(), (select valor::uuid from t where chave = 'theo'))),
+  'c0000000-0000-4000-8000-000000000002'::uuid, 'A sessão aberta é renovada sem pedir o PIN');
+select throws_ok($$ select * from public.renovar_sessao_jogador(pg_temp.token(), gen_random_uuid()) $$,
+  'P0001', 'sessao_encerrada', 'Sessão desconhecida não é renovada');
+insert into public.codigos_conexao (guilda_id, codigo) values ('b0000000-0000-4000-8000-000000000001', 'OUTRO2');
+insert into t select 'token2', token from public.conectar_aparelho('OUTRO2', 'Celular do Theo');
+select throws_ok($$ select * from public.renovar_sessao_jogador((select valor from t where chave = 'token2'),
+  (select valor::uuid from t where chave = 'theo')) $$, 'P0001', 'sessao_encerrada', 'Outro aparelho não renova a sessão deste');
 
 -- ---------------------------------------------------------------------------
--- Sessão do jogador
+-- Passe do jogador
 -- ---------------------------------------------------------------------------
 set local role authenticated;
-select pg_temp.entrar('e0000000-0000-4000-8000-000000000032');
+select pg_temp.jogar('theo');
 select results_eq($$ select nome from public.jogadores $$, array['Theo'], 'Theo lê só o próprio cadastro');
 select is(public.meu_jogador_id(), 'c0000000-0000-4000-8000-000000000002'::uuid, 'meu_jogador_id devolve o Theo');
+select is(auth.uid(), null, 'O passe do jogador não é de nenhuma conta');
 select throws_ok($$ select public.gerar_codigo_conexao('b0000000-0000-4000-8000-000000000001') $$,
-  'P0001', 'nao_e_guardiao_conta', 'Conta de jogador não gera código');
-select pg_temp.entrar('e0000000-0000-4000-8000-000000000033');
+  'P0001', 'nao_autenticado', 'Jogador não gera código');
 select throws_ok($$ select public.definir_meu_pin('123456') $$,
-  'P0001', 'nao_e_guardiao_conta', 'Conta de jogador criada pelo Auth não cria PIN de Guardião');
+  'P0001', 'nao_autenticado', 'Jogador não cria PIN de Guardião');
+select throws_ok($$ select * from public.sessoes_jogador $$, '42501', null, 'Ninguém lê as sessões');
+select throws_ok($$ select * from public.entrar_jogador('x', 'c0000000-0000-4000-8000-000000000002', '1234') $$,
+  '42501', null, 'O app não chama entrar_jogador direto (só a Edge Function)');
+select pg_temp.entrar('a0000000-0000-4000-8000-000000000001');
+select is(public.meu_jogador_id(), null, 'Ana (Guardiã) não tem jogador');
+
+-- Sessão vencida
+reset role;
+select is_empty($$ select 1 from auth.users where raw_app_meta_data ->> 'tipo' = 'jogador' $$,
+  'Entrar não cria conta no Auth');
+update public.sessoes_jogador set expira_em = now() - interval '1 second' where id = (select valor::uuid from t where chave = 'theo');
+set local role authenticated;
+select pg_temp.jogar('theo');
+select is(public.meu_jogador_id(), null, 'Sessão vencida não vale');
+set local role service_role;
+select throws_ok($$ select * from public.renovar_sessao_jogador(pg_temp.token(), (select valor::uuid from t where chave = 'theo')) $$,
+  'P0001', 'sessao_encerrada', 'Depois de 1 hora sem renovar, pede o PIN de novo');
+
+-- Sair
+insert into t select 'theo2', sessao_id from public.entrar_jogador(pg_temp.token(), 'c0000000-0000-4000-8000-000000000002', '1234');
+set local role authenticated;
+select pg_temp.jogar('theo2');
+select is(public.meu_jogador_id(), 'c0000000-0000-4000-8000-000000000002'::uuid, 'Theo entra de novo');
+select lives_ok($$ select public.sair_jogador() $$, 'Theo sai');
+select is(public.meu_jogador_id(), null, 'Depois de sair, o mesmo passe não vale');
+
+-- Sessão aberta para o teste de desconectar
+set local role service_role;
+insert into t select 'theo3', sessao_id from public.entrar_jogador(pg_temp.token(), 'c0000000-0000-4000-8000-000000000002', '1234');
+set local role authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Aparelhos no painel
 -- ---------------------------------------------------------------------------
 select pg_temp.entrar('a0000000-0000-4000-8000-000000000001');
-select results_eq($$ select nome from public.aparelhos $$, array['Celular da Lia'], 'Ana vê o celular da Lia');
+select results_eq($$ select nome from public.aparelhos order by nome $$, array['Celular da Lia', 'Celular do Theo'], 'Ana vê os celulares da guilda');
 
 select pg_temp.entrar('e0000000-0000-4000-8000-000000000031');
 select is_empty($$ select 1 from public.aparelhos $$, 'Bruno não vê aparelhos da Souza');
@@ -164,6 +183,10 @@ select throws_ok($$ select public.desconectar_aparelho((select id from public.ap
 select pg_temp.entrar('a0000000-0000-4000-8000-000000000001');
 select lives_ok($$ select public.desconectar_aparelho((select id from public.aparelhos where nome = 'Celular da Lia')) $$,
   'Ana desconecta o celular da Lia');
+select pg_temp.jogar('theo3');
+select is(public.meu_jogador_id(), null, 'Desconectar encerra na hora a sessão aberta');
+select is_empty($$ select 1 from public.jogadores $$, 'e o passe antigo não lê mais nada');
+select pg_temp.entrar('a0000000-0000-4000-8000-000000000001');
 
 set local role service_role;
 select throws_ok($$ select * from public.jogadores_do_aparelho(pg_temp.token()) $$,

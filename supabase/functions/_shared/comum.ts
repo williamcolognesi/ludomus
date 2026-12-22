@@ -28,9 +28,12 @@ export function erro(chave: string, mensagem: string, status = 400, extra: Recor
   return json({ erro: chave, mensagem, ...extra }, status);
 }
 
+/** Erros que mandam o app de volta para a entrada (HTTP 401). */
+const PRECISA_ENTRAR = new Set(['aparelho_invalido', 'sessao_encerrada']);
+
 /** Erros das funções do banco: P0001 traz a chave na mensagem e o texto no hint. */
 export function erroDoBanco(e: { message: string; hint?: string | null; code?: string }): Response {
-  if (e.code === 'P0001') return erro(e.message, e.hint ?? 'Não deu certo.', 400);
+  if (e.code === 'P0001') return erro(e.message, e.hint ?? 'Não deu certo.', PRECISA_ENTRAR.has(e.message) ? 401 : 400);
   console.error(e);
   return erro('erro_interno', 'Algo deu errado. Tente de novo daqui a pouco.', 500);
 }
@@ -50,5 +53,7 @@ export function soPost(req: Request): Response | null {
   if (req.method !== 'POST') return erro('metodo_invalido', 'Use POST.', 405);
   return null;
 }
+
+export const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 export const texto = (v: unknown): string | null => (typeof v === 'string' && v.trim() !== '' ? v : null);

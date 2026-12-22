@@ -65,7 +65,7 @@ class Component extends DCLogic {
       { id: 't1', kid: 'Lia', task: 'Arrumar a cama', kind: 'foto', skill: 'Organização', xp: 15, coins: 10, when: 'hoje, 10:12', proof: '', help: 'Pediu ajuda na etapa 2 (“Não sei fazer essa parte”) e depois terminou.' },
       { id: 't2', kid: 'Lia', task: 'Ler um livrinho por 15 min', kind: 'audio', skill: 'Estudos', xp: 20, coins: 15, when: 'hoje, 09:58', proof: '' },
       { id: 't3', kid: 'Theo', task: 'Ler 10 páginas', kind: 'texto', skill: 'Intelecto', xp: 15, coins: 10, when: 'hoje, 09:40', proof: 'O garoto descobre que o mapa era do avô dele e decide ir atrás do tesouro.' },
-      { id: 't4', kid: 'Theo', task: 'Estudar matemática 30 min', kind: 'foto', skill: 'Intelecto', xp: 25, coins: 20, when: 'sexta, 08:30', auto: true, proof: '' },
+      { id: 't4', kid: 'Theo', task: 'Estudar matemática 30 min', kind: 'foto', skill: 'Intelecto', xp: 25, coins: 20, when: 'seg passada, 08:30', expired: true, proof: '' },
       { id: 't5', kid: 'Theo', task: 'Caminhada de 20 min', kind: 'marcar', skill: 'Vigor', xp: 20, coins: 10, when: 'hoje, 07:50', proof: '', by: 'Carlos', byAt: '10:20' }
     ];
     const QUICK = ['Quase lá! Falta só um pedacinho.', 'Tenta de novo com mais calma?', 'Manda outra foto, essa ficou escura.'];
@@ -90,8 +90,8 @@ class Component extends DCLogic {
     const tasksAll = TASKS.map(t => {
       const s = stOf(t);
       return {
-        ...t, isFoto: t.kind === 'foto', isAudio: t.kind === 'audio', isTexto: t.kind === 'texto',
-        autoSoon: !!t.auto, kindLabel: { foto: 'Foto', audio: 'Áudio', texto: 'Frase', marcar: 'Sem anexo' }[t.kind],
+        ...t, isFoto: t.kind === 'foto' && !t.expired, isAudio: t.kind === 'audio', isTexto: t.kind === 'texto',
+        expired: !!t.expired, kindLabel: { foto: 'Foto', audio: 'Áudio', texto: 'Frase', marcar: 'Sem anexo' }[t.kind],
         hasHelp: !!t.help, other: s === 'other', byTxt: t.by ? 'Já confirmada por ' + t.by + ' às ' + t.byAt + '. Os pontos foram creditados uma vez só.' : '',
         wasFixed: !s && !!fixed[t.id], checked: !!sel[t.id], toggleSel: () => this.setState({ sel: { ...sel, [t.id]: !sel[t.id] } }),
         undoApprove: () => this.setState({ status: { ...status, [t.id]: undefined }, fixed: { ...fixed, [t.id]: true } }),
@@ -114,7 +114,7 @@ class Component extends DCLogic {
       };
     });
     const tasks = tasksAll.filter(t => t.waiting);
-    const HIST0 = [{ id: 'h1', kid: 'Lia', task: 'Guardar os brinquedos', stTxt: 'Aprovada no fechamento da semana · dom 23:59', stColor: '#66627a', ok: false }];
+    const HIST0 = [{ id: 'h1', kid: 'Lia', task: 'Guardar os brinquedos', stTxt: 'Aprovada · dom 19:10', stColor: '#66627a', ok: false }];
     const nowTxt = (id) => (st.at && st.at[id]) || '10:30';
     const doneTasks = tasksAll.filter(t => !t.waiting).map(t => ({ ...t,
       stTxt: t.other ? 'Aprovada por ' + t.by + ' · ' + t.byAt : t.approved ? 'Aprovada por você · ' + nowTxt(t.id) : 'Devolvida com recado · ' + nowTxt(t.id),

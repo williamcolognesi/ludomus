@@ -95,7 +95,7 @@ class Component extends DCLogic {
       { id: 't1', kid: 'Lia', kind: 'Foto', task: 'Arrumar a cama', when: 'hoje, 10:12', help: true },
       { id: 't2', kid: 'Lia', kind: 'Áudio', task: 'Ler um livrinho por 15 min', when: 'hoje, 09:58' },
       { id: 't3', kid: 'Theo', kind: 'Frase', task: 'Ler 10 páginas', when: 'hoje, 09:40' },
-      { id: 't4', kid: 'Theo', kind: 'Foto', task: 'Estudar matemática 30 min', when: 'sexta, 08:30', auto: true }
+      { id: 't4', kid: 'Theo', kind: 'Foto', task: 'Estudar matemática 30 min', when: 'seg passada, 08:30', expired: true }
     ];
     const ab = this.props.abrir || '';
     const tab = st.tab || this.props.aba || 'alertas';
@@ -114,7 +114,7 @@ class Component extends DCLogic {
     const pending = waitIds.length;
     const setS = (id, v, msg) => this.setState({ status: { ...status, [id]: v }, sel: { ...sel, [id]: false }, sheet: '', writing: false, rec: '', toast: msg, last: id });
     const items = IT.filter(i => !status[i.id]).map(i => ({ ...i, kc: kc(i.kid), checked: !!sel[i.id],
-      sub: i.when + (i.auto ? ' · aprova sozinha domingo à noite' : '') + (i.help ? ' · pediu ajuda e terminou' : ''),
+      sub: i.when + (i.expired ? ' · a prova expirou (7 dias), ainda dá para confirmar' : '') + (i.help ? ' · pediu ajuda e terminou' : ''),
       toggle: () => this.setState({ sel: { ...sel, [i.id]: !sel[i.id] } }), open: () => this.setState({ sheet: i.id, writing: false, rec: '' }) }));
     const doneM = IT.filter(i => status[i.id]).map(i => ({ t: i.task + ' (' + i.kid + ')', s: status[i.id] === 'ok' ? 'Aprovada por você' : 'Devolvida com recado', canUndo: status[i.id] === 'ok', undo: () => this.setState({ status: { ...status, [i.id]: undefined }, toast: '' }) }));
     const doneS = shop === 'wait' ? [] : [{ t: 'Sorvete no fim de semana (Lia)', s: shop === 'ok' ? 'Pedido entregue' : 'Pedido recusado · 120 moedas devolvidas', canUndo: false, undo: () => {} }];
