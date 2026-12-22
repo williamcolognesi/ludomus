@@ -22,7 +22,7 @@ Dec 16, 2026 · @Queity
 | Login do jogador e celular conectado | US-B07, US-E02, US-E03, US-E04 | Castelo, Quem vai jogar, Senha de figuras, PIN, QR | Edge Function testada; integration\_test do login |
 | Cadastro de missões | US-D02 | Missões (web) | Playwright: criar missão |
 | Meu dia, missão passo a passo e concluir | US-J01, US-J02, US-J03, US-J09 | Meu dia, Missão passo a passo, Prova, Missão feita | integration\_test; golden dos componentes |
-| Confirmação e semana | US-D03, US-D08, US-E06, US-B03 | Validar, Acompanhamento, Área do Guardião | pgTAP da aprovação; Playwright: concluir → aprovar |
+| Confirmação e semana | US-D03, US-D08, US-E06, US-B03, US-B13 | Validar, Acompanhamento, Área do Guardião | pgTAP da aprovação; Playwright: concluir → aprovar |
 | Moedas e loja | US-J07, US-D07, US-B05 | Loja, Minhas moedas, Loja de recompensas | pgTAP do extrato; Playwright: trocar |
 | Progresso, habilidades e conquistas | US-J06, US-J08 | Herói, Conquistas | pgTAP de XP e níveis |
 | Acessibilidade | US-W08, US-E07 | Acessibilidade, Meu dia acessível | jest-axe; VoiceOver e TalkBack |
@@ -277,6 +277,14 @@ O backend guarda as regras do jogo e a segurança: os dois apps só chamam funç
 
 - Histórico de missões e moedas por 12 meses; registros de segurança por 6 meses; depois disso, apagados por uma rotina agendada.
 - A política aparece na página de privacidade e na tela de excluir dados.
+
+**US-B13 · Novidades do jogador e Dica do Guardião** Como jogador, quero ver no sino o que mudou desde a última vez, como uma missão confirmada ou devolvida com recado, para saber o que fazer sem ninguém me avisar.
+
+- Tabela própria `novidades` (id, guilda\_id, jogador\_id, tipo, referencia\_id, texto, criado\_em, vista\_em), separada dos alertas do Guardião da US-B08.
+- Tipos iniciais: `missao_confirmada` e `missao_para_revisar`. As outras histórias só acrescentam tipos: `ideia_aprovada` e `pedido_entregue` / `pedido_recusado` (US-B05), `chefe_vencido` (US-B04).
+- As funções de aprovar e devolver da US-B03 gravam a novidade na mesma transação, para não existir devolução sem aviso.
+- RLS: o jogador lê só as dele (`meu_jogador_id()`, da US-B07); o Guardião lê as dos jogadores da guilda. O app marca `vista_em` ao abrir o sino; a rotina diária do Cron apaga as com mais de 7 dias.
+- Dica do Guardião: campo `dica_guardiao` no modelo da missão que se repete, preenchido ao devolver com recado e apagado quando a missão é aprovada. Aparece na próxima vez que a missão vier.
 
 ## Dev 2 · App do jogador (Flutter)
 
