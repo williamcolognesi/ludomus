@@ -222,6 +222,7 @@ O backend guarda as regras do jogo e a segurança: os dois apps só chamam funç
 - XP pela dificuldade (fácil 10, média 15, difícil 20, desafio 25) e nunca diminui.
 - Aprovar duas vezes a mesma missão conta uma vez só; o histórico mostra quem aprovou.
 - Missão com “autonomia” dá XP e deixa de dar moedas.
+- Função `pode_refazer`, usada pelo app e pelo painel: a missão devolvida pode ser refeita se for das que se repetem e o dia dela for hoje, ou se for de uma vez só e a semana ainda não fechou (fechamento de domingo). Fora disso, está encerrada como “devolvida”.
 
 **US-B04 · Chefe da semana e baú** Como jogador, quero que só as missões da habilidade do chefe tirem vida dele, para entender o que preciso treinar.
 
@@ -283,8 +284,9 @@ O backend guarda as regras do jogo e a segurança: os dois apps só chamam funç
 - Tabela própria `novidades` (id, guilda\_id, jogador\_id, tipo, referencia\_id, texto, criado\_em, vista\_em), separada dos alertas do Guardião da US-B08.
 - Tipos iniciais: `missao_confirmada` e `missao_para_revisar`. As outras histórias só acrescentam tipos: `ideia_aprovada` e `pedido_entregue` / `pedido_recusado` (US-B05), `chefe_vencido` (US-B04).
 - As funções de aprovar e devolver da US-B03 gravam a novidade na mesma transação, para não existir devolução sem aviso.
-- RLS: o jogador lê só as dele (`meu_jogador_id()`, da US-B07); o Guardião lê as dos jogadores da guilda. O app marca `vista_em` ao abrir o sino; a rotina diária do Cron apaga as com mais de 7 dias.
-- Dica do Guardião: campo `dica_guardiao` no modelo da missão que se repete, preenchido ao devolver com recado e apagado quando a missão é aprovada. Aparece na próxima vez que a missão vier.
+- RLS: o jogador lê só as dele (`meu_jogador_id()`, da US-B07); o Guardião lê as dos jogadores da guilda. Ninguém faz UPDATE direto: o app marca como vista pela função `marcar_novidades_vistas(ids)`, que só muda `vista_em` e só nas do próprio jogador.
+- O sino mostra os últimos 7 dias e qualquer novidade ainda não vista. A rotina diária do Cron apaga as vistas há mais de 7 dias e as não vistas com mais de 30, para a criança que fica dias sem abrir o app não perder o aviso.
+- Dica do Guardião: não é um campo guardado, é calculada. É o recado da devolução mais recente daquela missão que se repete, se não houver aprovação depois dela. Aparece na próxima vez que a missão vier; se o Guardião desfizer a aprovação, a dica volta sozinha.
 
 ## Dev 2 · App do jogador (Flutter)
 
