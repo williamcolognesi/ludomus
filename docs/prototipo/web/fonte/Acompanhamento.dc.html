@@ -99,7 +99,7 @@ a{color:#5a44b8}a:hover{color:#43328f}
 <sc-for list="{{hist}}" as="h" hint-placeholder-count="6"><div role="row" class="tr th2"><div role="cell" class="td" style="color: #66627a; white-space: nowrap">{{h.w}}</div><div role="cell" class="td"><span style="font-size: 12px; font-weight: 900; color: {{h.kc}}; background: {{h.kb}}; border-radius: 999px; padding: 2px 9px">{{h.k}}</span></div><div role="rowheader" class="td" style="text-align: left; padding: 12px 14px; border-bottom: 1px solid #f0eef5; font-size: 14px">{{h.t}}<div style="font-size: 12px; font-weight: 700; color: #66627a">{{h.type}}</div></div><div role="cell" class="td" style="color: #4d4866">{{h.by}}</div><div role="cell" class="td" style="text-align: right; font-size: 15px; font-weight: 900; color: {{h.vc}}">{{h.v}}</div><div role="cell" class="td" style="text-align: right"><sc-if value="{{h.canUndo}}" hint-placeholder-val="{{ false }}"><button onClick="{{h.undo}}" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #e7e4f0; background: #fff; color: #22202e; font: inherit; font-size: 13px; font-weight: 900; cursor: pointer">Desfazer</button></sc-if><sc-if value="{{h.canFix}}" hint-placeholder-val="{{ false }}"><button onClick="{{h.fix}}" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #e7e4f0; background: #fff; color: #43328f; font: inherit; font-size: 13px; font-weight: 900; cursor: pointer">Corrigir engano</button></sc-if></div></div></sc-for>
 </div>
 </div>
-<p style="margin: 10px 0 0; font-size: 13px; font-weight: 700; color: #66627a; line-height: 1.45">Missão aprovada hoje ou ontem: <b>Desfazer</b> estorna só as moedas (XP, estrela e chefe não mudam) e devolve a missão para a fila. Mais antiga: <b>Corrigir engano</b> lança um ajuste em cinza no extrato do jogador, com o motivo. Estrela do dia e chefe não mudam, e o saldo nunca fica negativo.</p>
+<p style="margin: 10px 0 0; font-size: 13px; font-weight: 700; color: #66627a; line-height: 1.45">Aprovações são definitivas: moedas que entraram não saem. Só as trocas na loja tiram moedas do saldo.</p>
 <sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 10px 0 0; background: #e8f5e1; border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 800; color: #2c5a21">{{toast}}</p></sc-if>
 <sc-if value="{{noHist}}" hint-placeholder-val="{{ false }}"><p style="margin: 10px 0 0; font-size: 14px; font-weight: 700; color: #66627a">Nada nesta semana com este filtro.</p></sc-if>
 </div>
@@ -133,7 +133,6 @@ class Component extends DCLogic {
     const H = [
       { k: 'Lia', w: 'hoje 11:05', t: 'Sorvete no fim de semana', type: 'Troca na loja', by: 'Lia pediu', v: -120 },
       { k: 'Lia', w: 'hoje 10:20', t: 'Arrumar a cama', type: 'Missão aprovada', by: 'Carlos', v: 10 },
-      { k: 'Theo', w: 'hoje 09:55', t: 'Ler 10 páginas', type: 'Estorno: aprovação corrigida', by: 'Ana', v: -10 },
       { k: 'Theo', w: 'hoje 09:50', t: 'Ler 10 páginas', type: 'Missão aprovada', by: 'Ana', v: 10 },
       { k: 'Theo', wk: 1, w: 'dom 13, 17:40', t: 'Estudar matemática 30 min', type: 'Missão aprovada', by: 'Rosa', v: 20 },
       { k: 'Lia', wk: 1, w: 'dom 13, 16:10', t: 'Ler um livrinho', type: 'Missão aprovada', by: 'Ana', v: 15 },
@@ -156,7 +155,7 @@ class Component extends DCLogic {
     const wk = st.wk || 0;
     const chip = (on) => ({ bg: on ? '#22202e' : '#fff', color: on ? '#fff' : '#22202e', border: on ? '#22202e' : '#e7e4f0' });
     const whoOpts = [['todos', 'Todos'], ...KIDS.map(k => [k.name, k.name])].map(([id, l]) => ({ label: l, on: who === id, ...chip(who === id), pick: () => this.setState({ who: id }) }));
-    const kindOpts = [['tudo', 'Tudo'], ['ganho', 'Ganhos'], ['troca', 'Trocas'], ['estorno', 'Estornos e ajustes']].map(([id, l]) => ({ label: l, on: kind === id, ...chip(kind === id), pick: () => this.setState({ kind: id }) }));
+    const kindOpts = [['tudo', 'Tudo'], ['ganho', 'Ganhos'], ['troca', 'Trocas']].map(([id, l]) => ({ label: l, on: kind === id, ...chip(kind === id), pick: () => this.setState({ kind: id }) }));
     const rows = KIDS.filter(k => who === 'todos' || k.name === who).map(k => {
       const r = { name: k.name, age: k.age, color: k.color };
       let F = 0, A = 0, N = 0;
@@ -172,7 +171,7 @@ class Component extends DCLogic {
     const wkSel = Math.min(2, wk);
     const hist = H2.filter(h => (h.wk || 0) === wkSel).filter(h => (who === 'todos' || h.k === who) && isKind(h)).map(h => { const K = KIDS.find(x => x.name === h.k); const appr = h.type === 'Missão aprovada' && !fixedIds[h.id]; const recent = /^(hoje|ontem|dom 13)/.test(h.w);
       return { ...h, kc: K.kc, kb: K.kb, v: (h.v > 0 ? '+' : '−') + Math.abs(h.v), vc: h.adj ? '#5f5850' : (h.v > 0 ? '#2c5a21' : '#8f2c26'),
-        canUndo: appr && recent, canFix: appr && !recent,
+        canUndo: false, canFix: false,
         undo: () => this.setState({ gone: { ...gone, [h.id]: true }, toast: 'Aprovação desfeita: ' + h.t + ' voltou para a fila do Validar e as ' + h.v + ' moedas foram estornadas.' }),
         fix: () => this.setState({ fixId: h.id, mot: 'engano', toast: '' }) }; });
     const LABELS = ['14 a 20 de dez', '7 a 13 de dez', '30 de nov a 6 de dez'];

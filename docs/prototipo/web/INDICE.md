@@ -35,7 +35,6 @@
 | Combinados | Combinados |
 | ValidarPedidoRecusar | Validar · recusar pedido da loja com recado |
 | CombinadosEditar | Combinados · editar |
-| AcompanhamentoCorrigir | Acompanhamento · corrigir engano (aprovação antiga) |
 | MinhaConta | Minha conta (dados, guildas, privacidade) |
 | TarefasVazio | Missões · Guardião novo (sem missões) |
 | RecompensasVazio | Loja · Guardião novo (loja vazia) |
