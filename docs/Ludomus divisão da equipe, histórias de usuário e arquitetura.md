@@ -141,7 +141,8 @@ ludomus/
 
 ### Componentização
 
-- Tokens de design num JSON único em packages/design-tokens (cores, fontes, espaçamentos e os temas claro, escuro, alto contraste e fonte para dislexia), que gera o ThemeData do Flutter e as variáveis CSS do Next.js, por exemplo com Style Dictionary.
+- Tokens de design num JSON único em packages/design-tokens (cores com nome de uso, fontes — Nunito, Atkinson Hyperlegible para leitura facilitada e Lexend para dislexia —, os 4 tamanhos de letra, espaçamentos e os temas claro, escuro e alto contraste claro e escuro), que gera o ThemeData do Flutter e as variáveis CSS do Next.js, por exemplo com Style Dictionary.
+- Contraste: texto sobre cor sempre com 4,5:1 ou mais. Botão e etiqueta com texto usam a cor de ação (`action` nos tokens: verde #38842a no Faísca, roxo #6a52c4 no Brasa, vermelho #b3403a); o verde #5bb34a e o vermelho #e05a3a ficam para barras, ícones e fundos sem texto.
 - Biblioteca de componentes em cada app, feita antes das telas: card de missão, barra da estrela do dia, card do chefe, card vazio, folha de baixo, confirmação, sino de Novidades, etiqueta de status, item da loja, linha do extrato e teclado de PIN.
 - Uma tela, vários estados: o Meu dia é um componente só com estados (normal, esperando ajuda, dia livre, chefe derrotado, semana de descanso), e não uma cópia por estado como no protótipo. As versões até 10 e 11+ usam os mesmos componentes, com tema e textos diferentes.
 
