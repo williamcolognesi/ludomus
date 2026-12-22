@@ -64,6 +64,12 @@ flutter:
   assets:
     - assets/ilustracoes/
     - assets/figuras/
+    - assets/fonts/OFL.txt
+  fonts:
+    # Um arquivo só, com todos os pesos (fonte variável).
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/Nunito.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:
