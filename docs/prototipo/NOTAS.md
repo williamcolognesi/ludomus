@@ -62,6 +62,8 @@ Pontos
 
 Missões
 • Estados: pendente → feita (conta na hora) ou aguardando → aprovada ou devolvida com recado. Não feita = “para depois”.
+• Devolvida: volta como “Para revisar” com o recado; nada é tirado. Missão que se repete só pode ser refeita no próprio dia; depois fica “devolvida” no histórico e o recado vira “Dica do Guardião” na próxima vez. Devolvida no dia seguinte não volta ao Meu dia.
+• Desfazer aprovação (até o fim do dia seguinte): estorna só as moedas; XP, estrela e chefe não mudam.
 • Comprovação: só marcar, foto, frase ou áudio. Foto e áudio vão sem localização, só o Guardião vê, e são apagados ao aprovar ou devolver.
 • Sem resposta: tudo o que espera é aprovado no fechamento da semana (domingo 23h59, Brasília), e conta para a estrela e o chefe daquela semana. Lembretes ao Guardião na sexta e no domingo de manhã. Desfazer até o fim de segunda, só estornando moedas (a semana fechada não muda).
 • Editar ou apagar vale só daqui para frente; com dois Guardiões, vale a última edição salva e fica no histórico. O “dia” segue sempre o horário de Brasília e a hora do servidor (datas guardadas em UTC).

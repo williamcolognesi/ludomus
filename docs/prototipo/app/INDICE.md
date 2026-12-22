@@ -13,6 +13,10 @@
 | TeenVazio | Meu dia 11+ · dia livre |
 | MainNovidades | Meu dia · novidades (abre uma vez, depois no sino) |
 | TeenNovidades | Meu dia 11+ · novidades |
+| MainRevisar | Meu dia · missão para revisar (devolvida hoje) |
+| TeenRevisar | Meu dia 11+ · missão para revisar |
+| MainDica | Meu dia · Dica do Guardião (devolvida ontem) |
+| TeenDica | Meu dia 11+ · Dica do Guardião |
 | Pet | Herói · até 10 anos |
 | PetTeen | Herói · 11 anos ou mais |
 | MainSugerir | Sugerir missão · até 10 anos |
