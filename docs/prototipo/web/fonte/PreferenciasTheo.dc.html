@@ -128,7 +128,7 @@ class Component extends DCLogic {
     const sw = (id, label, desc, key, onTxt, offTxt) => { const on = !!p[key]; return { id, label, desc, on, state: on ? onTxt : offTxt, stateColor: on ? '#2f7a22' : '#66627a', track: on ? '#6a52c4' : '#c9c4d6', side: on ? 'flex-end' : 'flex-start', toggle: () => put({ [key]: !on }) }; };
     const dark = p.theme === 'escuro', high = p.contrast === 'alto';
     const fofo = sel === 'Lia';
-    const acc = fofo ? '#3f9a2f' : '#6a52c4';
+    const acc = fofo ? '#38842a' : '#6a52c4';
     const C = dark
       ? (high ? { bg: '#000', card: '#000', fg: '#fff', sub: '#fff', line: '#fff', bw: '2px', accent: '#ffd400', onAccent: '#000', accentText: '#ffd400' }
               : { bg: '#1c1a26', card: '#2a2736', fg: '#f3f1fa', sub: '#bdb8d0', line: '#3a3648', bw: '1px', accent: fofo ? '#7bd468' : '#a996ff', onAccent: '#141220', accentText: fofo ? '#8fe07c' : '#bcaeff' })

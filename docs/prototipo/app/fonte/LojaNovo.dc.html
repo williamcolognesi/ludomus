@@ -87,7 +87,7 @@ a{color:#3d7a2e}a:hover{color:#2c5a21}
 <p style="margin: 8px 0 0; font-size: 14px; font-weight: 600; color: #6f6760; line-height: 1.45">Vão sair {{sel.cost}} das suas {{balance}} moedas. Seu Guardião recebe o pedido e combina com você quando vai ser.</p>
 <div style="display: flex; gap: 8px; margin-top: 18px">
 <button onClick="{{cancel}}" style="flex: 1; height: 48px; border-radius: 999px; border: 1px solid #efe7da; background: #fff; color: #2f2a26; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer">Agora não</button>
-<button onClick="{{confirm}}" style="flex: 1.4; height: 48px; border-radius: 999px; border: none; background: #5bb34a; color: #fff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer">Confirmar troca</button>
+<button onClick="{{confirm}}" style="flex: 1.4; height: 48px; border-radius: 999px; border: none; background: #38842a; color: #fff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer">Confirmar troca</button>
 </div>
 </div>
 </div>
@@ -147,7 +147,7 @@ class Component extends DCLogic {
         off: short || pending,
         btn: pending ? 'Pedido' : 'Trocar',
         aria: pending ? r.title + ': pedido enviado' : (short ? r.title + ': faltam ' + (r.cost - balance) + ' moedas' : 'Trocar ' + r.cost + ' moedas por ' + r.title),
-        btnBg: short || pending ? '#f3efe8' : '#5bb34a', btnColor: short || pending ? '#8a8178' : '#ffffff', btnBorder: short || pending ? '#e6dfd4' : '#5bb34a',
+        btnBg: short || pending ? '#f3efe8' : '#38842a', btnColor: short || pending ? '#8a8178' : '#ffffff', btnBorder: short || pending ? '#e6dfd4' : '#38842a',
         ask: () => { if (!short && !pending) this.setState({ sel: r.id }); }
       };
     });
