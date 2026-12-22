@@ -52,8 +52,8 @@ docs/                 documento da equipe (.md e .pdf), protótipo de telas (doc
 ## Regras de arquitetura
 
 1. **Regras do jogo ficam no banco.** Funções SQL chamadas por RPC (ou Edge Functions quando mais complexas):
-   concluir missão, aprovar, devolver com recado, desfazer aprovação, pedir ajuda, estrela do dia, chefe e baú,
-   extrato, autonomia, combinados, troca e cancelamento na loja, corrigir engano.
+   concluir missão, aprovar, devolver com recado, pedir ajuda, estrela do dia, chefe e baú,
+   extrato, autonomia, combinados, troca e cancelamento na loja.
    App e web **nunca calculam pontos**; no cliente ficam só validação de formulário, estado da tela e preferências visuais.
 2. **Clean Architecture por módulo** nos dois clientes: presentation → domain ← data.
    O domínio não conhece Flutter, Next.js nem Supabase; a camada de dados implementa as interfaces do domínio.
@@ -68,10 +68,10 @@ docs/                 documento da equipe (.md e .pdf), protótipo de telas (doc
 - **Tudo por migration** (`npx supabase migration new <nome>`). Nunca criar nada só pelo painel.
 - **RLS em toda tabela desde a migration que a cria.** Toda tabela de jogo tem `guilda_id`; só lê quem tem vínculo com a guilda.
 - Datas como `timestamptz`; funções e rotinas convertem para `America/Sao_Paulo`.
-- Extrato de moedas é feito de lançamentos, nunca um saldo solto. Lançamento negativo só em: troca na loja,
-  desfazer aprovação (até o fim do dia seguinte) e ajuste por engano com motivo. O saldo nunca fica negativo.
+- Extrato de moedas é feito de lançamentos, nunca um saldo solto. Lançamento negativo só na troca na loja
+  (não existe estorno nem ajuste). O saldo nunca fica negativo.
 - Rotinas do Cron sempre idempotentes (rodar de novo não duplica nada).
-- Fotos e áudios de prova em bucket privado por guilda, link assinado, apagados do Storage na validação.
+- Fotos e áudios de prova em bucket privado por guilda, link assinado, apagados do Storage na validação ou depois de 7 dias sem resposta.
 - **Segredos:** a chave de serviço (service_role / secret) só no servidor e nas Edge Functions. Nunca no Flutter,
   no Next.js, no repositório ou em logs. Arquivos `.env*` ficam no `.gitignore`.
 
@@ -79,7 +79,7 @@ docs/                 documento da equipe (.md e .pdf), protótipo de telas (doc
 
 - Estrela do dia: 75% das missões do dia, arredondando, mínimo 1.
 - XP pela dificuldade (fácil 10, média 15, difícil 20, desafio 25); XP nunca diminui.
-- Aprovar é definitivo: o "Desfazer" aparece só por 5 segundos no aviso da tela, antes de a aprovação ir para o banco. Não existe estorno nem ajuste de moedas; o único lançamento negativo é a troca na loja. Aprovar duas vezes a mesma missão conta uma vez só.
+- Aprovar é definitivo: o "Desfazer" aparece só por 5 segundos no aviso da tela, antes de a aprovação ir para o banco. Não existe estorno nem ajuste de moedas; o único lançamento negativo é a troca na loja.
 - Aprovar duas vezes a mesma missão conta uma vez só; o histórico mostra quem aprovou.
 - Missão com autonomia dá XP e não dá moedas.
 - Chefe da semana: só missões da habilidade do chefe tiram vida; prêmio fixo e anunciado, sem sorteio.
