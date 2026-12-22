@@ -17,12 +17,12 @@ class EstrelaDoDiaBarra extends StatelessWidget {
     return Semantics(
       label: 'Estrela do dia: $feitas de ${estrela.meta}${estrela.ganhou ? ', ganhou' : ''}',
       excludeSemantics: true,
-      child: Row(
+      // Quebra a linha quando a letra é grande ou a meta é alta.
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        runSpacing: LmTokens.space3,
         children: [
-          Text(
-            'Estrela do dia',
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(color: c.primariaEscura),
-          ),
+          Text('Estrela do dia', style: Theme.of(context).textTheme.labelLarge?.copyWith(color: c.primariaEscura)),
           const SizedBox(width: LmTokens.space5),
           for (var i = 0; i < estrela.meta; i++)
             Padding(

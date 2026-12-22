@@ -70,26 +70,9 @@ dart run tool/gerar_tokens.dart
 
 ## Fonte Nunito
 
-O tema usa a Nunito. Baixe os arquivos em fonts.google.com (Nunito: Regular, SemiBold, Bold,
-ExtraBold e Black), coloque em `assets/fonts/` e acrescente no `pubspec.yaml`:
-
-```yaml
-flutter:
-  fonts:
-    - family: Nunito
-      fonts:
-        - asset: assets/fonts/Nunito-Regular.ttf
-        - asset: assets/fonts/Nunito-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/Nunito-Bold.ttf
-          weight: 700
-        - asset: assets/fonts/Nunito-ExtraBold.ttf
-          weight: 800
-        - asset: assets/fonts/Nunito-Black.ttf
-          weight: 900
-```
-
-Sem os arquivos, o app usa a fonte padrão do Android.
+A Nunito vai dentro do app (`assets/fonts/Nunito.ttf`), então funciona sem internet. É a fonte variável do
+[Google Fonts](https://github.com/google/fonts/tree/main/ofl/nunito): um arquivo só, com todos os pesos.
+A licença (SIL Open Font License) está em `assets/fonts/OFL.txt` e precisa ir junto.
 
 ## Testes
 

@@ -15,14 +15,11 @@ const _aparelho = Aparelho(id: 'a', token: 't', guildaId: 'g', guildaNome: 'Guil
 Future<ProviderContainer> _abrir(
   WidgetTester tester, {
   bool conectado = true,
-  bool celular = false,
   List<JogadorDoAparelho>? jogadores,
 }) async {
-  if (celular) {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-  }
+  tester.view.physicalSize = const Size(390, 844);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   final container = ProviderContainer(
     overrides: [
       cofreProvider.overrideWithValue(CofreEmMemoria()),
@@ -86,7 +83,7 @@ void main() {
   });
 
   testWidgets('Celular novo: o Guardião conecta com o código', (tester) async {
-    final app = await _abrir(tester, conectado: false, celular: true);
+    final app = await _abrir(tester, conectado: false);
     await _tocar(tester, find.text('Jogar'));
     expect(find.text('Este celular ainda não está pronto para jogar'), findsOneWidget);
 
@@ -105,7 +102,7 @@ void main() {
   });
 
   testWidgets('Guilda sem jogadores explica o que fazer', (tester) async {
-    final app = await _abrir(tester, celular: true, jogadores: const []);
+    final app = await _abrir(tester, jogadores: const []);
     await _tocar(tester, find.text('Jogar'));
     expect(find.text('Ainda não tem ninguém aqui'), findsOneWidget);
     await _fechar(tester, app);
@@ -115,7 +112,7 @@ void main() {
     final alca = tester.ensureSemantics();
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    final app = await _abrir(tester, celular: true);
+    final app = await _abrir(tester);
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await _tocar(tester, find.text('Jogar'));
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
@@ -124,6 +121,12 @@ void main() {
     await _tocar(tester, find.byTooltip('Voltar para escolher quem vai jogar'));
     await _tocar(tester, find.text('Theo'));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await _tocar(tester, find.byTooltip('Voltar para escolher quem vai jogar'));
+    await _tocar(tester, find.text('Lia'));
+    for (final f in ['Estrela', 'Sol', 'Bola', 'Entrar']) {
+      await _tocar(tester, find.text(f));
+    }
+    expect(find.text('Olá, Lia!'), findsOneWidget);
     alca.dispose();
     await _fechar(tester, app);
   });

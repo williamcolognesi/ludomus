@@ -25,33 +25,43 @@ class CabecalhoMeuDia extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.cores;
+    final dia = Text(dataCurta(data), style: Theme.of(context).textTheme.titleSmall?.copyWith(color: c.textoSuave));
+    final acoes = [
+      LmPill(icone: Icons.star_rounded, texto: '$estrelas', corDoIcone: c.estrela, rotulo: '$estrelas estrelas'),
+      const SizedBox(width: LmTokens.space3),
+      LmPill(
+        icone: Icons.monetization_on_rounded,
+        texto: '$moedas',
+        corDoIcone: c.moedaEscura,
+        rotulo: '$moedas moedas',
+      ),
+      const SizedBox(width: LmTokens.space2),
+      IconButton(
+        tooltip: 'Novidades',
+        onPressed: aoAbrirNovidades,
+        icon: Badge(
+          isLabelVisible: novidades > 0,
+          label: Text('$novidades'),
+          backgroundColor: c.perigo,
+          child: const Icon(Icons.notifications_none_rounded),
+        ),
+      ),
+      IconButton(tooltip: 'Trocar de jogador', onPressed: aoSair, icon: const Icon(Icons.logout_rounded)),
+    ];
+    // Com letra grande, a data ganha uma linha só dela.
+    if (MediaQuery.textScalerOf(context).scale(1) > 1.2) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          dia,
+          Row(mainAxisAlignment: MainAxisAlignment.end, children: acoes),
+        ],
+      );
+    }
     return Row(
       children: [
-        Expanded(
-          child: Text(
-            dataCurta(data),
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(color: c.textoSuave),
-          ),
-        ),
-        LmPill(icone: Icons.star_rounded, texto: '$estrelas', corDoIcone: c.estrela, rotulo: '$estrelas estrelas'),
-        const SizedBox(width: LmTokens.space3),
-        LmPill(icone: Icons.monetization_on_rounded, texto: '$moedas', corDoIcone: c.moedaEscura, rotulo: '$moedas moedas'),
-        const SizedBox(width: LmTokens.space2),
-        IconButton(
-          tooltip: 'Novidades',
-          onPressed: aoAbrirNovidades,
-          icon: Badge(
-            isLabelVisible: novidades > 0,
-            label: Text('$novidades'),
-            backgroundColor: c.perigo,
-            child: const Icon(Icons.notifications_none_rounded),
-          ),
-        ),
-        IconButton(
-          tooltip: 'Trocar de jogador',
-          onPressed: aoSair,
-          icon: const Icon(Icons.logout_rounded),
-        ),
+        Expanded(child: dia),
+        ...acoes,
       ],
     );
   }
