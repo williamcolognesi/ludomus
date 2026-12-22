@@ -85,7 +85,7 @@ Baseada no documento de arquitetura da equipe (18 de dez), ajustada às regras d
 - App e web não calculam pontos. No cliente ficam só validação de formulário, estado da tela e preferências visuais.
 - Por quê: uma fonte da verdade para app e web, e o jogador não consegue se dar moedas mexendo no app.
 - Extrato é feito de lançamentos, nunca de um saldo solto. Nada é tirado do jogador como castigo: só existem lançamentos negativos na troca da loja, no desfazer de uma aprovação (até o fim do dia seguinte) e no ajuste por engano com motivo; o saldo nunca fica negativo.
-- Rotinas no Supabase Cron, sempre no horário de Brasília e idempotentes: diária às 7h (avisos da agenda, lembretes e limpeza de arquivos) e semanal no domingo às 23h59 (fechamento da semana e aprovação automática).
+- Rotinas no Supabase Cron, sempre no horário de Brasília e idempotentes: diária às 7h (avisos da agenda, lembretes, provas vencidas e limpeza de arquivos) e semanal no domingo às 23h59 (fechamento da semana).
 
 ### Clean Architecture nos clientes
 
@@ -151,7 +151,7 @@ ludomus/
 - Jogador: uma Edge Function. O celular conectado por QR code guarda um token; o jogador entra com senha de figuras (até 10) ou PIN de 4 números (11+) e recebe uma sessão ligada a ele, sem e-mail nem senha.
 - Área do Guardião no celular: PIN de 6 números da conta do Guardião, conferido no servidor.
 - RLS desde o primeiro dia: toda tabela filtra por guilda, e uma guilda nunca vê dados de outra.
-- Fotos e áudios no Storage, abertos só por link assinado e apagados na validação ou no fechamento da semana.
+- Fotos e áudios no Storage, abertos só por link assinado e apagados na validação ou depois de 7 dias sem resposta.
 
 ### Testes e entrega
 
@@ -218,7 +218,7 @@ O backend guarda as regras do jogo e a segurança: os dois apps só chamam funç
 **US-B03 · Missões e regras do jogo em funções** Como jogador, quero que estrelas, moedas e XP sejam calculados do mesmo jeito no app e no painel, para nunca ver números diferentes.
 
 - Funções (RPC) para: marcar feita, enviar prova, aprovar, devolver com recado e desfazer aprovação (estorna só as moedas e registra no histórico).
-- Estrela do dia: 75% das missões do dia, arredondando, mínimo 1.
+- Estrela do dia: 75% das missões do dia, arredondando, mínimo 1. Conta quando a missão é feita ou enviada, no dia em que a criança fez, sem esperar a aprovação; devolver não tira e refazer não conta de novo.
 - XP pela dificuldade (fácil 10, média 15, difícil 20, desafio 25) e nunca diminui.
 - Aprovar duas vezes a mesma missão conta uma vez só; o histórico mostra quem aprovou.
 - Missão com “autonomia” dá XP e deixa de dar moedas.
@@ -226,7 +226,7 @@ O backend guarda as regras do jogo e a segurança: os dois apps só chamam funç
 
 **US-B04 · Chefe da semana e baú** Como jogador, quero que só as missões da habilidade do chefe tirem vida dele, para entender o que preciso treinar.
 
-- Rodízio dos 4 chefes; só missões da habilidade certa contam. O rodízio pula a habilidade com menos de 3 missões na semana; se nenhuma tiver 3, é semana de descanso, sem chefe. Vida definida na segunda: 80% das missões da habilidade planejadas na semana, arredondando para cima, mínimo 3 e máximo 10. Missão removida no meio da semana baixa a vida na mesma proporção; missão acrescentada não aumenta.
+- Rodízio dos 4 chefes; só missões da habilidade certa contam, e tiram vida quando são feitas ou enviadas, sem esperar a aprovação (devolvida não devolve a vida ao chefe; refazer não tira vida de novo). O rodízio pula a habilidade com menos de 3 missões na semana; se nenhuma tiver 3, é semana de descanso, sem chefe. Vida definida na segunda: 80% das missões da habilidade planejadas na semana, arredondando para cima, mínimo 3 e máximo 10. Missão removida no meio da semana baixa a vida na mesma proporção; missão acrescentada não aumenta.
 - Derrotou: baú fixo de 5 estrelas, sem sorteio (ECA Digital). Não derrotou até domingo: o chefe vai embora sem tirar nada.
 
 **US-B05 · Loja, sugestões e combinados** Como Guardião, quero cadastrar recompensas, receber pedidos e sugestões, para combinar tudo pelo app.
@@ -239,10 +239,10 @@ O backend guarda as regras do jogo e a segurança: os dois apps só chamam funç
 
 - Bucket privado por guilda; só Guardiões da guilda leem.
 - O arquivo é apagado ao aprovar ou devolver; o recado de voz de ajuda, ao responder.
-- Aprovação automática no fechamento da semana: domingo às 23h59 (Brasília), antes de fechar estrela e chefe, toda missão ainda esperando é aprovada pela mesma função de aprovação (moedas e XP entram e contam para a estrela e o chefe daquela semana; histórico “aprovada no fechamento da semana”; arquivo apagado). Lembretes ao Guardião na sexta e no domingo de manhã. O Guardião pode desfazer até o fim de segunda, só estornando moedas: a semana fechada não muda. Rotina no Supabase Cron (semanal no domingo 23h59 para o fechamento; diária para lembretes e limpeza) chama uma Edge Function que faz os lembretes, as aprovações do fechamento e apaga pela API do Storage os arquivos que sobraram por erro (aprovados cujo apagamento falhou, uploads abandonados). Nunca apagar só o registro na tabela: o arquivo precisa sair do Storage.
+- Só o Guardião aprova, sem aprovação automática. A missão esperando continua esperando até ele responder; a estrela do dia e o chefe já contaram no envio, e moedas e XP entram quando ele aprovar. Lembretes ao Guardião na sexta e no domingo de manhã. A prova tem prazo: depois de 7 dias sem resposta, a foto ou o áudio é apagado e a missão continua esperando, com o aviso “A prova expirou” no Validar; o Guardião ainda pode aprovar ou devolver. Rotina diária no Supabase Cron chama uma Edge Function que faz os lembretes, apaga as provas vencidas e apaga pela API do Storage os arquivos que sobraram por erro (aprovados cujo apagamento falhou, uploads abandonados). Nunca apagar só o registro na tabela: o arquivo precisa sair do Storage.
 - Duas rotinas no Supabase Cron, sempre no horário de Brasília:
-  - **Diária às 7h:** avisos da agenda escolar do dia (alerta para os Guardiões e lembrete para o jogador, nunca entre 21h e 7h), lembretes de missões esperando (sexta e domingo de manhã), limpeza de arquivos que sobraram no Storage e, se a equipe quiser, exclusão de itens da agenda com mais de 30 dias.
-  - **Semanal no domingo às 23h59:** fechamento da semana (aprova o que espera, fecha estrela e chefe e define o chefe e a vida da semana seguinte).
+  - **Diária às 7h:** avisos da agenda escolar do dia (alerta para os Guardiões e lembrete para o jogador, nunca entre 21h e 7h), lembretes de missões esperando (sexta e domingo de manhã), provas esperando há mais de 7 dias apagadas, limpeza de arquivos que sobraram no Storage e, se a equipe quiser, exclusão de itens da agenda com mais de 30 dias.
+  - **Semanal no domingo às 23h59:** fechamento da semana (fecha estrela e chefe e define o chefe e a vida da semana seguinte). Não aprova nada.
 - As duas rotinas precisam poder rodar de novo sem duplicar nada (idempotentes): guardar o que já foi feito em cada dia ou semana.
 
 **US-B07 · Login do jogador e conexão de aparelho** Como Guardião, quero conectar o celular do jogador por QR code, para a criança entrar sem e-mail nem senha.
@@ -285,7 +285,7 @@ O backend guarda as regras do jogo e a segurança: os dois apps só chamam funç
 - Tipos iniciais: `missao_confirmada` e `missao_para_revisar`. As outras histórias só acrescentam tipos: `ideia_aprovada` e `pedido_entregue` / `pedido_recusado` (US-B05), `chefe_vencido` (US-B04).
 - As funções de aprovar e devolver da US-B03 gravam a novidade na mesma transação, para não existir devolução sem aviso.
 - RLS: o jogador lê só as dele (`meu_jogador_id()`, da US-B07); o Guardião lê as dos jogadores da guilda. Ninguém faz UPDATE direto: o app marca como vista pela função `marcar_novidades_vistas(ids)`, que só muda `vista_em` e só nas do próprio jogador.
-- O sino mostra os últimos 7 dias e qualquer novidade ainda não vista. A rotina diária do Cron apaga as vistas há mais de 7 dias e as não vistas com mais de 30, para a criança que fica dias sem abrir o app não perder o aviso.
+- O sino mostra os últimos 7 dias e qualquer novidade ainda não vista, filtrando na própria consulta (como os alertas da US-B08). Sem rotina de limpeza: o texto repete o que já está no histórico da missão, e as novidades saem junto quando o jogador ou a conta é excluído (US-B09, on delete cascade).
 - Dica do Guardião: não é um campo guardado, é calculada. É o recado da devolução mais recente daquela missão que se repete, se não houver aprovação depois dela. Aparece na próxima vez que a missão vier; se o Guardião desfizer a aprovação, a dica volta sozinha.
 
 ## Dev 2 · App do jogador (Flutter)
@@ -305,8 +305,8 @@ O app do jogador é o coração do Ludomus: cada tela existe em duas versões, a
 
 **US-J02 · Terminar uma missão** Como jogador, quero tocar em Terminei e ver uma comemoração, para sentir que avancei.
 
-- Missão que conta na hora: moedas entram já e o app diz quanto falta para a estrela.
-- Missão que precisa de confirmação: “Missão enviada ao seu Guardião”, moedas entram quando ele confirmar.
+- Missão que conta na hora: moedas e XP entram já e o app diz quanto falta para a estrela.
+- Missão que precisa de confirmação: “Missão enviada ao seu Guardião”. A estrela do dia e o chefe já contam no envio; moedas e XP entram quando ele confirmar.
 - Telas: Missão feita (as 4 variantes).
 
 **US-J03 · Enviar prova** Como jogador, quero mandar foto, áudio ou frase quando a missão pede, para o Guardião ver o que fiz.
@@ -493,8 +493,8 @@ Dev 5 faz as telas que o Guardião usa toda semana: planejar missões, confirmar
 **US-D03 · Validar** Como Guardião, quero aprovar missões uma a uma ou em lote, para dar retorno rápido.
 
 - Ver foto, ouvir áudio ou ler a frase; aprovar com recado de parabéns opcional ou devolver com recado.
-- Desfazer aprovação; se outro Guardião já confirmou, o card mostra quem e quando. Missão esperando mostra o selo “Aprova sozinha domingo à noite”.
-- A fila mostra só o que espera. Aprovada ou devolvida, a missão sai da fila (aviso “Desfazer” na hora) e vai para **Validadas hoje**, que vem fechado, com Elogiar e Desfazer; inclui as aprovadas por outro Guardião e as automáticas. Link “Ver histórico completo” para Acompanhamento. Pedidos da loja e sugestões seguem a mesma regra.
+- Desfazer aprovação; se outro Guardião já confirmou, o card mostra quem e quando. Missão esperando mostra há quantos dias espera; depois de 7 dias sem resposta, o card mostra “A prova expirou” (a foto ou o áudio foi apagado) e ainda dá para aprovar ou devolver.
+- A fila mostra só o que espera. Aprovada ou devolvida, a missão sai da fila (aviso “Desfazer” na hora) e vai para **Validadas hoje**, que vem fechado, com Elogiar e Desfazer; inclui as aprovadas por outro Guardião. Link “Ver histórico completo” para Acompanhamento. Pedidos da loja e sugestões seguem a mesma regra.
 - Visão geral: o cartão do chefe de cada jogador mostra vida (x de 3 a 10, com barra) e a habilidade, “Derrotado!” ou “Semana de descanso” com link para Missões.
 - Sugestões: aprovar definindo dificuldade, moedas, dia e período, ou Fica para outra vez.
 - Pedidos da loja: marcar como entregue ou recusar com recado obrigatório (as moedas voltam). É o único lugar do painel com essas ações: a tela Loja fica só com o catálogo e não mostra pedidos. Pedido entregue, recusado ou cancelado pelo jogador vai para “Resolvidos hoje” (fechado); os dias anteriores ficam em Acompanhamento › Histórico de moedas.
@@ -544,11 +544,11 @@ Esta tabela reúne todas as regras do Ludomus num lugar só. A coluna Frente diz
 | --- | --- | --- | --- |
 | Estados da missão: pendente → feita (conta na hora) ou aguardando confirmação → aprovada ou devolvida com recado | App e web | Dev 1, Dev 2, Dev 5 | US-B03, US-J02, US-D03 |
 | Missão não feita no dia fica “para depois”, sem perder nada e sem X | App | Dev 1, Dev 2 | US-B03, US-J01 |
-| Estrela do dia: 75% das missões do dia, arredondando, mínimo 1 (2 → 2; 3 → 2; 4 → 3; 5 → 4; 6 → 5). Regra fixa: o Guardião não muda. O contador para na meta (ex.: 3/3); missões além dela seguem dando XP e moedas, mas não dão segunda estrela | App | Dev 1, Dev 2 | US-B03, US-J01 |
+| Estrela do dia: 75% das missões do dia, arredondando, mínimo 1 (2 → 2; 3 → 2; 4 → 3; 5 → 4; 6 → 5). Regra fixa: o Guardião não muda. O contador para na meta (ex.: 3/3); missões além dela seguem dando XP e moedas, mas não dão segunda estrela. A missão conta para a estrela quando é feita ou enviada, no dia em que a criança fez, sem esperar a aprovação; devolver não tira a estrela e refazer não conta de novo | App | Dev 1, Dev 2 | US-B03, US-J01 |
 | XP pela dificuldade (fácil 10, média 15, difícil 20, desafio 25), soma na habilidade e nunca diminui | App e web | Dev 1 | US-B03 |
 | Estrelas compram acessórios do herói; moedas compram recompensas da loja | App | Dev 2 | US-J06, US-J07 |
-| Moedas só entram quando a missão é aprovada; devolver não tira nada | App e web | Dev 1 | US-B03 |
-| Missão devolvida volta ao Meu dia com a etiqueta “Para revisar” e o recado à mostra, e pode ser refeita quantas vezes for preciso. Missão que se repete só pode ser refeita no próprio dia: se o dia acabar, ela encerra como “devolvida” (nunca “não feita”, porque a criança fez), sem moedas e sem tirar nada, e o recado aparece como “Dica do Guardião” na próxima vez que a missão vier (nunca duas iguais no mesmo dia). Isso vale também quando o Guardião devolve no dia seguinte: a missão de ontem não volta ao Meu dia e fica só no histórico como “devolvida”; o recado chega na hora em Novidades (“O Guardião pediu para revisar: Arrumar a cama”) e, se a mesma missão estiver no dia de hoje, a Dica do Guardião já aparece nela; se não estiver, fica guardada para a próxima vez. Missão de uma vez só fica no Meu dia até ser refeita ou até o fechamento de domingo, quando encerra sem tirar nada. Devolvida não entra na aprovação automática, porque não está esperando o Guardião. Aprovada depois, conta para a estrela do dia e o chefe do dia em que foi aprovada | App e web | Dev 1, Dev 2 | US-B03, US-J01 |
+| Moedas e XP só entram quando a missão é aprovada (nas de só marcar, na hora); devolver não tira nada. Estrela do dia e chefe contam já no envio | App e web | Dev 1 | US-B03 |
+| Missão devolvida volta ao Meu dia com a etiqueta “Para revisar” e o recado à mostra, e pode ser refeita quantas vezes for preciso. Missão que se repete só pode ser refeita no próprio dia: se o dia acabar, ela encerra como “devolvida” (nunca “não feita”, porque a criança fez), sem moedas e sem tirar nada, e o recado aparece como “Dica do Guardião” na próxima vez que a missão vier (nunca duas iguais no mesmo dia). Isso vale também quando o Guardião devolve no dia seguinte: a missão de ontem não volta ao Meu dia e fica só no histórico como “devolvida”; o recado chega na hora em Novidades (“O Guardião pediu para revisar: Arrumar a cama”) e, se a mesma missão estiver no dia de hoje, a Dica do Guardião já aparece nela; se não estiver, fica guardada para a próxima vez. Missão de uma vez só fica no Meu dia até ser refeita ou até o fechamento de domingo, quando encerra sem tirar nada. A estrela do dia e o chefe já contaram quando a missão foi enviada: devolver não tira, e refazer não conta de novo | App e web | Dev 1, Dev 2 | US-B03, US-J01 |
 | Desfazer aprovação estorna só as moedas (XP, estrela do dia e chefe não mudam, e aprovar de novo não soma XP outra vez), devolve a missão para a fila e fica no histórico com quem fez. Vale até o fim do dia seguinte; depois, “Corrigir engano” em Acompanhamento › Histórico de moedas gera um ajuste em cinza no extrato, com motivo obrigatório (aprovei por engano, aprovada duas vezes, era de outro jogador); não mexe em XP, estrela nem chefe, e o saldo nunca fica negativo | Web | Dev 1, Dev 5 | US-B03, US-D03 |
 | Dois Guardiões aprovando a mesma missão: vale a primeira, os pontos contam uma vez e o card mostra quem aprovou | Web e celular | Dev 1 | US-B03 |
 | Ajuste de moedas só para corrigir engano do Guardião: em cinza, sem sinal de menos e com o motivo escrito | App | Dev 1, Dev 2 | US-J07 |
@@ -563,7 +563,7 @@ Esta tabela reúne todas as regras do Ludomus num lugar só. A coluna Frente diz
 
 | Regra | Onde vale | Frente | História |
 | --- | --- | --- | --- |
-| 4 chefes em rodízio; só missões da habilidade do chefe tiram vida. Vida = 80% das missões dessa habilidade na semana, arredondando para cima, mínimo 3, máximo 10, definida na segunda. Missão removida baixa a vida na mesma proporção; acrescentada não aumenta | App | Dev 1, Dev 2 | US-B04, US-J05 |
+| 4 chefes em rodízio; só missões da habilidade do chefe tiram vida, quando são feitas ou enviadas (sem esperar a aprovação; devolvida não devolve a vida). Vida = 80% das missões dessa habilidade na semana, arredondando para cima, mínimo 3, máximo 10, definida na segunda. Missão removida baixa a vida na mesma proporção; acrescentada não aumenta | App | Dev 1, Dev 2 | US-B04, US-J05 |
 | Habilidade de cada chefe (até 10 / 11+): Cogumelo do Depois = Cuidado / Ordem; Monstro da Bagunça = Organização / Ordem; Sofá Gigante = Cuidado / Vigor; Nuvem da Distração = Estudos / Intelecto | App | Dev 1 | US-B04 |
 | O rodízio pula a habilidade com menos de 3 missões na semana; nenhuma com 3 = semana de descanso, sem chefe. Chefe não derrotado até domingo só vai embora, sem tirar nada | App | Dev 1 | US-B04 |
 | Baú do chefe sempre com 5 estrelas: sem sorteio e nunca vendido (ECA Digital, Lei 15.211/2025) | App | Dev 1, Dev 2 | US-B04, US-J05 |
@@ -616,7 +616,7 @@ Esta tabela reúne todas as regras do Ludomus num lugar só. A coluna Frente diz
 | --- | --- | --- | --- |
 | Jogador só com nome e faixa de idade, nunca data de nascimento | Web | Dev 4 | US-W06 |
 | Foto da tarefa, nunca da criança; só os Guardiões veem | App | Dev 2 | US-J03 |
-| Foto e áudio apagados ao aprovar ou devolver; recado de voz da ajuda apagado ao responder; a frase escrita fica guardada. Missão sem resposta: lembretes na sexta e no domingo de manhã e aprovação automática no fechamento da semana (domingo 23h59), com o arquivo apagado e desfazer liberado até o fim de segunda. A espera nunca passa de 7 dias | Tudo | Dev 1 | US-B06 |
+| Foto e áudio apagados ao aprovar ou devolver; recado de voz da ajuda apagado ao responder; a frase escrita fica guardada. Missão sem resposta: lembretes ao Guardião na sexta e no domingo de manhã; não há aprovação automática, só o Guardião aprova. A prova nunca fica mais de 7 dias: depois disso o arquivo é apagado e a missão continua esperando, com o aviso “A prova expirou” | Tudo | Dev 1 | US-B06 |
 | Quem cria a conta é sempre um adulto, com aceite da LGPD | Web | Dev 4 | US-W03 |
 | Baixar os dados do jogador antes de excluir; excluir apaga na hora e as cópias de segurança somem em até 30 dias | Web | Dev 1, Dev 4 | US-B09, US-W09 |
 | Quem sai da guilda ou exclui a conta aparece como “Ex-Guardião” no histórico | Web | Dev 1 | US-B09 |
