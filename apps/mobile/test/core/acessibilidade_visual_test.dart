@@ -26,10 +26,10 @@ double contraste(Color a, Color b) {
 }
 
 const _temas = {
-  'claro': LmPreferenciasVisuais(),
-  'escuro': LmPreferenciasVisuais(tema: LmTema.escuro),
-  'alto contraste claro': LmPreferenciasVisuais(altoContraste: true),
-  'alto contraste escuro': LmPreferenciasVisuais(tema: LmTema.escuro, altoContraste: true),
+  'claro': Preferencias(),
+  'escuro': Preferencias(tema: LmTema.escuro),
+  'alto contraste claro': Preferencias(altoContraste: true),
+  'alto contraste escuro': Preferencias(tema: LmTema.escuro, altoContraste: true),
 };
 
 /// Sem o número do sino: a bolinha é pequena e a medição pegaria o fundo da página.
@@ -108,7 +108,7 @@ void main() {
           final lia = JogadorAtivo(id: MeuDiaRepositoryFake.lia, nome: 'Lia', faixa: Faixa.kid);
           final passe = Passe(accessToken: 'p', sessaoId: 's', expiraEm: DateTime.now().add(const Duration(hours: 1)));
           await container.read(sessaoJogadorProvider.notifier).entrar(lia, passe);
-          final prefs = LmPreferenciasVisuais(
+          final prefs = Preferencias(
             tema: tema.tema,
             altoContraste: tema.altoContraste,
             fonte: fonte,

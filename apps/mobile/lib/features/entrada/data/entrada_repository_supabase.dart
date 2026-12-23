@@ -1,6 +1,7 @@
 import '../../../core/sessao/aparelho.dart';
 import '../../../core/sessao/faixa.dart';
 import '../../../core/sessao/passe.dart';
+import '../../../core/sessao/preferencias.dart';
 import '../../../core/supabase/funcoes.dart';
 import '../domain/entidades/jogador_do_aparelho.dart';
 import '../domain/repositorios/entrada_repository.dart';
@@ -33,6 +34,7 @@ class EntradaRepositorySupabase implements EntradaRepository {
     faixa: Faixa.values.byName(j['versao'] as String),
     modo: ModoDeEntrada.values.byName(j['modo_entrada'] as String),
     temSegredo: j['tem_segredo'] as bool,
+    preferencias: Preferencias.deJson(j['preferencias']),
   );
 
   @override

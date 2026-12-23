@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../config/env.dart';
 import '../supabase/funcoes.dart';
 import 'passe.dart';
+import 'preferencias.dart';
 
 /// O lado do servidor da sessão do jogador.
 abstract interface class SessaoRemota {
@@ -11,6 +12,9 @@ abstract interface class SessaoRemota {
   Future<Passe> renovar({required String tokenDoAparelho, required Passe passe});
 
   Future<void> encerrar(Passe passe);
+
+  /// Preferências salvas do jogador. Nulo quando não há nada novo a aplicar.
+  Future<Preferencias?> preferencias(Passe passe);
 }
 
 class SessaoRemotaSupabase implements SessaoRemota {
@@ -21,14 +25,22 @@ class SessaoRemotaSupabase implements SessaoRemota {
       Passe.deJson(await chamarFuncao('renovar-jogador', {'token': tokenDoAparelho, 'sessao_id': passe.sessaoId}));
 
   @override
-  Future<void> encerrar(Passe passe) async {
+  Future<void> encerrar(Passe passe) => _comPasse(passe, (cliente) => cliente.rpc<void>('sair_jogador'));
+
+  @override
+  Future<Preferencias?> preferencias(Passe passe) async {
+    final json = await _comPasse(passe, (cliente) => cliente.rpc<Object?>('minhas_preferencias'));
+    return json == null ? null : Preferencias.deJson(json);
+  }
+
+  Future<T> _comPasse<T>(Passe passe, Future<T> Function(SupabaseClient cliente) fazer) async {
     final cliente = SupabaseClient(
       Env.supabaseUrl,
       Env.supabasePublishableKey,
       accessToken: () async => passe.accessToken,
     );
     try {
-      await cliente.rpc<void>('sair_jogador');
+      return await fazer(cliente).timeout(const Duration(seconds: 15));
     } finally {
       await cliente.dispose();
     }
@@ -48,6 +60,9 @@ class SessaoRemotaFake implements SessaoRemota {
 
   @override
   Future<void> encerrar(Passe passe) async {}
+
+  @override
+  Future<Preferencias?> preferencias(Passe passe) async => null;
 }
 
 final sessaoRemotaProvider = Provider<SessaoRemota>(

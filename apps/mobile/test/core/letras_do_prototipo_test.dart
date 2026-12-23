@@ -5,7 +5,7 @@ import 'package:ludomus/core/ui/theme/ludomus_theme.dart';
 
 void main() {
   // Lê o estilo como a tela recebe: o Material completa o que o tema não definir.
-  Future<TextTheme> estilos(WidgetTester tester, {LmPreferenciasVisuais prefs = const LmPreferenciasVisuais()}) async {
+  Future<TextTheme> estilos(WidgetTester tester, {Preferencias prefs = const Preferencias()}) async {
     late TextTheme t;
     await tester.pumpWidget(
       MaterialApp(
@@ -44,7 +44,7 @@ void main() {
   });
 
   testWidgets('a letra para dislexia abre o espaço', (tester) async {
-    final t = await estilos(tester, prefs: const LmPreferenciasVisuais(fonte: LmFonte.dislexia));
+    final t = await estilos(tester, prefs: const Preferencias(fonte: LmFonte.dislexia));
     expect(t.bodyMedium!.letterSpacing, closeTo(14 * 0.04, 0.001));
   });
 }

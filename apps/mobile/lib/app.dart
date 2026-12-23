@@ -32,13 +32,21 @@ class _LudomusAppState extends ConsumerState<LudomusApp> {
 
   @override
   Widget build(BuildContext context) {
-    // O tema segue a faixa do jogador ativo: até 10 anos ou 11+.
-    final faixa = ref.watch(faixaAtivaProvider);
+    // O tema segue a faixa e as preferências do jogador ativo. As telas de entrada põem o seu.
+    final prefs = ref.watch(preferenciasAtivasProvider);
     return MaterialApp.router(
       title: 'Ludomus',
       debugShowCheckedModeBanner: false,
-      theme: LudomusTheme.para(faixa),
+      theme: LudomusTheme.para(ref.watch(faixaAtivaProvider), prefs: prefs),
       routerConfig: ref.watch(appRouterProvider),
+      // As animações do app consultam MediaQuery.disableAnimations: vale o celular ou a preferência.
+      builder: (context, filho) {
+        final midia = MediaQuery.of(context);
+        return MediaQuery(
+          data: midia.copyWith(disableAnimations: midia.disableAnimations || prefs.menosMovimento),
+          child: filho!,
+        );
+      },
     );
   }
 }

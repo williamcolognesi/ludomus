@@ -8,15 +8,25 @@ import 'aparelho.dart';
 import 'cofre.dart';
 import 'faixa.dart';
 import 'passe.dart';
+import 'preferencias.dart';
 import 'sessao_remota.dart';
 
 /// Jogador que está usando o app agora.
 class JogadorAtivo {
-  const JogadorAtivo({required this.id, required this.nome, required this.faixa});
+  const JogadorAtivo({
+    required this.id,
+    required this.nome,
+    required this.faixa,
+    this.preferencias = const Preferencias(),
+  });
 
   final String id;
   final String nome;
   final Faixa faixa;
+  final Preferencias preferencias;
+
+  JogadorAtivo comPreferencias(Preferencias novas) =>
+      JogadorAtivo(id: id, nome: nome, faixa: faixa, preferencias: novas);
 }
 
 /// Sessão do jogador neste celular (US-B07, US-E02).
@@ -56,8 +66,11 @@ class SessaoJogadorNotifier extends Notifier<JogadorAtivo?> {
         id: j['id'] as String,
         nome: j['nome'] as String,
         faixa: Faixa.values.byName(j['faixa'] as String),
+        preferencias: Preferencias.deJson(j['preferencias']),
       );
       _agendar();
+      // Sem esperar: o app abre com as últimas preferências e ajusta se o painel mudou.
+      unawaited(_atualizarPreferencias());
     } catch (_) {
       await _apagar();
     }
@@ -68,6 +81,8 @@ class SessaoJogadorNotifier extends Notifier<JogadorAtivo?> {
     await _guardar(jogador, passe);
     state = jogador;
     _agendar();
+    // A lista de "Quem vai jogar?" pode estar aberta há tempo.
+    unawaited(_atualizarPreferencias());
   }
 
   /// Sai na hora neste celular e avisa o servidor; sem internet, a sessão vence sozinha.
@@ -93,6 +108,22 @@ class SessaoJogadorNotifier extends Notifier<JogadorAtivo?> {
     if (passe.venceu(DateTime.now())) return _apagar();
     await _renovar();
     _agendar();
+    await _atualizarPreferencias();
+  }
+
+  /// O Guardião pode ter mudado as preferências no painel (US-B14).
+  /// Sem internet, ficam as últimas.
+  Future<void> _atualizarPreferencias() async {
+    final passe = _passe;
+    if (passe == null) return;
+    try {
+      final novas = await ref.read(sessaoRemotaProvider).preferencias(passe);
+      final jogador = ref.mounted && _passe?.sessaoId == passe.sessaoId ? state : null;
+      if (novas == null || jogador == null || novas == jogador.preferencias) return;
+      final atualizado = jogador.comPreferencias(novas);
+      state = atualizado;
+      await _guardar(atualizado, _passe!);
+    } catch (_) {}
   }
 
   void _agendar([Duration? espera]) {
@@ -110,14 +141,13 @@ class SessaoJogadorNotifier extends Notifier<JogadorAtivo?> {
   Future<bool> _renovar() async {
     final passe = _passe;
     final aparelho = ref.read(aparelhoProvider);
-    final jogador = state;
-    if (passe == null || aparelho == null || jogador == null) return false;
+    if (passe == null || aparelho == null || state == null) return false;
     try {
       final novo = await ref.read(sessaoRemotaProvider).renovar(tokenDoAparelho: aparelho.token, passe: passe);
       // Enquanto esperava, o jogador pode ter saído ou outro ter entrado.
       if (!ref.mounted || _passe?.sessaoId != passe.sessaoId) return false;
       _passe = novo;
-      await _guardar(jogador, novo);
+      await _guardar(state!, novo);
       return true;
     } on Falha catch (f) {
       if (!ref.mounted || _passe?.sessaoId != passe.sessaoId) return false;
@@ -127,8 +157,16 @@ class SessaoJogadorNotifier extends Notifier<JogadorAtivo?> {
     }
   }
 
-  Future<void> _guardar(JogadorAtivo j, Passe passe) =>
-      _cofre.gravar(_chave, jsonEncode({'id': j.id, 'nome': j.nome, 'faixa': j.faixa.name, 'passe': passe.paraJson()}));
+  Future<void> _guardar(JogadorAtivo j, Passe passe) => _cofre.gravar(
+    _chave,
+    jsonEncode({
+      'id': j.id,
+      'nome': j.nome,
+      'faixa': j.faixa.name,
+      'preferencias': j.preferencias.paraJson(),
+      'passe': passe.paraJson(),
+    }),
+  );
 
   Future<void> _apagar() async {
     _relogio?.cancel();
@@ -142,3 +180,8 @@ final sessaoJogadorProvider = NotifierProvider<SessaoJogadorNotifier, JogadorAti
 
 /// Faixa do jogador ativo. Sem jogador, o app usa o tema de até 10 anos.
 final faixaAtivaProvider = Provider<Faixa>((ref) => ref.watch(sessaoJogadorProvider)?.faixa ?? Faixa.kid);
+
+/// Preferências do jogador ativo. Sem jogador, o padrão.
+final preferenciasAtivasProvider = Provider<Preferencias>(
+  (ref) => ref.watch(sessaoJogadorProvider)?.preferencias ?? const Preferencias(),
+);

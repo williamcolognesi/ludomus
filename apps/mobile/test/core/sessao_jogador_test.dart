@@ -5,12 +5,14 @@ import 'package:ludomus/core/sessao/aparelho.dart';
 import 'package:ludomus/core/sessao/cofre.dart';
 import 'package:ludomus/core/sessao/faixa.dart';
 import 'package:ludomus/core/sessao/passe.dart';
+import 'package:ludomus/core/sessao/preferencias.dart';
 import 'package:ludomus/core/sessao/sessao_jogador.dart';
 import 'package:ludomus/core/sessao/sessao_remota.dart';
 
 class _Remota implements SessaoRemota {
   Falha? falha;
   int renovacoes = 0;
+  Preferencias? salvas;
   final encerradas = <String>[];
 
   @override
@@ -18,6 +20,12 @@ class _Remota implements SessaoRemota {
     renovacoes++;
     if (falha != null) throw falha!;
     return _passe(const Duration(hours: 1), token: 'novo');
+  }
+
+  @override
+  Future<Preferencias?> preferencias(Passe passe) async {
+    if (falha != null) throw falha!;
+    return salvas;
   }
 
   @override
@@ -108,6 +116,40 @@ void main() {
     expect(c.read(sessaoJogadorProvider), isNull);
     expect(c.read(aparelhoProvider), isNull);
     expect(cofre.dados, isEmpty);
+  });
+
+  test('O Guardião mudou no painel: o app aplica ao voltar do segundo plano', () async {
+    final c = await comLia(const Duration(minutes: 30));
+    expect(c.read(preferenciasAtivasProvider), const Preferencias());
+    remota.salvas = const Preferencias(tema: LmTema.escuro, sons: false);
+    await c.read(sessaoJogadorProvider.notifier).voltar();
+    expect(c.read(preferenciasAtivasProvider), remota.salvas);
+  });
+
+  test('Abrir sem internet usa as últimas preferências', () async {
+    final antes = await comLia(const Duration(minutes: 30));
+    const escuro = Preferencias(tema: LmTema.escuro, tamanho: LmTamanhoLetra.maior);
+    remota.salvas = escuro;
+    await antes.read(sessaoJogadorProvider.notifier).voltar();
+    remota.falha = const Falha.semInternet();
+    final c = await reabrir();
+    expect(c.read(preferenciasAtivasProvider), escuro);
+  });
+
+  test('Abrir com internet busca o que mudou enquanto estava fechado', () async {
+    await comLia(const Duration(minutes: 30));
+    remota.salvas = const Preferencias(altoContraste: true);
+    final c = await reabrir();
+    await pumpEventQueue();
+    expect(c.read(preferenciasAtivasProvider).altoContraste, isTrue);
+  });
+
+  test('Ao sair, volta o padrão', () async {
+    final c = await comLia(const Duration(minutes: 30));
+    remota.salvas = const Preferencias(tema: LmTema.escuro);
+    await c.read(sessaoJogadorProvider.notifier).voltar();
+    await c.read(sessaoJogadorProvider.notifier).sair();
+    expect(c.read(preferenciasAtivasProvider), const Preferencias());
   });
 
   test('Sair apaga o passe do celular mesmo sem internet', () async {

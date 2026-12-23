@@ -4,6 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ludomus/app.dart';
 import 'package:ludomus/core/sessao/aparelho.dart';
 import 'package:ludomus/core/sessao/cofre.dart';
+import 'package:ludomus/core/sessao/faixa.dart';
+import 'package:ludomus/core/ui/components/componentes.dart';
+import 'package:ludomus/core/ui/theme/ludomus_theme.dart';
 import 'package:ludomus/features/entrada/data/entrada_repository_fake.dart';
 import 'package:ludomus/features/entrada/domain/entidades/jogador_do_aparelho.dart';
 import 'package:ludomus/features/entrada/presentation/entrada_providers.dart';
@@ -79,6 +82,51 @@ void main() {
     }
     await _tocar(tester, find.text('Entrar'));
     expect(find.text('E aí, Theo?'), findsOneWidget);
+    await _fechar(tester, app);
+  });
+
+  testWidgets('As preferências valem da senha em diante, nunca antes nem para outro jogador', (tester) async {
+    const lia = EntradaRepositoryFake.lia;
+    final app = await _abrir(
+      tester,
+      jogadores: [
+        JogadorDoAparelho(
+          id: lia.id,
+          nome: lia.nome,
+          faixa: lia.faixa,
+          modo: lia.modo,
+          temSegredo: true,
+          preferencias: const Preferencias(
+            tema: LmTema.escuro,
+            fonte: LmFonte.dislexia,
+            tamanho: LmTamanhoLetra.maximo,
+            menosMovimento: true,
+          ),
+        ),
+        EntradaRepositoryFake.theo,
+      ],
+    );
+    BuildContext em(String texto) => tester.element(find.text(texto));
+    Color fundo(String texto) => em(texto).cores.fundo;
+
+    expect(fundo('Jogar'), LmCores.teen.fundo);
+    await _tocar(tester, find.text('Jogar'));
+    expect(fundo('Quem vai jogar?'), LmCores.teen.fundo);
+
+    await _tocar(tester, find.text('Lia'));
+    expect(fundo('Oi, Lia!'), LmCores.kidEscuro.fundo);
+    expect(Theme.of(em('Oi, Lia!')).textTheme.bodyLarge!.fontFamily, LmTokens.fontFamilyDislexia);
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    for (final f in ['Estrela', 'Sol', 'Bola', 'Entrar']) {
+      await _tocar(tester, find.text(f));
+    }
+    expect(fundo('Olá, Lia!'), LmCores.kidEscuro.fundo);
+    expect(MediaQuery.of(em('Olá, Lia!')).disableAnimations, isTrue);
+
+    await _tocar(tester, find.byTooltip('Trocar de jogador'));
+    expect(fundo('Quem vai jogar?'), LmCores.teen.fundo);
+    await _tocar(tester, find.text('Theo'));
+    expect(fundo('E aí, Theo'), LudomusTheme.para(Faixa.teen).extension<LmCores>()!.fundo);
     await _fechar(tester, app);
   });
 

@@ -19,9 +19,10 @@ final retomarMissaoProvider = Provider((ref) => RetomarMissao(ref.watch(meuDiaRe
 class MeuDiaNotifier extends AsyncNotifier<Dia> {
   @override
   Future<Dia> build() {
-    final jogador = ref.watch(sessaoJogadorProvider);
-    if (jogador == null) throw StateError('Nenhum jogador entrou no app.');
-    return ref.watch(carregarDiaProvider).call(jogador.id);
+    // Só o id: mudar as preferências não recarrega o dia.
+    final jogadorId = ref.watch(sessaoJogadorProvider.select((j) => j?.id));
+    if (jogadorId == null) throw StateError('Nenhum jogador entrou no app.');
+    return ref.watch(carregarDiaProvider).call(jogadorId);
   }
 
   String? get _jogadorId => ref.read(sessaoJogadorProvider)?.id;

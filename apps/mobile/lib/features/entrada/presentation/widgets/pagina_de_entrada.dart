@@ -11,6 +11,7 @@ class PaginaDeEntrada extends StatelessWidget {
   const PaginaDeEntrada({
     super.key,
     this.faixa = Faixa.teen,
+    this.preferencias = const Preferencias(),
     this.voltarPara,
     this.rotuloVoltar = 'Voltar',
     required this.filhos,
@@ -19,6 +20,9 @@ class PaginaDeEntrada extends StatelessWidget {
 
   /// As telas antes de escolher o jogador usam o roxo da marca.
   final Faixa faixa;
+
+  /// Só depois de escolher o jogador; antes, o padrão.
+  final Preferencias preferencias;
   final String? voltarPara;
   final String rotuloVoltar;
   final List<Widget> filhos;
@@ -27,7 +31,7 @@ class PaginaDeEntrada extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: LudomusTheme.para(faixa, botoesGrandes: true),
+      data: LudomusTheme.para(faixa, prefs: preferencias, botoesGrandes: true),
       child: Builder(
         builder: (context) => Scaffold(
           body: SafeArea(

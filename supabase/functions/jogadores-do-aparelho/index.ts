@@ -1,6 +1,6 @@
 // US-B07 / US-E02 · "Quem vai jogar?": jogadores da guilda do aparelho.
 // Entrada: { "token": "..." }
-// Saída:   { "jogadores": [{ "id", "nome", "versao", "estilo_heroi", "modo_entrada", "tem_segredo" }] }
+// Saída:   { "jogadores": [{ "id", "nome", "versao", "estilo_heroi", "modo_entrada", "tem_segredo", "preferencias" }] }
 import { clienteAdmin, erro, erroDoBanco, json, lerCorpo, soPost, texto } from '../_shared/comum.ts';
 
 Deno.serve(async (req) => {
