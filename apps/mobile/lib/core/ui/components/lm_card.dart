@@ -14,6 +14,7 @@ class LmCard extends StatelessWidget {
     this.cor,
     this.corDaBorda,
     this.larguraDaBorda,
+    this.raio = LmTokens.radius2xl,
     this.tracejada = false,
     this.aoTocar,
   });
@@ -25,21 +26,21 @@ class LmCard extends StatelessWidget {
 
   /// Sem valor, usa a borda do tema (mais grossa no alto contraste).
   final double? larguraDaBorda;
+  final double raio;
 
-  /// Borda tracejada, usada em ações secundárias ("Ver o resto da manhã").
-  /// Por enquanto desenha uma borda contínua mais clara.
+  /// Borda tracejada, usada em ações secundárias ("Ver o resto da manhã") e em telas vazias.
   final bool tracejada;
   final VoidCallback? aoTocar;
 
   @override
   Widget build(BuildContext context) {
     final c = context.cores;
-    final raio = BorderRadius.circular(LmTokens.radius2xl);
-    return Material(
+    final borda = BorderSide(color: corDaBorda ?? c.borda, width: math.max(larguraDaBorda ?? 1.5, c.larguraBorda));
+    final cartao = Material(
       color: cor ?? (tracejada ? Colors.transparent : c.superficie),
       shape: RoundedRectangleBorder(
-        borderRadius: raio,
-        side: BorderSide(color: corDaBorda ?? c.borda, width: math.max(larguraDaBorda ?? 1.5, c.larguraBorda)),
+        borderRadius: BorderRadius.circular(raio),
+        side: tracejada ? BorderSide.none : borda,
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -47,5 +48,28 @@ class LmCard extends StatelessWidget {
         child: Padding(padding: padding, child: child),
       ),
     );
+    if (!tracejada) return cartao;
+    return CustomPaint(foregroundPainter: _Tracejado(borda, raio), child: cartao);
   }
+}
+
+class _Tracejado extends CustomPainter {
+  const _Tracejado(this.borda, this.raio);
+
+  final BorderSide borda;
+  final double raio;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final contorno = RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(raio)).deflate(borda.width / 2);
+    final traco = borda.width * 2 + 2;
+    for (final m in (Path()..addRRect(contorno)).computeMetrics()) {
+      for (var d = 0.0; d < m.length; d += traco * 1.8) {
+        canvas.drawPath(m.extractPath(d, math.min(d + traco, m.length)), borda.toPaint());
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Tracejado antes) => antes.borda != borda || antes.raio != raio;
 }

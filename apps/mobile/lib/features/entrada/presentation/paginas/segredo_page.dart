@@ -91,7 +91,7 @@ class _SegredoPageState extends ConsumerState<SegredoPage> {
       return PaginaDeEntrada(
         voltarPara: Rotas.quemVaiJogar,
         filhos: [
-          const SizedBox(height: 48),
+          const SizedBox(height: LmTokens.spacePx48),
           if (lista.isLoading)
             const Center(child: CircularProgressIndicator())
           else

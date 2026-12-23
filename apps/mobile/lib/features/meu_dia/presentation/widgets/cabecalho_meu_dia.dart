@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/tempo/fuso.dart';
 import '../../../../core/ui/components/componentes.dart';
+import '../../../../core/ui/theme/ludomus_theme.dart';
 
 /// Data, estrelas, moedas, sino de Novidades e sair.
 class CabecalhoMeuDia extends StatelessWidget {
@@ -25,33 +26,25 @@ class CabecalhoMeuDia extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.cores;
-    final estilo = Theme.of(context).textTheme.bodyMedium!.copyWith(color: c.textoSuave);
-    final dia = Text(dataCurta(data), style: estilo);
+    final dia = Text(dataCurta(data), style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: c.textoSuave));
     final acoes = [
-      LmPill(icone: Icons.star_rounded, texto: '$estrelas', corDoIcone: c.estrela, rotulo: '$estrelas estrelas'),
+      LmPill(icone: const LmEstrela(), texto: '$estrelas', rotulo: '$estrelas estrelas'),
       const SizedBox(width: LmTokens.space3),
-      LmPill(
-        icone: Icons.monetization_on_rounded,
-        texto: '$moedas',
-        corDoIcone: c.moedaEscura,
-        rotulo: '$moedas moedas',
+      LmPill(icone: const LmMoeda(), texto: '$moedas', rotulo: '$moedas moedas'),
+      LmBotaoRedondo(
+        icone: LmIcones.sino,
+        rotulo: switch (novidades) {
+          0 => 'Novidades',
+          1 => 'Novidades: 1 nova',
+          _ => 'Novidades: $novidades novas',
+        },
+        contador: novidades,
+        aoTocar: aoAbrirNovidades,
       ),
-      const SizedBox(width: LmTokens.space2),
-      IconButton(
-        tooltip: 'Novidades',
-        onPressed: aoAbrirNovidades,
-        icon: Badge(
-          isLabelVisible: novidades > 0,
-          label: Text('$novidades', style: const TextStyle(fontWeight: LmTokens.weightBlack)),
-          backgroundColor: c.perigoAcao,
-          textColor: Colors.white,
-          child: const Icon(Icons.notifications_none_rounded),
-        ),
-      ),
-      IconButton(tooltip: 'Trocar de jogador', onPressed: aoSair, icon: const Icon(Icons.logout_rounded)),
+      LmBotaoRedondo(icone: LmIcones.sair, rotulo: 'Trocar de jogador', aoTocar: aoSair),
     ];
-    // Com letra grande (do sistema ou da Acessibilidade), a data ganha uma linha só dela.
-    if (MediaQuery.textScalerOf(context).scale(estilo.fontSize!) > LmTokens.fontSizeXl) {
+    // Com letra grande, a data ganha uma linha só dela.
+    if (context.letraGrande) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

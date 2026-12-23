@@ -12,6 +12,21 @@ class EstrelaDoDia {
   int get faltam => ganhou ? 0 : (meta - feitas).clamp(0, meta);
 }
 
+/// Nível do herói, como o servidor calculou. XP nunca diminui.
+class NivelDoHeroi {
+  const NivelDoHeroi({required this.numero, required this.titulo, required this.xp, required this.xpDoProximo});
+
+  final int numero;
+
+  /// "Aventureiro", "Veterano"...
+  final String titulo;
+  final int xp;
+  final int xpDoProximo;
+}
+
+/// Cara do chefe, conforme a vida que resta.
+enum HumorDoChefe { convencido, preocupado, assustado, derrotado }
+
 /// Chefe da semana do jogador.
 class Chefe {
   const Chefe({
@@ -27,6 +42,13 @@ class Chefe {
   final int vidaTotal;
 
   bool get derrotado => vida <= 0;
+
+  HumorDoChefe get humor {
+    if (derrotado) return HumorDoChefe.derrotado;
+    if (vida * 4 <= vidaTotal) return HumorDoChefe.assustado;
+    if (vida * 2 <= vidaTotal) return HumorDoChefe.preocupado;
+    return HumorDoChefe.convencido;
+  }
 }
 
 /// Pedido de ajuda aberto numa missão. Pedir ajuda não muda pontos.
@@ -52,6 +74,7 @@ class Dia {
     required this.novidades,
     required this.estrela,
     required this.missoes,
+    this.nivel,
     this.chefe,
     this.ajuda,
   });
@@ -71,6 +94,7 @@ class Dia {
   final int novidades;
   final EstrelaDoDia estrela;
   final List<Missao> missoes;
+  final NivelDoHeroi? nivel;
 
   /// `null` = semana de descanso, sem chefe.
   final Chefe? chefe;
@@ -81,6 +105,9 @@ class Dia {
     if (missoes.isEmpty) return EstadoDoDia.diaLivre;
     return EstadoDoDia.normal;
   }
+
+  /// O primeiro período com missão para fazer (US-J01). Nulo quando está tudo feito.
+  Periodo? get periodoPendente => Periodo.values.where((p) => doPeriodo(p).any((m) => m.pendente)).firstOrNull;
 
   List<Missao> doPeriodo(Periodo p) => missoes.where((m) => m.periodo == p).toList();
 
@@ -103,6 +130,7 @@ class Dia {
         novidades: novidades,
         estrela: estrela ?? this.estrela,
         missoes: missoes ?? this.missoes,
+        nivel: nivel,
         chefe: chefe ?? this.chefe,
         ajuda: limparAjuda ? null : (ajuda ?? this.ajuda),
       );

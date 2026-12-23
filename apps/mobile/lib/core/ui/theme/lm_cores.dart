@@ -24,6 +24,13 @@ class LmCores extends ThemeExtension<LmCores> {
     required this.acao,
     required this.sobreAcao,
     required this.contornoHeroi,
+    required this.chefe,
+    required this.chefeSuave,
+    required this.textoChefe,
+    required this.sombraHeroi,
+    required this.faixaAbas,
+    required this.contornoBolinha,
+    required this.bordaForte,
     this.larguraBorda = 1,
     this.estrela = LmTokens.rewardStar,
     this.moeda = LmTokens.rewardCoin,
@@ -61,6 +68,23 @@ class LmCores extends ThemeExtension<LmCores> {
   final Color sobreAcao;
   final Color contornoHeroi;
 
+  /// Barra de vida, fundo do desenho e texto do chefe da semana.
+  final Color chefe;
+  final Color chefeSuave;
+  final Color textoChefe;
+
+  /// Sombra no chão, embaixo do herói. No escuro e no alto contraste ela some no fundo.
+  final Color sombraHeroi;
+
+  /// Fundo da faixa das abas Manhã / Tarde / Noite.
+  final Color faixaAbas;
+
+  /// Contorno das bolinhas da estrela do dia.
+  final Color contornoBolinha;
+
+  /// Tracejados, bolinhas e contorno da estrela vazia: mais forte que a borda.
+  final Color bordaForte;
+
   /// 1 nos temas normais, 2 no alto contraste.
   final double larguraBorda;
 
@@ -77,6 +101,9 @@ class LmCores extends ThemeExtension<LmCores> {
   final Color ouroMaisSuave;
   final Color perigo;
   final Color perigoAcao;
+
+  /// Texto sobre `perigoAcao`, igual em todos os temas.
+  Color get sobrePerigoAcao => LmTokens.kidOnAction;
   final Color textoPerigo;
   final Color perigoSuave;
   final Color textoSucesso;
@@ -103,6 +130,13 @@ class LmCores extends ThemeExtension<LmCores> {
     acao: LmTokens.kidAction,
     sobreAcao: LmTokens.kidOnAction,
     contornoHeroi: LmTokens.heroFaiscaOutline,
+    chefe: LmTokens.kidBossLife,
+    chefeSuave: LmTokens.kidBossSoft,
+    textoChefe: LmTokens.statusOrangeText,
+    sombraHeroi: LmTokens.kidHeroShadow,
+    faixaAbas: LmTokens.kidTabsBackground,
+    contornoBolinha: LmTokens.kidStarDotBorder,
+    bordaForte: LmTokens.kidDot,
   );
 
   /// 11 anos ou mais (Brasa).
@@ -121,6 +155,13 @@ class LmCores extends ThemeExtension<LmCores> {
     acao: LmTokens.teenAction,
     sobreAcao: LmTokens.teenOnAction,
     contornoHeroi: LmTokens.heroBrasaOutline,
+    chefe: LmTokens.teenBossLife,
+    chefeSuave: LmTokens.teenBossSoft,
+    textoChefe: LmTokens.teenBossText,
+    sombraHeroi: LmTokens.teenHeroShadow,
+    faixaAbas: LmTokens.teenTabsBackground,
+    contornoBolinha: LmTokens.teenBorder,
+    bordaForte: LmTokens.neutralDisabled,
   );
 
   /// Tema escuro do Faísca.
@@ -139,6 +180,13 @@ class LmCores extends ThemeExtension<LmCores> {
     acao: LmTokens.darkKidAction,
     sobreAcao: LmTokens.darkKidOnAction,
     contornoHeroi: LmTokens.heroFaiscaOutline,
+    chefe: LmTokens.darkKidBossLife,
+    chefeSuave: LmTokens.darkKidBossSoft,
+    textoChefe: LmTokens.darkKidGoldText,
+    sombraHeroi: LmTokens.darkKidHeroShadow,
+    faixaAbas: LmTokens.darkKidTabsBackground,
+    contornoBolinha: LmTokens.darkKidStarDotBorder,
+    bordaForte: LmTokens.darkKidDisabled,
     larguraBorda: LmTokens.darkKidBorderWidth,
     textoPerigo: LmTokens.darkKidDangerText,
     textoAviso: LmTokens.darkKidWarningText,
@@ -169,6 +217,13 @@ class LmCores extends ThemeExtension<LmCores> {
     acao: LmTokens.darkTeenAction,
     sobreAcao: LmTokens.darkTeenOnAction,
     contornoHeroi: LmTokens.heroBrasaOutline,
+    chefe: LmTokens.darkTeenBossLife,
+    chefeSuave: LmTokens.darkTeenBossSoft,
+    textoChefe: LmTokens.darkTeenBossText,
+    sombraHeroi: LmTokens.darkTeenHeroShadow,
+    faixaAbas: LmTokens.darkTeenTabsBackground,
+    contornoBolinha: LmTokens.darkTeenStarDotBorder,
+    bordaForte: LmTokens.darkTeenDisabled,
     larguraBorda: LmTokens.darkTeenBorderWidth,
     textoPerigo: LmTokens.darkTeenDangerText,
     textoAviso: LmTokens.darkTeenWarningText,
@@ -186,6 +241,13 @@ class LmCores extends ThemeExtension<LmCores> {
   /// Alto contraste claro (preto no branco). Igual nas duas faixas, só muda o herói.
   static LmCores altoContrasteClaro({required Color contornoHeroi}) => LmCores(
         fundo: LmTokens.highContrastLightBackground,
+        chefe: LmTokens.highContrastLightBossLife,
+        chefeSuave: LmTokens.highContrastLightBossSoft,
+        textoChefe: LmTokens.highContrastLightBossText,
+        sombraHeroi: LmTokens.highContrastLightHeroShadow,
+        faixaAbas: LmTokens.highContrastLightTabsBackground,
+        contornoBolinha: LmTokens.highContrastLightStarDotBorder,
+        bordaForte: LmTokens.highContrastLightBorder,
         superficie: LmTokens.highContrastLightSurface,
         borda: LmTokens.highContrastLightBorder,
         texto: LmTokens.highContrastLightText,
@@ -216,6 +278,13 @@ class LmCores extends ThemeExtension<LmCores> {
   /// Alto contraste escuro (branco e amarelo no preto).
   static LmCores altoContrasteEscuro({required Color contornoHeroi}) => LmCores(
         fundo: LmTokens.highContrastDarkBackground,
+        chefe: LmTokens.highContrastDarkBossLife,
+        chefeSuave: LmTokens.highContrastDarkBossSoft,
+        textoChefe: LmTokens.highContrastDarkBossText,
+        sombraHeroi: LmTokens.highContrastDarkHeroShadow,
+        faixaAbas: LmTokens.highContrastDarkTabsBackground,
+        contornoBolinha: LmTokens.highContrastDarkStarDotBorder,
+        bordaForte: LmTokens.highContrastDarkBorder,
         superficie: LmTokens.highContrastDarkSurface,
         borda: LmTokens.highContrastDarkBorder,
         texto: LmTokens.highContrastDarkText,
@@ -259,6 +328,13 @@ class LmCores extends ThemeExtension<LmCores> {
         acao: acao ?? this.acao,
         sobreAcao: sobreAcao,
         contornoHeroi: contornoHeroi,
+        chefe: chefe,
+        chefeSuave: chefeSuave,
+        textoChefe: textoChefe,
+        sombraHeroi: sombraHeroi,
+        faixaAbas: faixaAbas,
+        contornoBolinha: contornoBolinha,
+        bordaForte: bordaForte,
         larguraBorda: larguraBorda,
         estrela: estrela,
         moeda: moeda,
@@ -298,6 +374,13 @@ class LmCores extends ThemeExtension<LmCores> {
       acao: l(acao, other.acao),
       sobreAcao: l(sobreAcao, other.sobreAcao),
       contornoHeroi: l(contornoHeroi, other.contornoHeroi),
+      chefe: l(chefe, other.chefe),
+      chefeSuave: l(chefeSuave, other.chefeSuave),
+      textoChefe: l(textoChefe, other.textoChefe),
+      sombraHeroi: l(sombraHeroi, other.sombraHeroi),
+      faixaAbas: l(faixaAbas, other.faixaAbas),
+      contornoBolinha: l(contornoBolinha, other.contornoBolinha),
+      bordaForte: l(bordaForte, other.bordaForte),
       larguraBorda: larguraBorda + (other.larguraBorda - larguraBorda) * t,
       estrela: l(estrela, other.estrela),
       moeda: l(moeda, other.moeda),

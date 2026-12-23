@@ -18,17 +18,21 @@ class PeriodosTabs extends StatelessWidget {
     final c = context.cores;
     final textos = TextosMeuDia(dia.faixa);
     return Container(
-      padding: EdgeInsets.all(c.altoContraste ? 0 : LmTokens.space2),
+      padding: EdgeInsets.symmetric(horizontal: c.altoContraste ? 0 : LmTokens.spacePx2),
       // No alto contraste não há faixa de fundo: cada aba tem a própria borda.
       decoration: c.altoContraste
           ? null
-          : BoxDecoration(color: c.borda, borderRadius: BorderRadius.circular(LmTokens.radiusXl)),
+          : BoxDecoration(color: c.faixaAbas, borderRadius: BorderRadius.circular(LmTokens.radiusLg)),
       child: Row(
-        spacing: c.altoContraste ? LmTokens.space3 : 0,
         children: [
           for (final p in Periodo.values)
             Expanded(
               child: _Aba(
+                icone: switch (p) {
+                  Periodo.manha => LmIcones.manha,
+                  Periodo.tarde => LmIcones.tarde,
+                  Periodo.noite => LmIcones.noite,
+                },
                 titulo: textos.periodo(p),
                 feitas: dia.doPeriodo(p).where((m) => !m.pendente).length,
                 total: dia.doPeriodo(p).length,
@@ -44,6 +48,7 @@ class PeriodosTabs extends StatelessWidget {
 
 class _Aba extends StatelessWidget {
   const _Aba({
+    required this.icone,
     required this.titulo,
     required this.feitas,
     required this.total,
@@ -51,6 +56,7 @@ class _Aba extends StatelessWidget {
     required this.aoTocar,
   });
 
+  final LmIcones icone;
   final String titulo;
   final int feitas;
   final int total;
@@ -62,37 +68,46 @@ class _Aba extends StatelessWidget {
     final c = context.cores;
     final t = Theme.of(context).textTheme;
     final forte = c.altoContraste && selecionada;
-    final frente = forte ? c.sobreAcao : null;
+    final frente = forte ? c.sobreAcao : c.texto;
     return Semantics(
       selected: selecionada,
       button: true,
       label: '$titulo, $feitas de $total feitas',
+      onTap: aoTocar,
       excludeSemantics: true,
-      child: Material(
-        color: forte ? c.acao : (selecionada ? c.superficie : Colors.transparent),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(LmTokens.radiusLg),
-          side: c.altoContraste ? BorderSide(color: c.borda, width: c.larguraBorda) : BorderSide.none,
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(LmTokens.radiusLg),
-          onTap: aoTocar,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: LmTokens.space5),
-            // Com letra grande, a contagem desce para baixo do nome.
-            child: Wrap(
-              alignment: WrapAlignment.center,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: LmTokens.space2,
-              children: [
-                Text(
-                  titulo,
-                  style: t.labelLarge
-                      ?.apply(fontSizeFactor: LmTokens.fontSizeMd / LmTokens.fontSizeBase)
-                      .copyWith(color: frente),
-                ),
-                Text('$feitas/$total', style: t.labelSmall?.copyWith(color: frente ?? c.textoSuave)),
-              ],
+      // O toque pega a altura toda (44); o que aparece tem 36, como no protótipo.
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: aoTocar,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: LmTokens.spacePx2, vertical: LmTokens.space2),
+          child: Material(
+            color: forte ? c.acao : (selecionada ? c.superficie : Colors.transparent),
+            elevation: selecionada && !c.altoContraste ? 1 : 0,
+            shadowColor: Colors.black38,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(LmTokens.radiusMd),
+              side: c.altoContraste ? BorderSide(color: c.borda, width: c.larguraBorda) : BorderSide.none,
+            ),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 36),
+              alignment: Alignment.center,
+              // Com letra grande, a contagem desce para baixo do nome.
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: LmTokens.space2,
+                children: [
+                  LmIcone(icone, tamanho: 15, cor: frente),
+                  Text(
+                    titulo,
+                    style: t.labelLarge
+                        ?.apply(fontSizeFactor: LmTokens.fontSizeMd / LmTokens.fontSizeBase)
+                        .copyWith(color: frente),
+                  ),
+                  Text('$feitas/$total', style: t.labelSmall?.copyWith(color: forte ? frente : c.textoSuave)),
+                ],
+              ),
             ),
           ),
         ),

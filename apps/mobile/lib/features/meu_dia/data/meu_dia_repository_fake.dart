@@ -83,6 +83,7 @@ class MeuDiaRepositoryFake implements MeuDiaRepository {
         moedas: 240,
         novidades: 4,
         estrela: const EstrelaDoDia(feitas: 1, meta: 3, ganhou: false),
+        nivel: const NivelDoHeroi(numero: 4, titulo: 'Aventureiro', xp: 320, xpDoProximo: 400),
         chefe: const Chefe(nome: 'Cogumelo do Depois', habilidade: 'Cuidado', vida: 4, vidaTotal: 6),
         missoes: const [
           Missao(
@@ -146,6 +147,7 @@ class MeuDiaRepositoryFake implements MeuDiaRepository {
         moedas: 310,
         novidades: 2,
         estrela: const EstrelaDoDia(feitas: 1, meta: 3, ganhou: false),
+        nivel: const NivelDoHeroi(numero: 4, titulo: 'Veterano', xp: 320, xpDoProximo: 400),
         chefe: const Chefe(nome: 'Cogumelo do Depois', habilidade: 'Ordem', vida: 5, vidaTotal: 6),
         missoes: const [
           Missao(
@@ -155,6 +157,7 @@ class MeuDiaRepositoryFake implements MeuDiaRepository {
             periodo: Periodo.manha,
             etapas: 2,
             minutos: 5,
+            xp: 15,
             moedas: 10,
             status: StatusMissao.feita,
             contaParaChefe: true,
@@ -166,6 +169,7 @@ class MeuDiaRepositoryFake implements MeuDiaRepository {
             periodo: Periodo.tarde,
             etapas: 1,
             minutos: 20,
+            xp: 20,
             prova: Prova.frase,
             moedas: 15,
           ),
@@ -176,6 +180,7 @@ class MeuDiaRepositoryFake implements MeuDiaRepository {
             periodo: Periodo.noite,
             etapas: 3,
             minutos: 10,
+            xp: 15,
             moedas: 10,
             contaParaChefe: true,
           ),
