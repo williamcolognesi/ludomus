@@ -305,7 +305,7 @@ O app do jogador é o coração do Ludomus: cada tela existe em duas versões, a
 
 **US-J01 · Meu dia** Como jogador, quero ver a missão de agora em destaque, para saber o que fazer sem me perder.
 
-- Linha do tempo em manhã, tarde e noite; abre no primeiro período com missão pendente.
+- Linha do tempo em manhã, tarde e noite; abre no primeiro período com missão pendente. Os períodos só organizam o dia: ficam todos abertos, e o jogador pode adiantar uma missão de outro período (de manhã, fazer a da tarde).
 - Uma missão em destaque com ícone grande; o resto do período numa lista curta, junto com a agenda escolar.
 - Até 10: só a missão, as bolinhas até a estrela do dia, o herói, o chefe pequeno e o saldo; o resto aparece ao toque.
 - Botão Mais com Sugerir missão, Minhas ideias, Combinados da guilda e Meu diário.
@@ -558,7 +558,7 @@ Esta tabela reúne todas as regras do Ludomus num lugar só. A coluna Frente diz
 | Regra | Onde vale | Frente | História |
 | --- | --- | --- | --- |
 | Estados da missão: pendente → feita (conta na hora) ou aguardando confirmação → aprovada ou devolvida com recado | App e web | Dev 1, Dev 2, Dev 5 | US-B03, US-J02, US-D03 |
-| Missão não feita no dia fica “para depois”, sem perder nada e sem X | App | Dev 1, Dev 2 | US-B03, US-J01 |
+| Missão que se repete e não foi feita encerra no fim do dia como “não feita”, só no histórico do Guardião: a criança não vê X nem perde nada, e no dia seguinte ela vem de novo. Missão de uma vez só fica “para depois” até ser feita ou até o fechamento de domingo | App | Dev 1, Dev 2 | US-B03, US-J01 |
 | Estrela do dia: 75% das missões do dia, arredondando, mínimo 1 (2 → 2; 3 → 2; 4 → 3; 5 → 4; 6 → 5). Regra fixa: o Guardião não muda. O contador para na meta (ex.: 3/3); missões além dela seguem dando XP e moedas, mas não dão segunda estrela. A missão conta para a estrela quando é feita ou enviada, no dia em que a criança fez, sem esperar a aprovação; devolver não tira a estrela e refazer não conta de novo | App | Dev 1, Dev 2 | US-B03, US-J01 |
 | XP pela dificuldade (fácil 10, média 15, difícil 20, desafio 25), soma na habilidade e nunca diminui | App e web | Dev 1 | US-B03 |
 | Estrelas compram acessórios do herói; moedas compram recompensas da loja | App | Dev 2 | US-J06, US-J07 |
@@ -594,7 +594,7 @@ Esta tabela reúne todas as regras do Ludomus num lugar só. A coluna Frente diz
 | Nunca punir: nada tira moedas, estrelas ou XP; dia sem estrela fica neutro | Tudo | Todas | Definição de pronto |
 | Sem ranking e sem sequência de dias que zera | Tudo | Todas | Definição de pronto |
 | Sugestão de missão só vira missão depois de aprovada; o Guardião define XP, moedas, dia e período; a resposta chega ao jogador em Novidades | App e web | Dev 1, Dev 2, Dev 5 | US-B05, US-J08, US-D03 |
-| Eu escolho: 1 entre 3 opções, ou mudar a ordem do período; o link só aparece no período liberado e some quando a primeira missão do período é feita | App e web | Dev 2, Dev 5 | US-J10, US-D02 |
+| Eu escolho: 1 entre 3 opções, ou mudar a ordem do período; o link aparece no período aberto na tela e some quando a primeira missão do período é feita | App e web | Dev 2, Dev 5 | US-J10, US-D02 |
 | Combinado só salva depois dos 4 critérios (relacionado, respeitoso, razoável, útil) e vai para o jogador ver antes | Web | Dev 5 | US-D06 |
 | “Quero conversar” num combinado vira alerta para o Guardião | App e web | Dev 2, Dev 5 | US-J10, US-D04 |
 | “Levar para a reunião de família” salva o combinado como rascunho, sem valer e sem os 4 critérios; o “Quero conversar” do jogador entra na mesma lista | Web e app | Dev 5, Dev 2 | US-D06, US-J10 |
