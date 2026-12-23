@@ -340,7 +340,7 @@ O app do jogador é o coração do Ludomus: cada tela existe em duas versões, a
 
 **US-J06 · Herói** Como jogador, quero personalizar meu dragão com estrelas, para ele ficar do meu jeito.
 
-- Acessórios comprados com estrelas; os raros liberam por nível (7 a 10) e custam 25 a 40 estrelas.
+- Acessórios comprados com estrelas; os raros liberam por nível (7 a 12) e custam 25 a 50 estrelas.
 - Troca de visual Fofo ou Radical a qualquer momento.
 - Telas: Herói e Herói Raros.
 
@@ -581,7 +581,7 @@ Esta tabela reúne todas as regras do Ludomus num lugar só. A coluna Frente diz
 | Habilidade de cada chefe (até 10 / 11+): Cogumelo do Depois = Cuidado / Ordem; Monstro da Bagunça = Organização / Ordem; Sofá Gigante = Cuidado / Vigor; Nuvem da Distração = Estudos / Intelecto | App | Dev 1 | US-B04 |
 | O rodízio pula a habilidade com menos de 3 missões na semana; nenhuma com 3 = semana de descanso, sem chefe. Chefe não derrotado até domingo só vai embora, sem tirar nada | App | Dev 1 | US-B04 |
 | Baú do chefe sempre com 5 estrelas: sem sorteio e nunca vendido (ECA Digital, Lei 15.211/2025) | App | Dev 1, Dev 2 | US-B04, US-J05 |
-| Itens raros do herói liberados por nível e comprados com estrelas: óculos (nível 7, 25), brinco (8, 30), chapéu de cogumelo (9, 35), espada (10, 40) | App | Dev 2 | US-J06 |
+| Itens raros do herói liberados por nível e comprados com estrelas: óculos (nível 7, 25), brinco (8, 30), chapéu de cogumelo (9, 35), espada (10, 40), dentinho de morcego (11, 45), gravata-borboleta (12, 50, só no Faísca) | App | Dev 2 | US-J06 |
 | Troca na loja pede confirmação, vira pedido “Aguardando o Guardião” e o botão trava depois do toque | App | Dev 1, Dev 2 | US-B05, US-J07 |
 | Limite de trocas por recompensa: sem limite, 1 por semana ou 1 por mês | Web | Dev 1, Dev 5 | US-B05, US-D07 |
 | O Guardião pode recusar um pedido da loja com recado, só pelo Validar; as moedas voltam na hora e o extrato mostra “pedido recusado, moedas devolvidas” | Web e app | Dev 1, Dev 5, Dev 2 | US-B05, US-D03, US-J07 |
