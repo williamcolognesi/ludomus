@@ -77,7 +77,10 @@ class _Botao extends StatelessWidget {
         children: [
           _Desenho(figura, 40),
           const SizedBox(height: LmTokens.space2),
-          Text(figura.rotulo, style: Theme.of(context).textTheme.labelMedium),
+          Text(
+            figura.rotulo,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(color: context.cores.textoSuave),
+          ),
         ],
       ),
     ),

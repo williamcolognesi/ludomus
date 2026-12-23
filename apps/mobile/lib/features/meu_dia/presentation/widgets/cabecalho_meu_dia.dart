@@ -25,7 +25,7 @@ class CabecalhoMeuDia extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.cores;
-    final estilo = Theme.of(context).textTheme.titleSmall!.copyWith(color: c.textoSuave);
+    final estilo = Theme.of(context).textTheme.bodyMedium!.copyWith(color: c.textoSuave);
     final dia = Text(dataCurta(data), style: estilo);
     final acoes = [
       LmPill(icone: Icons.star_rounded, texto: '$estrelas', corDoIcone: c.estrela, rotulo: '$estrelas estrelas'),
@@ -42,7 +42,7 @@ class CabecalhoMeuDia extends StatelessWidget {
         onPressed: aoAbrirNovidades,
         icon: Badge(
           isLabelVisible: novidades > 0,
-          label: Text('$novidades'),
+          label: Text('$novidades', style: const TextStyle(fontWeight: LmTokens.weightBlack)),
           backgroundColor: c.perigoAcao,
           textColor: Colors.white,
           child: const Icon(Icons.notifications_none_rounded),
@@ -51,7 +51,7 @@ class CabecalhoMeuDia extends StatelessWidget {
       IconButton(tooltip: 'Trocar de jogador', onPressed: aoSair, icon: const Icon(Icons.logout_rounded)),
     ];
     // Com letra grande (do sistema ou da Acessibilidade), a data ganha uma linha só dela.
-    if (MediaQuery.textScalerOf(context).scale(estilo.fontSize!) > LmTokens.fontSize2xl) {
+    if (MediaQuery.textScalerOf(context).scale(estilo.fontSize!) > LmTokens.fontSizeXl) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

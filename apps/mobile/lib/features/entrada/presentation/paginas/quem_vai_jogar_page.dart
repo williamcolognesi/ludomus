@@ -51,6 +51,9 @@ class QuemVaiJogarPage extends ConsumerWidget {
   }
 }
 
+/// Trecho em destaque no meio de um texto.
+const _forte = TextStyle(fontWeight: LmTokens.weightBlack);
+
 class _Titulo extends StatelessWidget {
   const _Titulo(this.texto, {this.centro = false});
 
@@ -63,7 +66,7 @@ class _Titulo extends StatelessWidget {
     child: Text(
       texto,
       textAlign: centro ? TextAlign.center : TextAlign.start,
-      style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: LmTokens.weightBlack),
+      style: centro ? Theme.of(context).textTheme.headlineMedium : Theme.of(context).textTheme.headlineLarge,
     ),
   );
 }
@@ -79,7 +82,10 @@ class _Lista extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Toque no seu nome.', style: t.titleSmall?.copyWith(color: context.cores.textoSuave)),
+        Text(
+          'Toque no seu nome.',
+          style: t.bodyLarge?.copyWith(fontWeight: LmTokens.weightRegular, color: context.cores.textoSuave),
+        ),
         const SizedBox(height: LmTokens.space8),
         // Um jogador só fica no centro, no mesmo tamanho; dois ou mais, em 2 colunas.
         for (var i = 0; i < jogadores.length; i += 2)
@@ -110,12 +116,23 @@ class _Lista extends StatelessWidget {
         ),
         const SizedBox(height: LmTokens.space8),
         LmCard(
-          child: Text(
-            jogadores.length == 1
-                ? '${jogadores.first.nome} entra com ${_segredo(jogadores.first.modo)}.'
-                : 'Cada jogador entra com a sua senha de figuras ou PIN. '
-                      'Assim ninguém marca missão no lugar do irmão.',
-            style: t.bodyMedium,
+          child: Text.rich(
+            TextSpan(
+              children: jogadores.length == 1
+                  ? [
+                      TextSpan(text: '${jogadores.first.nome} entra com '),
+                      TextSpan(text: _segredo(jogadores.first.modo), style: _forte),
+                      const TextSpan(text: '.'),
+                    ]
+                  : const [
+                      TextSpan(text: 'Cada jogador entra com a sua '),
+                      TextSpan(text: 'senha de figuras', style: _forte),
+                      TextSpan(text: ' ou '),
+                      TextSpan(text: 'PIN', style: _forte),
+                      TextSpan(text: '. Assim ninguém marca missão no lugar do irmão.'),
+                    ],
+            ),
+            style: t.bodyMedium?.copyWith(fontWeight: LmTokens.weightRegular),
           ),
         ),
       ],
@@ -147,11 +164,18 @@ class _CartaoDoJogador extends StatelessWidget {
           children: [
             LmRostoHeroi(faixa: jogador.faixa),
             const SizedBox(height: LmTokens.space5),
-            Text(jogador.nome, textAlign: TextAlign.center, style: t.titleLarge),
+            Text(
+              jogador.nome,
+              textAlign: TextAlign.center,
+              style: t.titleLarge?.copyWith(fontSize: LmTokens.fontSize3xl, fontWeight: LmTokens.weightBlack),
+            ),
             Text(
               heroi,
               textAlign: TextAlign.center,
-              style: t.bodyMedium?.copyWith(color: kid ? LmCores.kid.primariaEscura : LmCores.teen.primariaEscura),
+              style: t.bodyMedium?.copyWith(
+                fontSize: LmTokens.fontSizeMd,
+                color: kid ? LmCores.kid.primariaEscura : LmCores.teen.primariaEscura,
+              ),
             ),
           ],
         ),
@@ -223,13 +247,18 @@ class _Rodape extends StatelessWidget {
       Text(
         'Celular da ${comPalavraGuilda(aparelho.guildaNome)}',
         textAlign: TextAlign.center,
-        style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.cores.textoSuave),
+        style: Theme.of(
+          context,
+        ).textTheme.bodyMedium?.copyWith(fontSize: LmTokens.fontSizeMd, color: context.cores.textoSuave),
       ),
       const SizedBox(height: LmTokens.space5),
       OutlinedButton.icon(
         onPressed: () => context.go(Rotas.areaGuardiao),
         icon: const Icon(Icons.lock_outline_rounded),
-        label: const Text('Área do Guardião'),
+        label: const Text(
+          'Área do Guardião',
+          style: TextStyle(fontSize: LmTokens.fontSizeLg, fontWeight: LmTokens.weightBlack),
+        ),
       ),
     ],
   );
@@ -254,11 +283,20 @@ class _CelularSemGuilda extends StatelessWidget {
         const SizedBox(height: LmTokens.space7),
         const _Titulo('Este celular ainda não está pronto para jogar', centro: true),
         const SizedBox(height: LmTokens.space5),
-        Text('Chame seu Guardião para configurar. Leva 1 minuto.', textAlign: TextAlign.center, style: t.bodyLarge),
+        Text(
+          'Chame seu Guardião para configurar. Leva 1 minuto.',
+          textAlign: TextAlign.center,
+          style: t.bodyLarge?.copyWith(fontSize: LmTokens.fontSizeXl, color: context.cores.textoSuave),
+        ),
         const SizedBox(height: LmTokens.space8),
         LmCard(
-          child: Text(
-            'Para o Guardião: gere um código no painel web, em Conectar celular, e digite neste celular.',
+          child: Text.rich(
+            const TextSpan(
+              children: [
+                TextSpan(text: 'Para o Guardião: ', style: _forte),
+                TextSpan(text: 'gere um código no painel web, em Conectar celular, e digite neste celular.'),
+              ],
+            ),
             style: t.bodyMedium,
           ),
         ),
@@ -273,7 +311,7 @@ class _CelularSemGuilda extends StatelessWidget {
         Text(
           'Enquanto isso, nada é perdido: as missões ficam guardadas no painel.',
           textAlign: TextAlign.center,
-          style: t.bodyMedium,
+          style: t.bodyMedium?.copyWith(fontSize: LmTokens.fontSizeMd, color: context.cores.textoSuave),
         ),
       ],
     );

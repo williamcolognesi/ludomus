@@ -22,7 +22,12 @@ class EstrelaDoDiaBarra extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         runSpacing: LmTokens.space3,
         children: [
-          Text('Estrela do dia', style: Theme.of(context).textTheme.labelLarge?.copyWith(color: c.primariaEscura)),
+          Text(
+            'Estrela do dia',
+            style: Theme.of(context).textTheme.labelLarge
+                ?.apply(fontSizeFactor: LmTokens.fontSizeMd / LmTokens.fontSizeBase)
+                .copyWith(color: c.primariaEscura),
+          ),
           const SizedBox(width: LmTokens.space5),
           for (var i = 0; i < estrela.meta; i++)
             Padding(

@@ -191,7 +191,7 @@ class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
           child: Center(
             child: Text(
               '${textos.restoDoPeriodo(_periodo)} (${resto.length})',
-              style: Theme.of(context).textTheme.titleSmall,
+              style: Theme.of(context).textTheme.labelLarge,
             ),
           ),
         ),

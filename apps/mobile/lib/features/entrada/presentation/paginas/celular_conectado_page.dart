@@ -31,7 +31,7 @@ class CelularConectadoPage extends ConsumerWidget {
             child: Text(
               'Pronto! Este celular agora é $dono',
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.headlineSmall,
+              style: Theme.of(context).textTheme.headlineMedium,
             ),
           ),
         ),

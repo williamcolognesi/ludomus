@@ -85,8 +85,13 @@ class _Aba extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: LmTokens.space2,
               children: [
-                Text(titulo, style: t.labelLarge?.copyWith(color: frente)),
-                Text('$feitas/$total', style: t.bodySmall?.copyWith(color: frente)),
+                Text(
+                  titulo,
+                  style: t.labelLarge
+                      ?.apply(fontSizeFactor: LmTokens.fontSizeMd / LmTokens.fontSizeBase)
+                      .copyWith(color: frente),
+                ),
+                Text('$feitas/$total', style: t.labelSmall?.copyWith(color: frente ?? c.textoSuave)),
               ],
             ),
           ),
