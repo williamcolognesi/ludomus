@@ -15,14 +15,23 @@ class LmBarraProgresso extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.cores;
-    return ClipRRect(
+    final barra = ClipRRect(
       borderRadius: BorderRadius.circular(LmTokens.radiusPill),
       child: LinearProgressIndicator(
         value: valor.clamp(0, 1).toDouble(),
         minHeight: altura,
-        backgroundColor: c.borda,
+        backgroundColor: c.altoContraste ? c.superficie : c.borda,
         color: cor ?? c.primaria,
       ),
+    );
+    if (!c.altoContraste) return barra;
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(LmTokens.radiusPill),
+        border: Border.all(color: c.borda),
+      ),
+      child: barra,
     );
   }
 }

@@ -18,9 +18,13 @@ class PeriodosTabs extends StatelessWidget {
     final c = context.cores;
     final textos = TextosMeuDia(dia.faixa);
     return Container(
-      padding: const EdgeInsets.all(LmTokens.space2),
-      decoration: BoxDecoration(color: c.borda, borderRadius: BorderRadius.circular(LmTokens.radiusXl)),
+      padding: EdgeInsets.all(c.altoContraste ? 0 : LmTokens.space2),
+      // No alto contraste não há faixa de fundo: cada aba tem a própria borda.
+      decoration: c.altoContraste
+          ? null
+          : BoxDecoration(color: c.borda, borderRadius: BorderRadius.circular(LmTokens.radiusXl)),
       child: Row(
+        spacing: c.altoContraste ? LmTokens.space3 : 0,
         children: [
           for (final p in Periodo.values)
             Expanded(
@@ -56,25 +60,33 @@ class _Aba extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.cores;
+    final t = Theme.of(context).textTheme;
+    final forte = c.altoContraste && selecionada;
+    final frente = forte ? c.sobreAcao : null;
     return Semantics(
       selected: selecionada,
       button: true,
       label: '$titulo, $feitas de $total feitas',
       excludeSemantics: true,
       child: Material(
-        color: selecionada ? c.superficie : Colors.transparent,
-        borderRadius: BorderRadius.circular(LmTokens.radiusLg),
+        color: forte ? c.acao : (selecionada ? c.superficie : Colors.transparent),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(LmTokens.radiusLg),
+          side: c.altoContraste ? BorderSide(color: c.borda, width: c.larguraBorda) : BorderSide.none,
+        ),
         child: InkWell(
           borderRadius: BorderRadius.circular(LmTokens.radiusLg),
           onTap: aoTocar,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: LmTokens.space5),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            // Com letra grande, a contagem desce para baixo do nome.
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: LmTokens.space2,
               children: [
-                Text(titulo, style: Theme.of(context).textTheme.labelLarge),
-                const SizedBox(width: LmTokens.space2),
-                Text('$feitas/$total', style: Theme.of(context).textTheme.bodySmall),
+                Text(titulo, style: t.labelLarge?.copyWith(color: frente)),
+                Text('$feitas/$total', style: t.bodySmall?.copyWith(color: frente)),
               ],
             ),
           ),

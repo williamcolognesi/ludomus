@@ -76,17 +76,26 @@ class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
           ),
         ),
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: 0,
-        onDestinationSelected: (i) {
-          if (i != 0) _emBreve(const ['Hoje', 'Herói', 'Loja', 'Conquistas'][i]);
-        },
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.calendar_today_outlined), label: 'Hoje'),
-          NavigationDestination(icon: Icon(Icons.shield_outlined), label: 'Herói'),
-          NavigationDestination(icon: Icon(Icons.shopping_bag_outlined), label: 'Loja'),
-          NavigationDestination(icon: Icon(Icons.emoji_events_outlined), label: 'Conquistas'),
-        ],
+      bottomNavigationBar: DecoratedBox(
+        // No alto contraste, o menu e a página têm o mesmo fundo: a linha separa.
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          border: context.cores.altoContraste
+              ? Border(top: BorderSide(color: context.cores.borda, width: context.cores.larguraBorda))
+              : null,
+        ),
+        child: NavigationBar(
+          selectedIndex: 0,
+          onDestinationSelected: (i) {
+            if (i != 0) _emBreve(const ['Hoje', 'Herói', 'Loja', 'Conquistas'][i]);
+          },
+          destinations: const [
+            NavigationDestination(icon: Icon(Icons.calendar_today_outlined), label: 'Hoje'),
+            NavigationDestination(icon: Icon(Icons.shield_outlined), label: 'Herói'),
+            NavigationDestination(icon: Icon(Icons.shopping_bag_outlined), label: 'Loja'),
+            NavigationDestination(icon: Icon(Icons.emoji_events_outlined), label: 'Conquistas'),
+          ],
+        ),
       ),
     );
   }

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../sessao/faixa.dart';
@@ -15,6 +17,9 @@ enum LmFonte {
 
   const LmFonte(this.familia);
   final String familia;
+
+  /// A Atkinson só tem Regular e Bold: com 600, o texto comum viraria negrito igual aos títulos.
+  FontWeight get pesoDoTexto => this == leituraFacil ? FontWeight.w400 : LmTokens.weightRegular;
 }
 
 /// Os 4 tamanhos de letra da Acessibilidade. Somam com a escala do sistema.
@@ -89,11 +94,11 @@ abstract final class LudomusTheme {
       titleLarge: espacar(t0.titleLarge?.copyWith(fontSize: LmTokens.fontSize3xl * f, fontWeight: LmTokens.weightExtrabold)),
       titleMedium: espacar(t0.titleMedium?.copyWith(fontSize: LmTokens.fontSize2xl * f, fontWeight: LmTokens.weightExtrabold)),
       titleSmall: espacar(t0.titleSmall?.copyWith(fontSize: LmTokens.fontSizeLg * f, fontWeight: LmTokens.weightExtrabold)),
-      bodyLarge: espacar(t0.bodyLarge?.copyWith(fontSize: LmTokens.fontSizeLg * f, fontWeight: LmTokens.weightRegular)),
-      bodyMedium: espacar(t0.bodyMedium?.copyWith(fontSize: LmTokens.fontSizeBase * f, fontWeight: LmTokens.weightRegular)),
+      bodyLarge: espacar(t0.bodyLarge?.copyWith(fontSize: LmTokens.fontSizeLg * f, fontWeight: prefs.fonte.pesoDoTexto)),
+      bodyMedium: espacar(t0.bodyMedium?.copyWith(fontSize: LmTokens.fontSizeBase * f, fontWeight: prefs.fonte.pesoDoTexto)),
       bodySmall: espacar(t0.bodySmall?.copyWith(
         fontSize: LmTokens.fontSizeSm * f,
-        fontWeight: LmTokens.weightRegular,
+        fontWeight: prefs.fonte.pesoDoTexto,
         color: c.textoSuave,
       )),
       labelLarge: espacar(t0.labelLarge?.copyWith(fontSize: LmTokens.fontSizeLg * f, fontWeight: LmTokens.weightExtrabold)),
@@ -113,6 +118,7 @@ abstract final class LudomusTheme {
       onSurface: c.texto,
       outline: c.borda,
       error: c.perigoAcao,
+      onError: Colors.white,
     );
 
     return base.copyWith(
@@ -145,8 +151,11 @@ abstract final class LudomusTheme {
         labelTextStyle: WidgetStateProperty.resolveWith(
           (estados) => TextStyle(
             fontFamily: familia,
-            fontSize: LmTokens.fontSizeSm * f,
+            // Os 4 nomes dividem a largura da tela: acima disso, "Conquistas" não cabe (a Lexend é mais larga).
+            fontSize: LmTokens.fontSizeSm * math.min(f, dislexia ? LmTokens.fontScaleGrande : LmTokens.fontScaleMaior),
             fontWeight: LmTokens.weightExtrabold,
+            decoration: c.altoContraste && estados.contains(WidgetState.selected) ? TextDecoration.underline : null,
+            decorationThickness: 2,
             color: estados.contains(WidgetState.selected) ? c.primariaEscura : c.textoSuave,
           ),
         ),

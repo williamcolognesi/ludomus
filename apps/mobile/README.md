@@ -68,11 +68,14 @@ Os tokens vêm de `packages/design-tokens/ludomus-design-tokens.json`. Quando o 
 dart run tool/gerar_tokens.dart
 ```
 
-## Fonte Nunito
+## Fontes
 
 A Nunito vai dentro do app (`assets/fonts/Nunito.ttf`), então funciona sem internet. É a fonte variável do
 [Google Fonts](https://github.com/google/fonts/tree/main/ofl/nunito): um arquivo só, com todos os pesos.
 A licença (SIL Open Font License) está em `assets/fonts/OFL.txt` e precisa ir junto.
+
+As outras duas opções da Acessibilidade também vão no app, cada uma com a sua licença: Atkinson Hyperlegible
+(leitura facilitada; só existe em Regular e Bold) e Lexend (para dislexia).
 
 ## Testes
 
