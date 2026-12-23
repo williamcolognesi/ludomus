@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Meu dia, até 10 anos · dia livre com missão de antes</title>
+<title>Meu dia, até 10 anos · só a missão de uma vez só, sem pressa</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -90,7 +90,7 @@ a{color:#3d7a2e}a:hover{color:#2c5a21}
 <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="{{starFill}}" stroke="{{starStroke}}" stroke-width="1.5" stroke-linejoin="round" d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.9l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9z"/></svg>
 </div>
 </sc-if>
-<sc-if value="{{antesFeita}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 10px; font-size: 13px; font-weight: 800; color: #3d7a2e">Uhuul! Você ganhou a estrela do dia!</div></sc-if>
+<sc-if value="{{antesPend}}" hint-placeholder-val="{{ true }}"><div style="margin-top: 10px; font-size: 13px; font-weight: 800; color: #3d7a2e">Faça quando puder: ela vale a estrela do dia.</div></sc-if><sc-if value="{{antesFeita}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 10px; font-size: 13px; font-weight: 800; color: #3d7a2e">Uhuul! Você ganhou a estrela do dia!</div></sc-if>
 </div>
 
 <sc-if value="{{temChefe}}" hint-placeholder-val="{{ true }}">
@@ -178,24 +178,17 @@ a{color:#3d7a2e}a:hover{color:#2c5a21}
 </sc-if>
 
 </sc-if>
-<sc-if value="{{diaVazio}}" hint-placeholder-val="{{ false }}">
-<section role="status" style="margin: 12px 20px 0; background: #fff; border: 2px dashed #efe7da; border-radius: 22px; padding: 14px 16px; text-align: center">
-<div style="width: 56px; height: 56px; margin: 0 auto; border-radius: 50%; background: #e8f5e1; display: grid; place-items: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#3d7a2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></div>
-<h2 style="margin: 10px 0 4px; font-size: 18px; font-weight: 800">Hoje é dia livre!</h2>
-<p style="margin: 0; font-size: 14px; font-weight: 600; color: #6f6760; line-height: 1.45">Seu Guardião não colocou missões para hoje. Aproveite para brincar e descansar.</p>
-<button onClick="{{openSheet}}" style="margin-top: 10px; height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid #efe7da; background: #fff; color: #3d7a2e; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">Sugerir uma missão</button>
-</section>
-</sc-if>
+
 <sc-if value="{{diaVazio}}" hint-placeholder-val="{{ false }}">
 <section aria-labelledby="antes-t" style="margin: 12px 20px 0; background: #fff; border: 1px solid #efe7da; border-radius: 22px; padding: 14px 16px">
 <div style="display: flex; gap: 12px; align-items: center">
 <span style="width: 48px; height: 48px; flex: none; border-radius: 14px; background: #e8f5e1; color: #3d7a2e; display: grid; place-items: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-9M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 15c0-3-2.5-5-6-5 0 3 2.5 5 6 5z"/></svg></span>
-<div style="min-width: 0"><span style="display: inline-block; font-size: 12px; font-weight: 800; color: #8a5d00; background: #fff6dc; border-radius: 999px; padding: 2px 9px">Ficou de antes</span>
+<div style="min-width: 0"><span style="display: inline-block; font-size: 12px; font-weight: 800; color: #8a5d00; background: #fff6dc; border-radius: 999px; padding: 2px 9px">Quando puder</span>
 <h2 id="antes-t" style="margin: 4px 0 0; font-size: 17px; font-weight: 800">Plantar uma muda de feijão</h2>
 <div style="font-size: 13px; font-weight: 700; color: #6f6760">Com foto · 10 moedas</div></div>
 </div>
 <sc-if value="{{antesPend}}" hint-placeholder-val="{{ true }}">
-<p style="margin: 10px 0 0; font-size: 13px; font-weight: 700; color: #6f6760; line-height: 1.45">Sem pressa. Se fizer hoje, ganha a estrela do dia.</p>
+<p style="margin: 10px 0 0; font-size: 13px; font-weight: 700; color: #6f6760; line-height: 1.45">Sem pressa: ela fica aqui até você fazer.</p>
 <button onClick="{{fazerAntes}}" style="margin-top: 12px; width: 100%; height: 48px; border-radius: 999px; border: none; background: #38842a; color: #fff; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer">Terminei e mandar foto</button>
 </sc-if>
 <sc-if value="{{antesFeita}}" hint-placeholder-val="{{ false }}">
@@ -468,7 +461,7 @@ class Component extends DCLogic {
       .concat(EVENTS.filter(e => e.per === per).map(e => ({ title: e.title, d: ICONS.school, note: e.when, bg: '#fff6dc', dot: '#f2a900', icColor: '#8a5d00', strike: 'none' })));
     const tl = { pers, now, choices, rest, noRest: rest.length === 0, nowAria: 'Atividade em destaque', listAria: 'Resto da ' + PER[per].toLowerCase() };
     const segs = Array.from({ length: meta }, (_, i) => i).map(i => ({ bg: i < count ? '#ffc93c' : (i < meta ? '#ffffff' : '#f2faee') }));
-    const msg = this.props.diaVazio ? 'Hoje é dia livre! Bora brincar?' : got ? 'Uhuul! Você ganhou a estrela do dia!' : (falta === 1 ? 'Só mais 1 missão e a estrela é sua!' : 'Faltam ' + falta + ' missões para a estrela do dia.');
+    const msg = this.props.diaVazio ? 'Hoje tem só uma missão, sem pressa. Bora?' : got ? 'Uhuul! Você ganhou a estrela do dia!' : (falta === 1 ? 'Só mais 1 missão e a estrela é sua!' : 'Faltam ' + falta + ' missões para a estrela do dia.');
     const NEWS = [{"t": "Sua ideia virou missão!", "s": "“Ajudar a fazer o bolo” vai aparecer no sábado à tarde. Quem aprovou foi a Mãe.", "when": "hoje", "k": "ok", "link": "Ideias.dc.html", "linkTxt": "Minhas ideias"}, {"t": "Missão confirmada", "s": "Arrumar a cama · +10 moedas.", "when": "hoje", "k": "ok"}, {"t": "Pedido entregue", "s": "Escolher o desenho da noite. Aproveite!", "when": "hoje", "k": "loja", "link": "Loja.dc.html", "linkTxt": "Loja"}, {"t": "Missão para revisar", "s": "Recado da Mãe: “Faltou dobrar o cobertor.” Você não perdeu nada.", "when": "ontem", "k": "rev"}];
     const NK = { ok: ['#5bb34a', '#f2faee', 'M5 12.5l4.5 4.5L19 7.5'], loja: ['#f2a900', '#fff6dc', 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2'], volta: ['#3d7ccf', '#eef5fd', 'M4 12a8 8 0 1 0 3-6.2M4 4v4h4'], rev: ['#e08a2e', '#ffeede', 'M12 8v5M12 16.5v.5M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'] };
     const newsSeen = !!st.newsSeen;
