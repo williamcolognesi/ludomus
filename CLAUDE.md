@@ -61,6 +61,7 @@ docs/                 documento da equipe (.md e .pdf), protótipo de telas (doc
 4. **Componentes antes das telas**, todos a partir dos tokens de `packages/design-tokens`. Uma tela com vários estados é
    um componente só com estados, nunca uma cópia por estado.
    **Contraste:** texto sobre cor usa `cores.acao` + `cores.sobreAcao` (4,5:1 ou mais); `primaria` do Faísca (#5bb34a) é só para barras, ícones e bordas. Temas escuro e alto contraste, as 3 fontes e os 4 tamanhos de letra vêm de `LudomusTheme.para(faixa, prefs: ...)`.
+   **Sem valor fixo:** toda cor, tamanho de letra, raio e espaço vem de `LmTokens` ou de `context.cores`, nunca um valor fixo. Heróis, moeda, estrela e baú são arquivos SVG, não montados com tokens.
 5. Flutter: Riverpod para estado e injeção, modelos com `freezed`. Next.js: Server Components para leitura,
    TanStack Query no cliente, tipos gerados com `supabase gen types`.
 
