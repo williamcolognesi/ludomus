@@ -54,7 +54,7 @@ Vocabulário
 Guilda = a família no app. Guardião = quem cuida dos jogadores. Jogador = criança ou adolescente de 6 a 18 anos. Missão = tarefa da rotina. Faixas: até 10 anos (Faísca) e 11+ (Brasa).
 
 Pontos
-• Estrela do dia: 75% das missões do dia, arredondando, mínimo 1. Regra fixa. Conta quando a missão é feita ou enviada, sem esperar o Guardião. Estrelas compram acessórios do herói.
+• Estrela do dia: 75% das missões do dia, arredondando, mínimo 1. Regra fixa. Conta quando a missão é feita ou enviada, sem esperar o Guardião. Missão de uma vez só entra no total só no dia marcado; depois é extra (feita, ajuda; não feita, não pesa). Estrelas compram acessórios do herói.
 • Moedas e XP: entram quando a missão é aprovada; moedas compram recompensas da loja.
 • XP: pela dificuldade (10, 15, 20, 25), nunca diminui.
 • Autonomia: missão dominada continua dando XP e para de dar moedas.
