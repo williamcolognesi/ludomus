@@ -10,8 +10,19 @@ import 'dart:io';
 const _entrada = '../../packages/design-tokens/ludomus-design-tokens.json';
 const _saida = 'lib/core/ui/tokens/ludomus_tokens.g.dart';
 
-/// Grupos de cor usados no app (o tema `web` é só do painel).
-const _gruposDeCor = ['kid', 'teen', 'neutral', 'reward', 'status', 'achievement', 'avatar', 'illustration', 'hero'];
+/// Grupos de cor usados no app. Do `web`, o app usa o roxo da marca nas telas do Guardião.
+const _gruposDeCor = [
+  'kid',
+  'teen',
+  'web',
+  'neutral',
+  'reward',
+  'status',
+  'achievement',
+  'avatar',
+  'illustration',
+  'hero',
+];
 
 void main() {
   final json = jsonDecode(File(_entrada).readAsStringSync()) as Map<String, dynamic>;
