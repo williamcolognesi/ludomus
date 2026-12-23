@@ -138,7 +138,7 @@ class Component extends DCLogic {
     const pv = { ...C, name: sel, fofo, radical: !fofo, ff: FF[p.font], fs: Math.round(15 * SZ[p.size][1] * 10) / 10,
       ls: p.font === 'dislexia' ? '.04em' : '0', ws: p.font === 'dislexia' ? '.12em' : '0',
       full: !isSimple, simple: isSimple, pad: isSimple ? '20px 16px' : '14px', btnH: isSimple ? '3.6em' : '2.8em',
-      anim: p.motion ? 'none' : 'bob 2.4s ease-in-out infinite',
+      anim: p.motion ? 'none' : 'bob 2.4s ease-in-out 2',
       soundIcon: p.sound ? '🔊' : '🔇', soundTxt: p.sound ? 'Sons do app ligados' : 'Sons do app desligados' };
     const kids = ['Lia', 'Theo'].map(n => ({ name: n, on: sel === n, bg: sel === n ? '#6a52c4' : 'transparent', color: sel === n ? '#fff' : '#22202e', pick: () => this.setState({ sel: n, savedMsg: '' }) }));
     return {
