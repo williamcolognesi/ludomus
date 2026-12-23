@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../erros/falha.dart';
@@ -34,13 +35,23 @@ class JogadorAtivo {
 /// O passe vale 1 hora. Com o app aberto, é renovado antes de vencer; ao sair da
 /// tela, é renovado uma última vez. Assim, o app só pede a senha de novo depois
 /// de 1 hora fechado.
+///
+/// No celular da família, o jogador também sai sozinho depois de 5 minutos sem toque,
+/// com o app aberto ou fechado. O que ele já fez fica guardado fora da sessão.
 class SessaoJogadorNotifier extends Notifier<JogadorAtivo?> {
   static const _chave = 'sessao_jogador';
   static const _folga = Duration(minutes: 10);
   static const _tentarDeNovo = Duration(minutes: 1);
 
+  /// Quanto tempo o jogador pode ficar parado no celular da família.
+  static const limiteParado = Duration(minutes: 5);
+
   Passe? _passe;
   Timer? _relogio;
+
+  bool _celularDaFamilia = true;
+  DateTime _ultimoToque = clock.now();
+  Timer? _vigia;
 
   Cofre get _cofre => ref.read(cofreProvider);
 
@@ -49,7 +60,10 @@ class SessaoJogadorNotifier extends Notifier<JogadorAtivo?> {
 
   @override
   JogadorAtivo? build() {
-    ref.onDispose(() => _relogio?.cancel());
+    ref.onDispose(() {
+      _relogio?.cancel();
+      _vigia?.cancel();
+    });
     return null;
   }
 
@@ -60,8 +74,12 @@ class SessaoJogadorNotifier extends Notifier<JogadorAtivo?> {
     try {
       final j = jsonDecode(texto) as Map<String, dynamic>;
       final passe = Passe.deJson(j['passe'] as Map<String, dynamic>);
-      if (ref.read(aparelhoProvider) == null || passe.venceu(DateTime.now())) return await _apagar();
+      if (ref.read(aparelhoProvider) == null || passe.venceu(clock.now())) return await _apagar();
       _passe = passe;
+      _celularDaFamilia = j['celular_da_familia'] as bool? ?? true;
+      _ultimoToque = DateTime.fromMillisecondsSinceEpoch(j['ultimo_toque'] as int? ?? 0);
+      // Sem esperar o servidor: o app precisa abrir.
+      if (_parado) return unawaited(sair());
       state = JogadorAtivo(
         id: j['id'] as String,
         nome: j['nome'] as String,
@@ -69,6 +87,7 @@ class SessaoJogadorNotifier extends Notifier<JogadorAtivo?> {
         preferencias: Preferencias.deJson(j['preferencias']),
       );
       _agendar();
+      _vigiar();
       // Sem esperar: o app abre com as últimas preferências e ajusta se o painel mudou.
       unawaited(_atualizarPreferencias());
     } catch (_) {
@@ -76,13 +95,35 @@ class SessaoJogadorNotifier extends Notifier<JogadorAtivo?> {
     }
   }
 
-  Future<void> entrar(JogadorAtivo jogador, Passe passe) async {
+  Future<void> entrar(JogadorAtivo jogador, Passe passe, {bool celularDaFamilia = true}) async {
     _passe = passe;
+    _celularDaFamilia = celularDaFamilia;
+    _ultimoToque = clock.now();
     await _guardar(jogador, passe);
     state = jogador;
     _agendar();
+    _vigiar();
     // A lista de "Quem vai jogar?" pode estar aberta há tempo.
     unawaited(_atualizarPreferencias());
+  }
+
+  /// O jogador usou o app: os 5 minutos do celular da família contam daqui.
+  void tocou() => _ultimoToque = clock.now();
+
+  /// `abs`: se o relógio do celular mudou para trás, pede a senha em vez de nunca sair.
+  bool get _parado => _celularDaFamilia && clock.now().difference(_ultimoToque).abs() >= limiteParado;
+
+  /// Confere quando os 5 minutos do último toque passam, sem criar um relógio a cada toque.
+  void _vigiar() {
+    _vigia?.cancel();
+    if (state == null || !_celularDaFamilia) return;
+    _vigia = Timer(limiteParado - clock.now().difference(_ultimoToque), () {
+      if (_parado) {
+        unawaited(sair());
+      } else {
+        _vigiar();
+      }
+    });
   }
 
   /// Sai na hora neste celular e avisa o servidor; sem internet, a sessão vence sozinha.
@@ -98,6 +139,11 @@ class SessaoJogadorNotifier extends Notifier<JogadorAtivo?> {
   /// O app saiu da tela: a 1 hora passa a contar daqui.
   Future<void> pausar() async {
     _relogio?.cancel();
+    final jogador = state;
+    final passe = _passe;
+    if (jogador == null || passe == null) return;
+    // Guarda o último toque mesmo sem internet: o sistema pode fechar o app.
+    await _guardar(jogador, passe);
     await _renovar();
   }
 
@@ -105,7 +151,9 @@ class SessaoJogadorNotifier extends Notifier<JogadorAtivo?> {
   Future<void> voltar() async {
     final passe = _passe;
     if (passe == null) return;
-    if (passe.venceu(DateTime.now())) return _apagar();
+    if (_parado) return sair();
+    if (passe.venceu(clock.now())) return _apagar();
+    _vigiar();
     await _renovar();
     _agendar();
     await _atualizarPreferencias();
@@ -130,7 +178,7 @@ class SessaoJogadorNotifier extends Notifier<JogadorAtivo?> {
     _relogio?.cancel();
     final passe = _passe;
     if (passe == null) return;
-    final falta = espera ?? passe.expiraEm.difference(DateTime.now()) - _folga;
+    final falta = espera ?? passe.expiraEm.difference(clock.now()) - _folga;
     _relogio = Timer(falta.isNegative ? Duration.zero : falta, () async {
       final renovou = await _renovar();
       if (ref.mounted) _agendar(renovou ? null : _tentarDeNovo);
@@ -165,11 +213,14 @@ class SessaoJogadorNotifier extends Notifier<JogadorAtivo?> {
       'faixa': j.faixa.name,
       'preferencias': j.preferencias.paraJson(),
       'passe': passe.paraJson(),
+      'celular_da_familia': _celularDaFamilia,
+      'ultimo_toque': _ultimoToque.millisecondsSinceEpoch,
     }),
   );
 
   Future<void> _apagar() async {
     _relogio?.cancel();
+    _vigia?.cancel();
     _passe = null;
     state = null;
     await _cofre.apagar(_chave);

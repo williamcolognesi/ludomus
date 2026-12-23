@@ -4,6 +4,12 @@ import '../../../../core/sessao/preferencias.dart';
 /// Como o jogador entra: 3 figuras (até 10 anos) ou PIN de 4 números (11+).
 enum ModoDeEntrada { figuras, pin }
 
+/// De quem é este celular. O código do painel liga o celular à guilda, sem dizer o jogador:
+/// com um jogador só, o celular é dele; com dois ou mais, é da família.
+extension DonoDoCelular on List<JogadorDoAparelho> {
+  JogadorDoAparelho? get dono => length == 1 ? single : null;
+}
+
 /// Um cartão de "Quem vai jogar?".
 class JogadorDoAparelho {
   const JogadorDoAparelho({

@@ -6,6 +6,7 @@ import '../../../../core/router/rotas.dart';
 import '../../../../core/sessao/aparelho.dart';
 import '../../../../core/sessao/faixa.dart';
 import '../../../../core/ui/components/componentes.dart';
+import '../../domain/entidades/jogador_do_aparelho.dart';
 import '../entrada_providers.dart';
 import '../widgets/pagina_de_entrada.dart';
 
@@ -17,10 +18,10 @@ class CelularConectadoPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final guilda = comPalavraGuilda(ref.watch(aparelhoProvider)?.guildaNome ?? '');
     final jogadores = ref.watch(jogadoresProvider).value ?? const [];
-    // O código liga o celular à guilda; com um jogador só, o celular é dele.
-    final dono = jogadores.length == 1 ? 'de ${jogadores.first.nome}' : 'da $guilda';
+    final jogador = jogadores.dono;
+    final dono = jogador != null ? 'de ${jogador.nome}' : 'da $guilda';
     return PaginaDeEntrada(
-      faixa: jogadores.length == 1 ? jogadores.first.faixa : Faixa.kid,
+      faixa: jogador?.faixa ?? Faixa.kid,
       filhos: [
         const SizedBox(height: LmTokens.space9),
         const Center(child: LmRostoHeroi(faixa: Faixa.kid, tamanho: 140)),

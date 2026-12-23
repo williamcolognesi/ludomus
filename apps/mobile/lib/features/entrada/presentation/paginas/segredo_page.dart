@@ -50,13 +50,9 @@ class _SegredoPageState extends ConsumerState<SegredoPage> {
       await ref
           .read(sessaoJogadorProvider.notifier)
           .entrar(
-            JogadorAtivo(
-              id: jogador.id,
-              nome: jogador.nome,
-              faixa: jogador.faixa,
-              preferencias: jogador.preferencias,
-            ),
+            JogadorAtivo(id: jogador.id, nome: jogador.nome, faixa: jogador.faixa, preferencias: jogador.preferencias),
             passe,
+            celularDaFamilia: ref.read(jogadoresProvider).value?.dono == null,
           );
     } on Falha catch (f) {
       if (f.aparelhoInvalido) await ref.read(aparelhoProvider.notifier).esquecer();

@@ -1,3 +1,5 @@
+import 'package:clock/clock.dart';
+
 import '../../../core/erros/falha.dart';
 import '../../../core/sessao/aparelho.dart';
 import '../../../core/sessao/faixa.dart';
@@ -54,7 +56,7 @@ class EntradaRepositoryFake implements EntradaRepository {
     return Passe(
       accessToken: 'exemplo',
       sessaoId: 'exemplo',
-      expiraEm: DateTime.now().toUtc().add(const Duration(hours: 1)),
+      expiraEm: clock.now().toUtc().add(const Duration(hours: 1)),
     );
   }
 }

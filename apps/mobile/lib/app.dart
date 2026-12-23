@@ -1,4 +1,8 @@
+import 'dart:ui' show SemanticsActionEvent;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show SemanticsBinding;
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/router/app_router.dart';
@@ -22,10 +26,24 @@ class _LudomusAppState extends ConsumerState<LudomusApp> {
       onPause: () => ref.read(sessaoJogadorProvider.notifier).pausar(),
       onResume: () => ref.read(sessaoJogadorProvider.notifier).voltar(),
     );
+    // Leitor de tela e teclado também são uso, mas não chegam como toque.
+    SemanticsBinding.instance.addSemanticsActionListener(_usouLeitorDeTela);
+    HardwareKeyboard.instance.addHandler(_usouTeclado);
+  }
+
+  void _tocou([_]) => ref.read(sessaoJogadorProvider.notifier).tocou();
+
+  void _usouLeitorDeTela(SemanticsActionEvent _) => _tocou();
+
+  bool _usouTeclado(KeyEvent _) {
+    _tocou();
+    return false;
   }
 
   @override
   void dispose() {
+    SemanticsBinding.instance.removeSemanticsActionListener(_usouLeitorDeTela);
+    HardwareKeyboard.instance.removeHandler(_usouTeclado);
     _ciclo.dispose();
     super.dispose();
   }
@@ -44,7 +62,12 @@ class _LudomusAppState extends ConsumerState<LudomusApp> {
         final midia = MediaQuery.of(context);
         return MediaQuery(
           data: midia.copyWith(disableAnimations: midia.disableAnimations || prefs.menosMovimento),
-          child: filho!,
+          child: Listener(
+            behavior: HitTestBehavior.translucent,
+            onPointerDown: _tocou,
+            onPointerUp: _tocou,
+            child: filho!,
+          ),
         );
       },
     );

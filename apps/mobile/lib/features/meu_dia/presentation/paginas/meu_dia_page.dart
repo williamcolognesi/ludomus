@@ -28,8 +28,6 @@ class MeuDiaPage extends ConsumerStatefulWidget {
 }
 
 class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
-  /// A aba escolhida. Nula até o dia abrir: aí vale o primeiro período com missão para fazer.
-  Periodo? _periodo;
   bool _ocupado = false;
 
   static Periodo _periodoAgora() {
@@ -145,12 +143,18 @@ class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
     }
 
     // Fixa a aba na primeira vez: terminar a última missão da manhã não troca de aba sozinho.
-    final periodo = _periodo ??= dia.periodoPendente ?? _periodoAgora();
+    final abasEscolhidas = ref.read(abasEscolhidasProvider);
+    final chave = (dia.jogadorId, DateUtils.dateOnly(dia.data));
+    final periodo = abasEscolhidas[chave] ??= dia.periodoPendente ?? _periodoAgora();
     final doPeriodo = dia.doPeriodo(periodo);
     final atual = doPeriodo.where((m) => m.pendente).firstOrNull;
     final resto = doPeriodo.where((m) => m != atual).toList();
     final ajuda = dia.ajuda?.missaoId == atual?.id ? dia.ajuda : null;
-    final abas = PeriodosTabs(dia: dia, selecionado: periodo, aoSelecionar: (p) => setState(() => _periodo = p));
+    final abas = PeriodosTabs(
+      dia: dia,
+      selecionado: periodo,
+      aoSelecionar: (p) => setState(() => abasEscolhidas[chave] = p),
+    );
     final mais = BotaoMais(aoEscolher: _emBreve);
 
     return [

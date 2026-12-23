@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -55,7 +56,7 @@ class SessaoRemotaFake implements SessaoRemota {
   Future<Passe> renovar({required String tokenDoAparelho, required Passe passe}) async => Passe(
     accessToken: passe.accessToken,
     sessaoId: passe.sessaoId,
-    expiraEm: DateTime.now().toUtc().add(const Duration(hours: 1)),
+    expiraEm: clock.now().toUtc().add(const Duration(hours: 1)),
   );
 
   @override

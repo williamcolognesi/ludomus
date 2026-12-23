@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludomus/core/erros/falha.dart';
@@ -36,7 +37,7 @@ class _Remota implements SessaoRemota {
 }
 
 Passe _passe(Duration validade, {String token = 'antigo'}) =>
-    Passe(accessToken: token, sessaoId: 's1', expiraEm: DateTime.now().toUtc().add(validade));
+    Passe(accessToken: token, sessaoId: 's1', expiraEm: clock.now().toUtc().add(validade));
 
 const _lia = JogadorAtivo(id: 'lia', nome: 'Lia', faixa: Faixa.kid);
 const _aparelho = Aparelho(id: 'a', token: 't', guildaId: 'g', guildaNome: 'Guilda Souza');
@@ -58,10 +59,10 @@ void main() {
     remota = _Remota();
   });
 
-  Future<ProviderContainer> comLia(Duration validade) async {
+  Future<ProviderContainer> comLia(Duration validade, {bool celularDaFamilia = true}) async {
     final c = abrir();
     await c.read(aparelhoProvider.notifier).conectar(_aparelho);
-    await c.read(sessaoJogadorProvider.notifier).entrar(_lia, _passe(validade));
+    await c.read(sessaoJogadorProvider.notifier).entrar(_lia, _passe(validade), celularDaFamilia: celularDaFamilia);
     return c;
   }
 
@@ -159,5 +160,67 @@ void main() {
     expect(c.read(sessaoJogadorProvider), isNull);
     expect(cofre.dados.keys, ['aparelho']);
     expect(remota.encerradas, ['s1']);
+  });
+
+  /// Faz de conta que é mais tarde.
+  Future<T> depoisDe<T>(Duration tempo, Future<T> Function() fazer) {
+    final hora = clock.now().add(tempo);
+    return withClock(Clock(() => hora), fazer);
+  }
+
+  group('Celular da família: 5 minutos sem toque', () {
+    test('fechado por menos tempo, o jogador continua', () async {
+      final c = await comLia(const Duration(hours: 1));
+      await c.read(sessaoJogadorProvider.notifier).pausar();
+      final novo = await depoisDe(const Duration(minutes: 4, seconds: 50), reabrir);
+      expect(novo.read(sessaoJogadorProvider)?.nome, 'Lia');
+    });
+
+    test('fechado por 5 minutos, abre sem jogador e avisa o servidor', () async {
+      final c = await comLia(const Duration(hours: 1));
+      await c.read(sessaoJogadorProvider.notifier).pausar();
+      final novo = await depoisDe(const Duration(minutes: 5), reabrir);
+      expect(novo.read(sessaoJogadorProvider), isNull);
+      expect(novo.read(aparelhoProvider), isNotNull);
+      await pumpEventQueue();
+      expect(cofre.dados.keys, ['aparelho']);
+      expect(remota.encerradas, ['s1']);
+    });
+
+    test('em segundo plano por 5 minutos, sai ao voltar', () async {
+      final c = await comLia(const Duration(hours: 1));
+      final sessao = c.read(sessaoJogadorProvider.notifier);
+      await sessao.pausar();
+      await depoisDe(const Duration(minutes: 5), sessao.voltar);
+      expect(c.read(sessaoJogadorProvider), isNull);
+    });
+
+    test('o último toque fica guardado mesmo sem internet', () async {
+      final c = await comLia(const Duration(hours: 1));
+      final sessao = c.read(sessaoJogadorProvider.notifier);
+      remota.falha = const Falha.semInternet();
+      await depoisDe(const Duration(minutes: 4), () async {
+        sessao.tocou();
+        await sessao.pausar();
+      });
+      final novo = await depoisDe(const Duration(minutes: 8), reabrir);
+      expect(novo.read(sessaoJogadorProvider)?.nome, 'Lia');
+    });
+  });
+
+  group('Celular do jogador: 1 hora fechado', () {
+    test('com menos de 1 hora, não pede a senha', () async {
+      final c = await comLia(const Duration(minutes: 20), celularDaFamilia: false);
+      await c.read(sessaoJogadorProvider.notifier).pausar();
+      final novo = await depoisDe(const Duration(minutes: 59), reabrir);
+      expect(novo.read(sessaoJogadorProvider)?.nome, 'Lia');
+    });
+
+    test('com 1 hora, pede a senha de novo', () async {
+      final c = await comLia(const Duration(minutes: 20), celularDaFamilia: false);
+      await c.read(sessaoJogadorProvider.notifier).pausar();
+      final novo = await depoisDe(const Duration(hours: 1), reabrir);
+      expect(novo.read(sessaoJogadorProvider), isNull);
+    });
   });
 }
