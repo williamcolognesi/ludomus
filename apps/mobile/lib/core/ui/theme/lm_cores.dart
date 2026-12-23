@@ -63,6 +63,12 @@ class LmCores extends ThemeExtension<LmCores> {
 
   /// 1 nos temas normais, 2 no alto contraste.
   final double larguraBorda;
+
+  /// No alto contraste, fundos suaves são iguais à superfície: o que separa é a borda.
+  bool get altoContraste => larguraBorda >= 2;
+
+  /// Borda de avisos e etiquetas; só aparece no alto contraste.
+  Border? get bordaDeContraste => altoContraste ? Border.all(color: borda, width: larguraBorda) : null;
   final Color estrela;
   final Color moeda;
   final Color moedaEscura;
@@ -136,7 +142,15 @@ class LmCores extends ThemeExtension<LmCores> {
     larguraBorda: LmTokens.darkKidBorderWidth,
     textoPerigo: LmTokens.darkKidDangerText,
     textoAviso: LmTokens.darkKidWarningText,
-    textoSucesso: LmTokens.darkKidAccentText,
+    textoSucesso: LmTokens.darkKidSuccessText,
+    textoOuro: LmTokens.darkKidGoldText,
+    ouroSuave: LmTokens.darkKidGoldSoft,
+    ouroMaisSuave: LmTokens.darkKidGoldSoft,
+    perigoSuave: LmTokens.darkKidDangerSoft,
+    sucessoSuave: LmTokens.darkKidSuccessSoft,
+    avisoSuave: LmTokens.darkKidWarningSoft,
+    info: LmTokens.darkKidInfoText,
+    infoSuave: LmTokens.darkKidInfoSoft,
   );
 
   /// Tema escuro do Brasa.
@@ -158,7 +172,15 @@ class LmCores extends ThemeExtension<LmCores> {
     larguraBorda: LmTokens.darkTeenBorderWidth,
     textoPerigo: LmTokens.darkTeenDangerText,
     textoAviso: LmTokens.darkTeenWarningText,
-    textoSucesso: LmTokens.darkKidAccentText,
+    textoSucesso: LmTokens.darkTeenSuccessText,
+    textoOuro: LmTokens.darkTeenGoldText,
+    ouroSuave: LmTokens.darkTeenGoldSoft,
+    ouroMaisSuave: LmTokens.darkTeenGoldSoft,
+    perigoSuave: LmTokens.darkTeenDangerSoft,
+    sucessoSuave: LmTokens.darkTeenSuccessSoft,
+    avisoSuave: LmTokens.darkTeenWarningSoft,
+    info: LmTokens.darkTeenInfoText,
+    infoSuave: LmTokens.darkTeenInfoSoft,
   );
 
   /// Alto contraste claro (preto no branco). Igual nas duas faixas, só muda o herói.
@@ -180,7 +202,15 @@ class LmCores extends ThemeExtension<LmCores> {
         larguraBorda: LmTokens.highContrastLightBorderWidth,
         textoPerigo: LmTokens.highContrastLightDangerText,
         textoAviso: LmTokens.highContrastLightWarningText,
-        textoSucesso: LmTokens.highContrastLightText,
+        textoSucesso: LmTokens.highContrastLightSuccessText,
+        textoOuro: LmTokens.highContrastLightGoldText,
+        ouroSuave: LmTokens.highContrastLightGoldSoft,
+        ouroMaisSuave: LmTokens.highContrastLightGoldSoft,
+        perigoSuave: LmTokens.highContrastLightDangerSoft,
+        sucessoSuave: LmTokens.highContrastLightSuccessSoft,
+        avisoSuave: LmTokens.highContrastLightWarningSoft,
+        info: LmTokens.highContrastLightInfoText,
+        infoSuave: LmTokens.highContrastLightInfoSoft,
       );
 
   /// Alto contraste escuro (branco e amarelo no preto).
@@ -202,7 +232,15 @@ class LmCores extends ThemeExtension<LmCores> {
         larguraBorda: LmTokens.highContrastDarkBorderWidth,
         textoPerigo: LmTokens.highContrastDarkDangerText,
         textoAviso: LmTokens.highContrastDarkWarningText,
-        textoSucesso: LmTokens.highContrastDarkText,
+        textoSucesso: LmTokens.highContrastDarkSuccessText,
+        textoOuro: LmTokens.highContrastDarkGoldText,
+        ouroSuave: LmTokens.highContrastDarkGoldSoft,
+        ouroMaisSuave: LmTokens.highContrastDarkGoldSoft,
+        perigoSuave: LmTokens.highContrastDarkDangerSoft,
+        sucessoSuave: LmTokens.highContrastDarkSuccessSoft,
+        avisoSuave: LmTokens.highContrastDarkWarningSoft,
+        info: LmTokens.highContrastDarkInfoText,
+        infoSuave: LmTokens.highContrastDarkInfoSoft,
       );
 
   @override

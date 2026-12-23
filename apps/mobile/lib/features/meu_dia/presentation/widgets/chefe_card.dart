@@ -55,11 +55,12 @@ class ChefeCard extends StatelessWidget {
           Container(
             width: 52,
             height: 52,
-            decoration: BoxDecoration(color: c.ouroSuave, borderRadius: BorderRadius.circular(LmTokens.radiusLg)),
-            child: Icon(
-              chefe == null ? Icons.bedtime_outlined : Icons.shield_outlined,
-              color: c.textoOuro,
+            decoration: BoxDecoration(
+              color: c.ouroSuave,
+              borderRadius: BorderRadius.circular(LmTokens.radiusLg),
+              border: c.bordaDeContraste,
             ),
+            child: Icon(chefe == null ? Icons.bedtime_outlined : Icons.shield_outlined, color: c.textoOuro),
           ),
           const SizedBox(width: LmTokens.space6),
           Expanded(child: conteudo),

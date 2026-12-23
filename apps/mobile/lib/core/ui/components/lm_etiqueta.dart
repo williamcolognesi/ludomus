@@ -24,7 +24,11 @@ class LmEtiqueta extends StatelessWidget {
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: LmTokens.space4, vertical: LmTokens.space1),
-      decoration: BoxDecoration(color: fundo, borderRadius: BorderRadius.circular(LmTokens.radiusPill)),
+      decoration: BoxDecoration(
+        color: fundo,
+        borderRadius: BorderRadius.circular(LmTokens.radiusPill),
+        border: c.bordaDeContraste,
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -32,10 +36,7 @@ class LmEtiqueta extends StatelessWidget {
             Icon(icone, size: 14, color: tipo == LmEtiquetaTipo.moeda ? c.moedaEscura : frente),
             const SizedBox(width: LmTokens.space2),
           ],
-          Text(
-            texto,
-            style: TextStyle(fontSize: LmTokens.fontSizeSm, fontWeight: LmTokens.weightExtrabold, color: frente),
-          ),
+          Text(texto, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: frente)),
         ],
       ),
     );

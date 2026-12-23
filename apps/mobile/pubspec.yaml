@@ -65,11 +65,23 @@ flutter:
     - assets/ilustracoes/
     - assets/figuras/
     - assets/fonts/OFL.txt
+    - assets/fonts/OFL-AtkinsonHyperlegible.txt
+    - assets/fonts/OFL-Lexend.txt
   fonts:
     # Um arquivo só, com todos os pesos (fonte variável).
     - family: Nunito
       fonts:
         - asset: assets/fonts/Nunito.ttf
+    # Leitura facilitada (Acessibilidade).
+    - family: Atkinson Hyperlegible
+      fonts:
+        - asset: assets/fonts/AtkinsonHyperlegible-Regular.ttf
+        - asset: assets/fonts/AtkinsonHyperlegible-Bold.ttf
+          weight: 700
+    # Para dislexia (Acessibilidade), também variável.
+    - family: Lexend
+      fonts:
+        - asset: assets/fonts/Lexend.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

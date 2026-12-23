@@ -19,7 +19,11 @@ class AvisoDeErro extends StatelessWidget {
           : Container(
               margin: const EdgeInsets.only(top: LmTokens.space6),
               padding: const EdgeInsets.all(LmTokens.space6),
-              decoration: BoxDecoration(color: c.ouroSuave, borderRadius: BorderRadius.circular(LmTokens.radiusLg)),
+              decoration: BoxDecoration(
+                color: c.ouroSuave,
+                borderRadius: BorderRadius.circular(LmTokens.radiusLg),
+                border: c.bordaDeContraste,
+              ),
               child: Text(mensagem!, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleSmall),
             ),
     );

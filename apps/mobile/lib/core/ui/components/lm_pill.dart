@@ -25,17 +25,14 @@ class LmPill extends StatelessWidget {
         decoration: BoxDecoration(
           color: c.superficie,
           borderRadius: BorderRadius.circular(LmTokens.radiusPill),
-          border: Border.all(color: c.borda, width: 1.5),
+          border: Border.all(color: c.borda, width: c.altoContraste ? c.larguraBorda : 1.5),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icone, size: 18, color: corDoIcone ?? c.primaria),
             const SizedBox(width: LmTokens.space3),
-            Text(
-              texto,
-              style: Theme.of(context).textTheme.labelLarge,
-            ),
+            Text(texto, style: Theme.of(context).textTheme.labelLarge),
           ],
         ),
       ),

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../theme/lm_cores.dart';
@@ -11,7 +13,7 @@ class LmCard extends StatelessWidget {
     this.padding = const EdgeInsets.all(LmTokens.space7),
     this.cor,
     this.corDaBorda,
-    this.larguraDaBorda = 1.5,
+    this.larguraDaBorda,
     this.tracejada = false,
     this.aoTocar,
   });
@@ -20,7 +22,9 @@ class LmCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final Color? cor;
   final Color? corDaBorda;
-  final double larguraDaBorda;
+
+  /// Sem valor, usa a borda do tema (mais grossa no alto contraste).
+  final double? larguraDaBorda;
 
   /// Borda tracejada, usada em ações secundárias ("Ver o resto da manhã").
   /// Por enquanto desenha uma borda contínua mais clara.
@@ -35,7 +39,7 @@ class LmCard extends StatelessWidget {
       color: cor ?? (tracejada ? Colors.transparent : c.superficie),
       shape: RoundedRectangleBorder(
         borderRadius: raio,
-        side: BorderSide(color: corDaBorda ?? c.borda, width: larguraDaBorda),
+        side: BorderSide(color: corDaBorda ?? c.borda, width: math.max(larguraDaBorda ?? 1.5, c.larguraBorda)),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
