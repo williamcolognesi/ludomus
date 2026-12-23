@@ -4,6 +4,7 @@ import '../../../core/sessao/sessao_jogador.dart';
 import '../data/meu_dia_repository_fake.dart';
 import '../domain/casos_de_uso/casos_de_uso_meu_dia.dart';
 import '../domain/entidades/dia.dart';
+import '../domain/entidades/missao.dart';
 import '../domain/repositorios/meu_dia_repository.dart';
 
 /// Injeção da camada de dados. Quando a US-B03 sair, troque por
@@ -14,6 +15,10 @@ final carregarDiaProvider = Provider((ref) => CarregarDia(ref.watch(meuDiaReposi
 final concluirMissaoProvider = Provider((ref) => ConcluirMissao(ref.watch(meuDiaRepositoryProvider)));
 final pedirAjudaProvider = Provider((ref) => PedirAjuda(ref.watch(meuDiaRepositoryProvider)));
 final retomarMissaoProvider = Provider((ref) => RetomarMissao(ref.watch(meuDiaRepositoryProvider)));
+
+/// A aba (manhã, tarde ou noite) em que cada jogador estava no dia. Fica fora da tela para o
+/// jogador voltar à mesma missão quando o celular da família sai sozinho (US-E02).
+final abasEscolhidasProvider = Provider((ref) => <(String, DateTime), Periodo>{});
 
 /// Estado da tela Meu dia do jogador ativo.
 class MeuDiaNotifier extends AsyncNotifier<Dia> {
@@ -44,9 +49,11 @@ class MeuDiaNotifier extends AsyncNotifier<Dia> {
     if (id == null) return;
     final anterior = state;
     try {
-      state = AsyncData(await fazer(id));
+      final dia = await fazer(id);
+      // Enquanto esperava, o jogador pode ter saído ou outro ter entrado.
+      if (ref.mounted && _jogadorId == id) state = AsyncData(dia);
     } catch (e) {
-      state = anterior;
+      if (ref.mounted && _jogadorId == id) state = anterior;
       rethrow;
     }
   }

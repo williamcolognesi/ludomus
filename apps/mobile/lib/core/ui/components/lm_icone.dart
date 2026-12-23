@@ -29,6 +29,7 @@ enum LmIcones {
   brinquedos,
   planta,
   mochila,
+  casa,
 }
 
 /// Ícone de traço. Sem cor, usa a do `IconTheme`, como o `Icon` do Flutter.
