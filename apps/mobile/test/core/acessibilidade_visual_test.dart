@@ -51,6 +51,7 @@ class _SemNovidades extends MeuDiaRepositoryFake {
       estrela: d.estrela,
       missoes: d.missoes,
       chefe: d.chefe,
+      nivel: d.nivel,
     );
   }
 }
@@ -58,6 +59,15 @@ class _SemNovidades extends MeuDiaRepositoryFake {
 void main() {
   for (final faixa in Faixa.values) {
     for (final MapEntry(key: nome, value: prefs) in _temas.entries) {
+      test('barra do chefe e bolinhas da estrela com 3:1 ou mais: ${faixa.name}, $nome', () {
+        final c = LudomusTheme.para(faixa, prefs: prefs).extension<LmCores>()!;
+        // No alto contraste, o fundo da barra é a superfície.
+        expect(contraste(c.chefe, c.altoContraste ? c.superficie : c.chefeSuave), greaterThanOrEqualTo(3));
+        expect(contraste(c.textoChefe, c.superficie), greaterThanOrEqualTo(4.5));
+        // As bolinhas são só da versão até 10 anos.
+        if (faixa == Faixa.kid) expect(contraste(c.contornoBolinha, c.primariaSuave), greaterThanOrEqualTo(3));
+      });
+
       test('texto com 4,5:1 ou mais: ${faixa.name}, $nome', () {
         final c = LudomusTheme.para(faixa, prefs: prefs).extension<LmCores>()!;
         final pares = <String, (Color, Color)>{
