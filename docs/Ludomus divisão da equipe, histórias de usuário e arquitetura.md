@@ -544,7 +544,7 @@ Dev 5 faz as telas que o Guardião usa toda semana: planejar missões, confirmar
 
 **US-D08 · Acompanhamento** Como Guardião, quero ver a semana de cada jogador, para conversar sobre o progresso.
 
-- Tabela por dia (feitas/total, aguardando, para depois), filtro por jogador e troca de semana.
+- Tabela por dia (feitas/total, aguardando, não feitas), filtro por jogador e troca de semana. “Não feita” é a missão que se repete e encerrou sem ser feita, em cinza e sem X; a de uma vez só não entra aí: continua pendente, para depois, até o fechamento de domingo. A Visão geral usa os mesmos nomes.
 - Histórico de moedas com filtro (ganhos e trocas) e quem fez.
 - A semana sempre vai de segunda a domingo (a mesma do chefe e do fechamento). A coluna de hoje aparece como “Hoje, seg 14”; dias que ainda não chegaram mostram “—”. As setas trocam para as semanas anteriores.
 - O histórico de moedas segue a mesma semana escolhida nas setas (título “Histórico de moedas · 14 a 20 de dez”). Os filtros de jogador e de tipo continuam valendo dentro da semana.

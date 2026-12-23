@@ -61,7 +61,7 @@ Pontos
 • Nunca punir: nada é tirado; dia sem estrela fica neutro; sem ranking; sem sequência que zera.
 
 Missões
-• Estados: pendente → feita (conta na hora) ou aguardando → aprovada ou devolvida com recado. Não feita = “para depois”.
+• Estados: pendente → feita (conta na hora) ou aguardando → aprovada ou devolvida com recado. Não feita: a que se repete encerra no fim do dia como “não feita”, só no histórico do Guardião (sem X, nada é tirado) e volta no dia seguinte; a de uma vez só fica “para depois” até ser feita ou até o fechamento de domingo.
 • Devolvida: volta como “Para revisar” com o recado; nada é tirado. Missão que se repete só pode ser refeita no próprio dia; depois fica “devolvida” no histórico e o recado vira “Dica do Guardião” na próxima vez. Devolvida no dia seguinte não volta ao Meu dia.
 • Aprovar é definitivo: o “Desfazer” aparece só por 5 segundos no aviso, antes de chegar ao jogador. Sem estorno nem ajuste.
 • Comprovação: só marcar, foto, frase ou áudio. Foto e áudio vão sem localização, só o Guardião vê, e são apagados ao aprovar ou devolver.
