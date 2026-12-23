@@ -17,9 +17,6 @@ enum LmFonte {
 
   const LmFonte(this.familia);
   final String familia;
-
-  /// A Atkinson só tem Regular e Bold: com 600, o texto comum viraria negrito igual aos títulos.
-  FontWeight get pesoDoTexto => this == leituraFacil ? FontWeight.w400 : LmTokens.weightRegular;
 }
 
 /// Os 4 tamanhos de letra da Acessibilidade. Somam com a escala do sistema.
@@ -51,7 +48,12 @@ class LmPreferenciasVisuais {
 
 /// Tema do app. As duas faixas usam os mesmos componentes; muda só a cor.
 abstract final class LudomusTheme {
-  static ThemeData para(Faixa faixa, {LmPreferenciasVisuais prefs = const LmPreferenciasVisuais()}) {
+  /// `botoesGrandes`: telas de entrada, em que o protótipo usa botões com letra maior.
+  static ThemeData para(
+    Faixa faixa, {
+    LmPreferenciasVisuais prefs = const LmPreferenciasVisuais(),
+    bool botoesGrandes = false,
+  }) {
     final kid = faixa == Faixa.kid;
     final escuro = prefs.tema == LmTema.escuro;
     final contorno = kid ? LmTokens.heroFaiscaOutline : LmTokens.heroBrasaOutline;
@@ -65,10 +67,10 @@ abstract final class LudomusTheme {
     } else {
       cores = kid ? LmCores.kid : LmCores.teen;
     }
-    return _montar(cores, escuro ? Brightness.dark : Brightness.light, prefs);
+    return _montar(cores, escuro ? Brightness.dark : Brightness.light, prefs, botoesGrandes);
   }
 
-  static ThemeData _montar(LmCores c, Brightness brilho, LmPreferenciasVisuais prefs) {
+  static ThemeData _montar(LmCores c, Brightness brilho, LmPreferenciasVisuais prefs, bool botoesGrandes) {
     final familia = prefs.fonte.familia;
     final dislexia = prefs.fonte == LmFonte.dislexia;
     final base = ThemeData(
@@ -77,38 +79,50 @@ abstract final class LudomusTheme {
       fontFamily: familia,
     );
 
-    // Para dislexia: mais espaço entre letras e entre palavras, proporcional ao tamanho.
-    TextStyle? espacar(TextStyle? s) {
-      if (s == null || !dislexia) return s;
-      final tam = s.fontSize ?? LmTokens.fontSizeBase;
-      return s.copyWith(
-        letterSpacing: tam * LmTokens.dislexiaLetterSpacingEm,
-        wordSpacing: tam * LmTokens.dislexiaWordSpacingEm,
-      );
-    }
-
     final f = prefs.tamanho.fator;
-    final t0 = base.textTheme.apply(bodyColor: c.texto, displayColor: c.texto);
-    final t = t0.copyWith(
-      headlineSmall: espacar(t0.headlineSmall?.copyWith(fontSize: LmTokens.fontSize5xl * f, fontWeight: LmTokens.weightExtrabold)),
-      titleLarge: espacar(t0.titleLarge?.copyWith(fontSize: LmTokens.fontSize3xl * f, fontWeight: LmTokens.weightExtrabold)),
-      titleMedium: espacar(t0.titleMedium?.copyWith(fontSize: LmTokens.fontSize2xl * f, fontWeight: LmTokens.weightExtrabold)),
-      titleSmall: espacar(t0.titleSmall?.copyWith(fontSize: LmTokens.fontSizeLg * f, fontWeight: LmTokens.weightExtrabold)),
-      bodyLarge: espacar(t0.bodyLarge?.copyWith(fontSize: LmTokens.fontSizeLg * f, fontWeight: prefs.fonte.pesoDoTexto)),
-      bodyMedium: espacar(t0.bodyMedium?.copyWith(fontSize: LmTokens.fontSizeBase * f, fontWeight: prefs.fonte.pesoDoTexto)),
-      bodySmall: espacar(t0.bodySmall?.copyWith(
-        fontSize: LmTokens.fontSizeSm * f,
-        fontWeight: prefs.fonte.pesoDoTexto,
-        color: c.textoSuave,
-      )),
-      labelLarge: espacar(t0.labelLarge?.copyWith(fontSize: LmTokens.fontSizeLg * f, fontWeight: LmTokens.weightExtrabold)),
-      labelMedium: espacar(t0.labelMedium?.copyWith(fontSize: LmTokens.fontSizeSm * f, fontWeight: LmTokens.weightExtrabold)),
-    );
-    final botaoTexto = espacar(TextStyle(
+
+    // Escala medida no protótipo. Tamanho, peso, altura e espaço entre letras são todos
+    // definidos aqui: o que faltar vem do Material, que abre as letras e afina o texto.
+    TextStyle letra(double tamanho, FontWeight peso, double altura, {Color? cor}) => TextStyle(
       fontFamily: familia,
-      fontSize: LmTokens.fontSizeLg * f,
-      fontWeight: LmTokens.weightExtrabold,
-    ));
+      fontSize: tamanho * f,
+      fontWeight: peso,
+      height: altura,
+      // Para dislexia: mais espaço entre letras e palavras, proporcional ao tamanho.
+      letterSpacing: dislexia ? tamanho * f * LmTokens.dislexiaLetterSpacingEm : 0,
+      wordSpacing: dislexia ? tamanho * f * LmTokens.dislexiaWordSpacingEm : 0,
+      color: cor ?? c.texto,
+    );
+
+    const apoio = LmTokens.weightBold;
+    const forte = LmTokens.weightExtrabold;
+    const maximo = LmTokens.weightBlack;
+    // 34, 28, 24 e 17 são do protótipo e ainda não têm token.
+    final t = base.textTheme.copyWith(
+      displaySmall: letra(34, maximo, 1.2), // Ludomus
+      headlineLarge: letra(28, maximo, 1.2), // Quem vai jogar?
+      headlineMedium: letra(LmTokens.fontSize5xl, maximo, 1.2), // títulos da entrada
+      headlineSmall: letra(24, maximo, 1.2), // Oi, Lia!
+      titleLarge: letra(LmTokens.fontSize4xl, forte, 1.15), // Olá, Lia!
+      titleMedium: letra(LmTokens.fontSize2xl, forte, 1.2), // nome da missão
+      titleSmall: letra(LmTokens.fontSizeLg, forte, 1.35), // nome do chefe
+      bodyLarge: letra(LmTokens.fontSizeLg, apoio, 1.4),
+      bodyMedium: letra(LmTokens.fontSizeBase, apoio, 1.4),
+      bodySmall: letra(LmTokens.fontSizeSm, apoio, 1.35, cor: c.textoSuave),
+      labelLarge: letra(LmTokens.fontSizeBase, forte, 1.35),
+      labelMedium: letra(LmTokens.fontSizeSm, forte, 1.35),
+      labelSmall: letra(LmTokens.fontSizeXs, forte, 1.35),
+    );
+    // Sem cor: cada botão põe a sua.
+    TextStyle doBotao(double tamanho, FontWeight peso) => TextStyle(
+      fontFamily: familia,
+      fontSize: tamanho * f,
+      fontWeight: peso,
+      letterSpacing: dislexia ? tamanho * f * LmTokens.dislexiaLetterSpacingEm : 0,
+      wordSpacing: dislexia ? tamanho * f * LmTokens.dislexiaWordSpacingEm : 0,
+    );
+    final botaoPrincipal = botoesGrandes ? doBotao(17, maximo) : doBotao(LmTokens.fontSizeLg, forte);
+    final botaoSecundario = doBotao(botoesGrandes ? LmTokens.fontSizeXl : LmTokens.fontSizeBase, forte);
 
     final esquema = (brilho == Brightness.dark ? const ColorScheme.dark() : const ColorScheme.light()).copyWith(
       primary: c.acao,
@@ -132,7 +146,7 @@ abstract final class LudomusTheme {
           foregroundColor: c.sobreAcao,
           minimumSize: const Size(0, 52),
           shape: const StadiumBorder(),
-          textStyle: botaoTexto,
+          textStyle: botaoPrincipal,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -142,7 +156,7 @@ abstract final class LudomusTheme {
           minimumSize: const Size(0, 52),
           shape: const StadiumBorder(),
           side: BorderSide(color: c.borda, width: c.larguraBorda + 0.5),
-          textStyle: botaoTexto,
+          textStyle: botaoSecundario,
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
@@ -153,7 +167,8 @@ abstract final class LudomusTheme {
             fontFamily: familia,
             // Os 4 nomes dividem a largura da tela: acima disso, "Conquistas" não cabe (a Lexend é mais larga).
             fontSize: LmTokens.fontSizeSm * math.min(f, dislexia ? LmTokens.fontScaleGrande : LmTokens.fontScaleMaior),
-            fontWeight: LmTokens.weightExtrabold,
+            fontWeight: estados.contains(WidgetState.selected) ? forte : apoio,
+            letterSpacing: 0,
             decoration: c.altoContraste && estados.contains(WidgetState.selected) ? TextDecoration.underline : null,
             decorationThickness: 2,
             color: estados.contains(WidgetState.selected) ? c.primariaEscura : c.textoSuave,

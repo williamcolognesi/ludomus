@@ -24,7 +24,7 @@ class HeroiCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(textos.saudacao(dia.jogadorNome), style: Theme.of(context).textTheme.headlineSmall),
+          Text(textos.saudacao(dia.jogadorNome), style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: LmTokens.space6),
           Row(
             children: [
@@ -38,7 +38,7 @@ class HeroiCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(LmTokens.radiusXl),
                     border: c.bordaDeContraste,
                   ),
-                  child: Text(textos.balao(dia.estrela), style: Theme.of(context).textTheme.titleSmall),
+                  child: Text(textos.balao(dia.estrela), style: Theme.of(context).textTheme.bodyMedium),
                 ),
               ),
             ],

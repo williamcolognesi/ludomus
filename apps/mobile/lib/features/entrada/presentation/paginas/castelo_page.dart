@@ -47,16 +47,9 @@ class CasteloPage extends StatelessWidget {
                               const SizedBox(height: LmTokens.space8),
                               Semantics(
                                 header: true,
-                                child: Text(
-                                  'Ludomus',
-                                  style: t.headlineSmall?.copyWith(fontSize: 34, fontWeight: LmTokens.weightBlack),
-                                ),
+                                child: Text('Ludomus', style: t.displaySmall?.copyWith(letterSpacing: -0.5)),
                               ),
-                              Text(
-                                'Jogue junto, cresça do seu jeito',
-                                textAlign: TextAlign.center,
-                                style: t.titleSmall,
-                              ),
+                              Text('Jogue junto, cresça do seu jeito', textAlign: TextAlign.center, style: t.bodyLarge),
                               const Spacer(),
                               Padding(
                                 padding: const EdgeInsets.symmetric(vertical: LmTokens.space9),

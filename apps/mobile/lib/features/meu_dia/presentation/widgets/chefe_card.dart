@@ -38,7 +38,7 @@ class ChefeCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Chefe da semana · ${chefe.habilidade}', style: t.bodySmall),
-          Text(chefe.nome, style: t.titleMedium),
+          Text(chefe.nome, style: t.titleSmall),
           const SizedBox(height: LmTokens.space3),
           Semantics(
             label: 'Vida do chefe: ${chefe.vida} de ${chefe.vidaTotal}',

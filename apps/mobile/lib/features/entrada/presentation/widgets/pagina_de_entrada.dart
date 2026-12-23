@@ -27,7 +27,7 @@ class PaginaDeEntrada extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: LudomusTheme.para(faixa),
+      data: LudomusTheme.para(faixa, botoesGrandes: true),
       child: Builder(
         builder: (context) => Scaffold(
           body: SafeArea(

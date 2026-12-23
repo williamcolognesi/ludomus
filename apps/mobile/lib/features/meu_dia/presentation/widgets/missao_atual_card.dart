@@ -60,7 +60,7 @@ class MissaoAtualCard extends StatelessWidget {
                       'Agora · ${textos.periodo(periodo)}',
                       style: t.labelMedium?.copyWith(color: c.primariaEscura),
                     ),
-                    Text(missao.titulo, style: t.titleLarge),
+                    Text(missao.titulo, style: t.titleMedium),
                     Text(textos.detalhes(missao), style: t.bodySmall),
                     if (missao.contaParaChefe)
                       Padding(
@@ -96,6 +96,9 @@ class MissaoAtualCard extends StatelessWidget {
                 const SizedBox(width: LmTokens.space4),
                 OutlinedButton(
                   onPressed: ocupado ? null : aoJaFiz,
+                  style: OutlinedButton.styleFrom(
+                    textStyle: t.labelLarge?.apply(fontSizeFactor: LmTokens.fontSizeMd / LmTokens.fontSizeBase),
+                  ),
                   child: const Text('Já fiz'),
                 ),
               ],

@@ -74,7 +74,10 @@ class TecladoPin extends StatelessWidget {
       ),
       child: apagar
           ? const Icon(Icons.backspace_outlined, semanticLabel: 'Apagar')
-          : Text(tecla, style: Theme.of(context).textTheme.headlineSmall),
+          : Text(
+              tecla,
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: LmTokens.weightExtrabold),
+            ),
     );
   }
 }

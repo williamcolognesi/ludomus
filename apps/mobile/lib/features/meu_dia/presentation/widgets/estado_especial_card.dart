@@ -36,7 +36,7 @@ class EstadoEspecialCard extends StatelessWidget {
           const SizedBox(height: LmTokens.space6),
           Text(titulo, style: t.titleMedium, textAlign: TextAlign.center),
           const SizedBox(height: LmTokens.space2),
-          Text(texto, style: t.bodyMedium?.copyWith(color: c.textoSuave), textAlign: TextAlign.center),
+          Text(texto, style: t.bodyMedium?.copyWith(fontWeight: LmTokens.weightRegular, color: c.textoSuave), textAlign: TextAlign.center),
           if (acao != null) ...[
             const SizedBox(height: LmTokens.space7),
             SizedBox(width: double.infinity, child: OutlinedButton(onPressed: aoAgir, child: Text(acao!))),

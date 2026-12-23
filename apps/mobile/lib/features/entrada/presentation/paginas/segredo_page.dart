@@ -152,6 +152,7 @@ class _SegredoPageState extends ConsumerState<SegredoPage> {
           Text(
             figuras ? 'Esqueceu? Chame seu Guardião para trocar.' : 'Esqueceu o PIN? Seu Guardião troca pra você.',
             textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.cores.textoSuave),
           ),
         ],
       ],
@@ -182,7 +183,10 @@ class _Saudacao extends StatelessWidget {
           Text(
             figuras ? 'Toque nas suas 3 figuras secretas.' : 'Digite seu PIN.',
             textAlign: TextAlign.center,
-            style: t.titleSmall?.copyWith(color: context.cores.textoSuave),
+            // 16 no protótipo, contando com o tamanho de letra escolhido.
+            style: t.bodyLarge
+                ?.apply(fontSizeFactor: LmTokens.fontSizeXl / LmTokens.fontSizeLg)
+                .copyWith(color: context.cores.textoSuave),
           ),
       ],
     );
