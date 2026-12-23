@@ -24,7 +24,7 @@ body{margin:0}
 <div style="display: flex; align-items: center; gap: 8px; margin-top: 14px"><button onClick="{{prevWk}}" disabled="{{noPrev}}" aria-label="Semana anterior" style="width: 40px; height: 40px; flex: none; border-radius: 50%; border: 1px solid #efe7da; background: #fff; color: {{prevColor}}; font: inherit; font-size: 18px; font-weight: 900; cursor: pointer">‹</button><div style="flex: 1; text-align: center"><div style="font-size: 15px; font-weight: 900">{{wkTitle}}</div><div style="font-size: 12px; font-weight: 700; color: #6f6760">{{wkDates}}</div></div><button onClick="{{nextWk}}" disabled="{{noNext}}" aria-label="Semana seguinte" style="width: 40px; height: 40px; flex: none; border-radius: 50%; border: 1px solid #efe7da; background: #fff; color: {{nextColor}}; font: inherit; font-size: 18px; font-weight: 900; cursor: pointer">›</button></div>
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px">
 <div style="background: #e8f5e1; border-radius: 14px; padding: 10px 12px"><div style="font-size: 12px; font-weight: 800; color: #6f6760">Ganhou</div><div style="font-size: 20px; font-weight: 900; color: #3d7a2e">{{earnedTxt}}</div></div>
-<div style="background: #fff1e3; border-radius: 14px; padding: 10px 12px"><div style="font-size: 12px; font-weight: 800; color: #6f6760">Trocou</div><div style="font-size: 20px; font-weight: 900; color: #a24f12">{{spent}}</div></div>
+<div style="background: #ffeede; border-radius: 14px; padding: 10px 12px"><div style="font-size: 12px; font-weight: 800; color: #6f6760">Trocou</div><div style="font-size: 20px; font-weight: 900; color: #a24f12">{{spent}}</div></div>
 </div>
 </section>
 <div role="group" aria-label="Filtrar" style="margin: 14px 20px 0; display: flex; gap: 6px"><sc-for list="{{filters}}" as="o" hint-placeholder-count="3"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid {{o.border}}; background: {{o.bg}}; color: {{o.color}}; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer">{{o.label}}</button></sc-for></div>
@@ -47,7 +47,7 @@ class Component extends DCLogic {
     const pos = (v) => v.startsWith('+');
     const wk = st.wk || 0;
     const WK = ROWS.filter(r => r.wk === wk);
-    const rows = WK.filter(r => f === 'todas' || (f === 'ganhos' ? (pos(r.v) && r.k !== 'volta') : !(pos(r.v) && r.k !== 'volta'))).map(r => ({ ...r, bg: r.k === 'volta' ? '#e3f2fd' : r.k === 'ajuste' ? '#f1ede6' : (pos(r.v) ? '#e8f5e1' : '#fff1e3'), fg: r.k === 'volta' ? '#2c6aa0' : r.k === 'ajuste' ? '#5f5850' : (pos(r.v) ? '#3d7a2e' : '#a24f12') }));
+    const rows = WK.filter(r => f === 'todas' || (f === 'ganhos' ? (pos(r.v) && r.k !== 'volta') : !(pos(r.v) && r.k !== 'volta'))).map(r => ({ ...r, bg: r.k === 'volta' ? '#e3f2fd' : r.k === 'ajuste' ? '#f6f2ea' : (pos(r.v) ? '#e8f5e1' : '#ffeede'), fg: r.k === 'volta' ? '#2c6aa0' : r.k === 'ajuste' ? '#6f6760' : (pos(r.v) ? '#3d7a2e' : '#a24f12') }));
     const earned = WK.filter(r => pos(r.v) && r.k !== 'volta').reduce((a, r) => a + parseInt(r.v.slice(1), 10), 0);
     const spent = WK.filter(r => !pos(r.v) && r.k === 'troca').reduce((a, r) => a + parseInt(r.v.slice(1), 10), 0);
     const filters = [['todas', 'Tudo'], ['ganhos', 'Ganhos'], ['gastos', 'Trocas']].map(([id, l]) => ({ label: l, on: f === id, bg: f === id ? '#2f2a26' : '#fff', color: f === id ? '#fff' : '#2f2a26', border: f === id ? '#2f2a26' : '#efe7da', pick: () => this.setState({ f: id }) }));

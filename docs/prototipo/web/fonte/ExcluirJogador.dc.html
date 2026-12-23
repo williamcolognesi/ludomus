@@ -45,7 +45,7 @@ a{color:#5a44b8}a:hover{color:#43328f}
 class Component extends DCLogic {
   renderVals() {
     const st = this.state || {}; const ok = !!st.ok;
-    return { ok, toggle: () => this.setState({ ok: !ok }), cant: !ok, bg: (ok) ? '#a12f2a' : '#d9b3b0', go: () => { if (ok) this.setState({ feito: true }); }, feito: !!st.feito, form: !st.feito, baixado: !!st.baixado, baixar: () => this.setState({ baixado: true }) };
+    return { ok, toggle: () => this.setState({ ok: !ok }), cant: !ok, bg: (ok) ? '#a12f2a' : '#e8a39d', go: () => { if (ok) this.setState({ feito: true }); }, feito: !!st.feito, form: !st.feito, baixado: !!st.baixado, baixar: () => this.setState({ baixado: true }) };
   }
 }
 </script>

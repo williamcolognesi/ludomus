@@ -46,8 +46,8 @@ class Component extends DCLogic {
     const T = { box: { t: 'Organizar a mochila', d: 'M6 9a6 6 0 0 1 12 0v11H6zM9 5V3.5h6V5M9 14h6' }, bath: { t: 'Tomar banho', d: 'M4 12h16v3a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM6 12V6a2 2 0 0 1 4 0M8 20l-1 2M16 20l1 2' }, pajama: { t: 'Separar a roupa de amanhã', d: 'M8 3h8l3 4-3 2v12H8V9L5 7zM12 3v4' } };
     const order = st.order || ['bath', 'box', 'pajama'];
     const mv = (i, dir) => { const o = order.slice(); const j = i + dir; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; this.setState({ order: o, saved: false, live: T[o[j]].t + ' agora é a número ' + (j + 1) + '.' }); };
-    const items = order.map((k, i) => ({ ...T[k], n: i + 1, first: i === 0, last: i === order.length - 1, border: i === 0 ? '#6a52c4' : '#e7e4f0', numBg: i === 0 ? '#6a52c4' : '#eeedf3', numFg: i === 0 ? '#fff' : '#22202e',
-      upBg: i === 0 ? '#f5f4f9' : '#fff', upFg: i === 0 ? '#bdb8cc' : '#22202e', downBg: i === order.length - 1 ? '#f5f4f9' : '#fff', downFg: i === order.length - 1 ? '#bdb8cc' : '#22202e',
+    const items = order.map((k, i) => ({ ...T[k], n: i + 1, first: i === 0, last: i === order.length - 1, border: i === 0 ? '#6a52c4' : '#e7e4f0', numBg: i === 0 ? '#6a52c4' : '#f0eef5', numFg: i === 0 ? '#fff' : '#22202e',
+      upBg: i === 0 ? '#f5f4f9' : '#fff', upFg: i === 0 ? '#bdb8d0' : '#22202e', downBg: i === order.length - 1 ? '#f5f4f9' : '#fff', downFg: i === order.length - 1 ? '#bdb8d0' : '#22202e',
       up: () => mv(i, -1), down: () => mv(i, 1) }));
     return { items, live: st.live || '', saved: !!st.saved, notSaved: !st.saved, firstT: T[order[0]].t.toLowerCase(), save: () => this.setState({ saved: true, live: '' }) };
   }

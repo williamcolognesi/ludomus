@@ -29,7 +29,7 @@ a{color:#5a44b8}a:hover{color:#43328f}
 <span style="width: 38px; height: 38px; flex: none; border-radius: 12px; background: #ece8fb; color: #5a44b8; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{c.d}}"/></svg></span>
 <h2 style="margin: 0; font-size: 16px; font-weight: 800; line-height: 1.25">{{c.t}}</h2>
 </div>
-<sc-if value="{{c.changed}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 8px; background: #e3f2fd; border-radius: 14px; padding: 8px 10px; font-size: 13px; font-weight: 700; color: #1f5582; line-height: 1.4"><b>Mudou hoje.</b> {{c.changeTxt}}</div></sc-if>
+<sc-if value="{{c.changed}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 8px; background: #e3f2fd; border-radius: 14px; padding: 8px 10px; font-size: 13px; font-weight: 700; color: #1f5fa8; line-height: 1.4"><b>Mudou hoje.</b> {{c.changeTxt}}</div></sc-if>
 <sc-if value="{{c.paused}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 8px; background: #fff1c2; border-radius: 14px; padding: 8px 10px; font-size: 13px; font-weight: 700; color: #6b4a00; line-height: 1.4"><b>Pausado.</b> {{c.pauseTxt}}</div></sc-if>
 <div style="margin-top: 8px; background: #f6f5fa; border-radius: 14px; padding: 8px 10px">
 <div style="font-size: 12px; font-weight: 800; color: #66627a">Se não der certo</div>
@@ -37,7 +37,7 @@ a{color:#5a44b8}a:hover{color:#43328f}
 </div>
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px">
 <span style="font-size: 12px; font-weight: 700; color: #66627a">{{c.who}}</span>
-<sc-if value="{{c.canAsk}}" hint-placeholder-val="{{ true }}"><button onClick="{{c.ask}}" style="flex: none; white-space: nowrap; height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #cfc4f5; background: #fff; color: #43328f; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer">Quero conversar</button></sc-if>
+<sc-if value="{{c.canAsk}}" hint-placeholder-val="{{ true }}"><button onClick="{{c.ask}}" style="flex: none; white-space: nowrap; height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #c9bcff; background: #fff; color: #43328f; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer">Quero conversar</button></sc-if>
 <sc-if value="{{c.sent}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 12px; font-weight: 800; color: #5a44b8">Na próxima reunião</span></sc-if>
 </div>
 </li></sc-for>
