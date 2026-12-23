@@ -366,7 +366,7 @@ O app do jogador é o coração do Ludomus: cada tela existe em duas versões, a
 - Sair no meio: a seta de voltar pergunta antes e avisa que a missão fica guardada na etapa em que parou. A tela não repete a lista de etapas; a barra do topo e o card mostram onde está.
 - Depois de pedir ajuda, a missão aparece no Meu dia com “Esperando ajuda · parou na etapa 2” e o botão “Continuar quando quiser”; o jogador pode fazer outras missões enquanto espera.
 - Dia sem missões: o Meu dia mostra “Hoje é dia livre!” com o botão Sugerir uma missão, e a estrela do dia não aparece. Se houver missão de uma vez só que ficou de antes, ela aparece abaixo do card com a etiqueta “Ficou de antes”, sem contador de estrela; feita, dá a estrela do dia (meta 1) com a comemoração de sempre; não feita, o dia continua livre. No painel, o dia aparece como “dia livre” ou “1 feita”.
-- Telas: Meu dia esperando ajuda e Meu dia livre, nas duas idades.
+- Telas: Meu dia esperando ajuda e Meu dia livre, nas duas idades, e Meu dia livre com missão que ficou de antes (até 10 anos).
 - Preciso de ajuda: escolhe o motivo e pode gravar um recado; nada é descontado.
 
 **US-J10 · Eu escolho e Combinados** Como jogador, quero escolher algumas missões e ver os combinados da guilda, para ter autonomia.
