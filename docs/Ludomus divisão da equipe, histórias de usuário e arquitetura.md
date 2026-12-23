@@ -146,6 +146,7 @@ ludomus/
 - Nas telas, toda cor, tamanho de letra, raio e espaço vem dos tokens, nunca de um valor fixo. Heróis, moeda, estrela e baú são arquivos SVG (como no protótipo), não montados com tokens.
 - Biblioteca de componentes em cada app, feita antes das telas: card de missão, barra da estrela do dia, card do chefe, card vazio, folha de baixo, confirmação, sino de Novidades, etiqueta de status, item da loja, linha do extrato e teclado de PIN.
 - Uma tela, vários estados: o Meu dia é um componente só com estados (normal, esperando ajuda, dia livre, chefe derrotado, semana de descanso), e não uma cópia por estado como no protótipo. As versões até 10 e 11+ usam os mesmos componentes, com tema e textos diferentes.
+- Textos montados com o nome do jogador usam “de” + nome, sem artigo e sem “dela/dele”, porque o sistema não guarda o gênero (“Celular de Lia”, “Lia entra com a senha de figuras”).
 
 ### Autenticação e segurança
 
@@ -397,7 +398,7 @@ Dev 3 faz tudo o que acontece antes de jogar, além da área do adulto no celula
 
 **US-E04 · Conectar o celular do jogador** Como Guardião, quero ler o QR code do painel com o celular da criança, para ele virar o celular dela.
 
-- Sou o Guardião › Ler QR code › “Pronto! Este celular agora é da Lia”.
+- Sou o Guardião › Ler QR code › “Pronto! Este celular agora é de Lia”.
 - Depois disso a Área do Guardião não aparece nesse aparelho.
   - O QR vale 10 minutos e uma vez só. Aparelho sem guilda conecta direto.
   - QR de outra guilda: aviso “Este QR code é de outra guilda” com o antes e o depois, PIN de um Guardião da guilda atual, missões guardadas enviadas antes e aviso aos Guardiões dela. QR da mesma guilda num celular da família também pede o PIN.
