@@ -34,7 +34,7 @@ Por que escolhemos
 • Fácil de falar para uma criança de 6 anos, sem encontros de consoantes difíceis. Funciona também para os 11+.
 • O tom é leve e acolhedor, combina com a regra de nunca punir.
 • O slogan resume a proposta pedagógica: “jogue junto” são a guilda e os Guardiões acompanhando; “cresça do seu jeito” é a autonomia, a missão que vira “Já sei fazer sozinho” e deixa de dar moedas, e o respeito ao ritmo de cada um (faixas de idade, preferências de acessibilidade, ordem das missões).
-• O dragão não precisa estar no nome: o Faísca e a Brasa são os mascotes do Ludomus.
+• O dragão não precisa estar no nome: o Faísca e o Brasa são os mascotes do Ludomus.
 • Trocamos “cresça sozinho” por “cresça do seu jeito” para não soar como “fique sozinho” num app de família.
 
 Outra opção considerada: Draknis (drak, de drakōn/draco = dragão, + ignis = fogo). Ficou de fora porque fala só do herói, o “kn” é difícil para os pequenos e o som é mais sério.

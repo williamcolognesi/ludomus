@@ -86,7 +86,7 @@
 | ExtratoNovo | Jogador novo · Minhas moedas · até 10 anos |
 | ExtratoTeenNovo | Jogador novo · Minhas moedas · 11+ |
 | Tour | Primeiro acesso: tour do Faísca · até 10 anos |
-| TourTeen | Primeiro acesso: tour da Brasa · 11 anos ou mais |
+| TourTeen | Primeiro acesso: tour do Brasa · 11 anos ou mais |
 | MissaoFeita | Missão feita (conta na hora) · até 10 anos |
 | MissaoFeitaConfirmar | Missão feita (precisa confirmar) · até 10 anos |
 | MissaoFeitaTeen | Missão feita (conta na hora) · 11 anos ou mais |

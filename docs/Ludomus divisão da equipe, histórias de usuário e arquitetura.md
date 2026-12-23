@@ -421,7 +421,7 @@ Dev 3 faz tudo o que acontece antes de jogar, além da área do adulto no celula
 **US-E07 · Preferências aplicadas e primeiro acesso** Como jogador, quero que o app respeite minhas preferências, para usar do jeito que me ajuda.
 
 - Tamanho da letra, letra para dislexia, tema escuro, contraste alto, modo simples, menos movimento e sem som, vindos do painel.
-- Tour de 3 passos com o Faísca (até 10) ou tela única com a Brasa (11+), que dá para pular.
+- Tour de 3 passos com o Faísca (até 10) ou tela única com o Brasa (11+), que dá para pular.
 - Depende da US-B14 (preferências salvas no banco). As telas antes de entrar usam o tema padrão; a partir da senha do jogador, as preferências dele.
 
 ## Dev 4 · Web: conta, guilda e jogadores
