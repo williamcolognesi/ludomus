@@ -16,7 +16,7 @@ a{color:#3d7a2e}a:hover{color:#2c5a21}
 .ok{stroke:#4a3328;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
 .lk{fill:none;stroke:#4a3328;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .chips::-webkit-scrollbar{display:none}
-.bob{animation:bob 2.4s ease-in-out infinite}
+.bob{animation:bob 2.4s ease-in-out 2}
 @keyframes bob{50%{transform:translateY(-2px)}}
 @media (prefers-reduced-motion:reduce){.bob{animation:none}}
 </style>
@@ -85,7 +85,7 @@ a{color:#3d7a2e}a:hover{color:#2c5a21}
 <div style="display: flex; align-items: center; gap: 6px; margin-top: 10px">
 <span style="font-size: 13px; font-weight: 800; color: #3d7a2e; flex: none; margin-right: 4px">Estrela do dia</span>
 <sc-for list="{{segs}}" as="s" hint-placeholder-count="4">
-<div style="width: 26px; height: 26px; flex: none; box-sizing: border-box; border-radius: 50%; background: {{s.bg}}; border: 2px solid #cfe8c2"></div>
+<div style="width: 26px; height: 26px; flex: none; box-sizing: border-box; border-radius: 50%; background: {{s.bg}}; border: 2px solid #5e9a4c"></div>
 </sc-for>
 <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="{{starFill}}" stroke="{{starStroke}}" stroke-width="1.5" stroke-linejoin="round" d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.9l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9z"/></svg>
 </div>
@@ -100,7 +100,7 @@ a{color:#3d7a2e}a:hover{color:#2c5a21}
 <div style="font-size: 12px; font-weight: 700; color: #6f6760">{{bossTag}}</div>
 </div>
 <div style="font-size: 15px; font-weight: 800; margin-top: 1px">{{bossLine}}</div>
-<div role="progressbar" aria-label="Vida do chefe" aria-valuenow="{{hp}}" aria-valuemin="0" aria-valuemax="{{hpMax}}" style="margin-top: 5px; height: 8px; border-radius: 999px; background: #ffeede; overflow: hidden"><div style="width: {{hpPct}}; height: 100%; background: #ff9a5a; border-radius: 999px"></div></div>
+<div role="progressbar" aria-label="Vida do chefe" aria-valuenow="{{hp}}" aria-valuemin="0" aria-valuemax="{{hpMax}}" style="margin-top: 5px; height: 8px; border-radius: 999px; background: #ffeede; overflow: hidden"><div style="width: {{hpPct}}; height: 100%; background: #d4631f; border-radius: 999px"></div></div>
 </div>
 <sc-if value="{{canOpenBau}}" hint-placeholder-val="{{ false }}">
 <button onClick="{{openBau}}" style="flex: none; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 8px; border-radius: 14px; border: 1px solid #f0d58a; background: #fff6dc; color: #2f2a26; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer">

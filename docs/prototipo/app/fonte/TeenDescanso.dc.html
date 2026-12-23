@@ -16,7 +16,7 @@ a{color:#5a44b8}a:hover{color:#43328f}
 .ok{stroke:#262626;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
 .lk{fill:none;stroke:#262626;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .chips::-webkit-scrollbar{display:none}
-.bob{animation:bob 2.4s ease-in-out infinite}
+.bob{animation:bob 2.4s ease-in-out 2}
 @keyframes bob{50%{transform:translateY(-2px)}}
 @media (prefers-reduced-motion:reduce){.bob{animation:none}}
 </style>
@@ -107,7 +107,7 @@ a{color:#5a44b8}a:hover{color:#43328f}
 <div style="font-size: 12px; font-weight: 800">{{hp}}/{{hpMax}}</div>
 </div>
 <div style="font-size: 15px; font-weight: 800; margin-top: 1px">{{bossLine}}</div>
-<div role="progressbar" aria-label="Vida do chefe" aria-valuenow="{{hp}}" aria-valuemin="0" aria-valuemax="{{hpMax}}" style="margin-top: 5px; height: 8px; border-radius: 999px; background: #dff4f1; overflow: hidden"><div style="width: {{hpPct}}; height: 100%; background: #2fa39a; border-radius: 999px"></div></div>
+<div role="progressbar" aria-label="Vida do chefe" aria-valuenow="{{hp}}" aria-valuemin="0" aria-valuemax="{{hpMax}}" style="margin-top: 5px; height: 8px; border-radius: 999px; background: #dff4f1; overflow: hidden"><div style="width: {{hpPct}}; height: 100%; background: #1f8f86; border-radius: 999px"></div></div>
 <div style="font-size: 11px; font-weight: 800; color: #1f6b65; margin-top: 3px">Prêmio: baú com 5 estrelas</div>
 </div>
 <sc-if value="{{canOpenBau}}" hint-placeholder-val="{{ false }}">
