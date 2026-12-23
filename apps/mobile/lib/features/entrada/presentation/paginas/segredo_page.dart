@@ -49,7 +49,15 @@ class _SegredoPageState extends ConsumerState<SegredoPage> {
       // A rota muda sozinha para o Meu dia quando há jogador na sessão.
       await ref
           .read(sessaoJogadorProvider.notifier)
-          .entrar(JogadorAtivo(id: jogador.id, nome: jogador.nome, faixa: jogador.faixa), passe);
+          .entrar(
+            JogadorAtivo(
+              id: jogador.id,
+              nome: jogador.nome,
+              faixa: jogador.faixa,
+              preferencias: jogador.preferencias,
+            ),
+            passe,
+          );
     } on Falha catch (f) {
       if (f.aparelhoInvalido) await ref.read(aparelhoProvider.notifier).esquecer();
       if (!mounted) return;
@@ -98,6 +106,7 @@ class _SegredoPageState extends ConsumerState<SegredoPage> {
         : _pin.length == EntrarNoJogo.tamanhoDoPin;
     return PaginaDeEntrada(
       faixa: jogador.faixa,
+      preferencias: jogador.preferencias,
       voltarPara: Rotas.quemVaiJogar,
       rotuloVoltar: 'Voltar para escolher quem vai jogar',
       filhos: [

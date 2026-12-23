@@ -3,47 +3,27 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../sessao/faixa.dart';
+import '../../sessao/preferencias.dart';
 import '../tokens/ludomus_tokens.g.dart';
 import 'lm_cores.dart';
 
-/// Tema de cor escolhido na Acessibilidade.
-enum LmTema { claro, escuro }
+export '../../sessao/preferencias.dart';
 
-/// Tipo de letra escolhido na Acessibilidade.
-enum LmFonte {
-  padrao(LmTokens.fontFamilyPadrao),
-  leituraFacil(LmTokens.fontFamilyLeituraFacil),
-  dislexia(LmTokens.fontFamilyDislexia);
-
-  const LmFonte(this.familia);
-  final String familia;
+extension on LmFonte {
+  String get familia => switch (this) {
+    LmFonte.padrao => LmTokens.fontFamilyPadrao,
+    LmFonte.leituraFacil => LmTokens.fontFamilyLeituraFacil,
+    LmFonte.dislexia => LmTokens.fontFamilyDislexia,
+  };
 }
 
-/// Os 4 tamanhos de letra da Acessibilidade. Somam com a escala do sistema.
-enum LmTamanhoLetra {
-  padrao(LmTokens.fontScalePadrao),
-  grande(LmTokens.fontScaleGrande),
-  maior(LmTokens.fontScaleMaior),
-  maximo(LmTokens.fontScaleMaximo);
-
-  const LmTamanhoLetra(this.fator);
-  final double fator;
-}
-
-/// Preferências visuais do jogador, vindas do painel (US-W08).
-@immutable
-class LmPreferenciasVisuais {
-  const LmPreferenciasVisuais({
-    this.tema = LmTema.claro,
-    this.altoContraste = false,
-    this.fonte = LmFonte.padrao,
-    this.tamanho = LmTamanhoLetra.padrao,
-  });
-
-  final LmTema tema;
-  final bool altoContraste;
-  final LmFonte fonte;
-  final LmTamanhoLetra tamanho;
+extension on LmTamanhoLetra {
+  double get fator => switch (this) {
+    LmTamanhoLetra.padrao => LmTokens.fontScalePadrao,
+    LmTamanhoLetra.grande => LmTokens.fontScaleGrande,
+    LmTamanhoLetra.maior => LmTokens.fontScaleMaior,
+    LmTamanhoLetra.maximo => LmTokens.fontScaleMaximo,
+  };
 }
 
 /// Tema do app. As duas faixas usam os mesmos componentes; muda só a cor.
@@ -51,7 +31,7 @@ abstract final class LudomusTheme {
   /// `botoesGrandes`: telas de entrada, em que o protótipo usa botões com letra maior.
   static ThemeData para(
     Faixa faixa, {
-    LmPreferenciasVisuais prefs = const LmPreferenciasVisuais(),
+    Preferencias prefs = const Preferencias(),
     bool botoesGrandes = false,
   }) {
     final kid = faixa == Faixa.kid;
@@ -70,7 +50,7 @@ abstract final class LudomusTheme {
     return _montar(cores, escuro ? Brightness.dark : Brightness.light, prefs, botoesGrandes);
   }
 
-  static ThemeData _montar(LmCores c, Brightness brilho, LmPreferenciasVisuais prefs, bool botoesGrandes) {
+  static ThemeData _montar(LmCores c, Brightness brilho, Preferencias prefs, bool botoesGrandes) {
     final familia = prefs.fonte.familia;
     final dislexia = prefs.fonte == LmFonte.dislexia;
     final base = ThemeData(
