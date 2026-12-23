@@ -29,11 +29,7 @@ extension on LmTamanhoLetra {
 /// Tema do app. As duas faixas usam os mesmos componentes; muda só a cor.
 abstract final class LudomusTheme {
   /// `botoesGrandes`: telas de entrada, em que o protótipo usa botões com letra maior.
-  static ThemeData para(
-    Faixa faixa, {
-    Preferencias prefs = const Preferencias(),
-    bool botoesGrandes = false,
-  }) {
+  static ThemeData para(Faixa faixa, {Preferencias prefs = const Preferencias(), bool botoesGrandes = false}) {
     final kid = faixa == Faixa.kid;
     final escuro = prefs.tema == LmTema.escuro;
     final contorno = kid ? LmTokens.heroFaiscaOutline : LmTokens.heroBrasaOutline;
@@ -53,11 +49,7 @@ abstract final class LudomusTheme {
   static ThemeData _montar(LmCores c, Brightness brilho, Preferencias prefs, bool botoesGrandes) {
     final familia = prefs.fonte.familia;
     final dislexia = prefs.fonte == LmFonte.dislexia;
-    final base = ThemeData(
-      useMaterial3: true,
-      brightness: brilho,
-      fontFamily: familia,
-    );
+    final base = ThemeData(useMaterial3: true, brightness: brilho, fontFamily: familia);
 
     final f = prefs.tamanho.fator;
 
@@ -141,7 +133,9 @@ abstract final class LudomusTheme {
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: c.superficie,
-        indicatorColor: c.primariaSuave,
+        // O protótipo marca a aba só pela cor e pelo peso.
+        indicatorColor: Colors.transparent,
+        height: 76,
         labelTextStyle: WidgetStateProperty.resolveWith(
           (estados) => TextStyle(
             fontFamily: familia,
@@ -155,9 +149,7 @@ abstract final class LudomusTheme {
           ),
         ),
         iconTheme: WidgetStateProperty.resolveWith(
-          (estados) => IconThemeData(
-            color: estados.contains(WidgetState.selected) ? c.primariaEscura : c.textoSuave,
-          ),
+          (estados) => IconThemeData(color: estados.contains(WidgetState.selected) ? c.primariaEscura : c.textoSuave),
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
@@ -171,4 +163,10 @@ abstract final class LudomusTheme {
       extensions: [c],
     );
   }
+}
+
+extension LmLetraNoContexto on BuildContext {
+  /// Letra grande, do sistema ou da Acessibilidade: o que fica lado a lado passa para baixo.
+  bool get letraGrande =>
+      MediaQuery.textScalerOf(this).scale(Theme.of(this).textTheme.bodyMedium!.fontSize!) > LmTokens.fontSizeXl;
 }

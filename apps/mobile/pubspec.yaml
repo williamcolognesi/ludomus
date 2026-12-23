@@ -64,6 +64,7 @@ flutter:
   assets:
     - assets/ilustracoes/
     - assets/figuras/
+    - assets/icones/
     - assets/fonts/OFL.txt
     - assets/fonts/OFL-AtkinsonHyperlegible.txt
     - assets/fonts/OFL-Lexend.txt

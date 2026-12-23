@@ -11,7 +11,7 @@ const _entrada = '../../packages/design-tokens/ludomus-design-tokens.json';
 const _saida = 'lib/core/ui/tokens/ludomus_tokens.g.dart';
 
 /// Grupos de cor usados no app (o tema `web` é só do painel).
-const _gruposDeCor = ['kid', 'teen', 'neutral', 'reward', 'status', 'hero'];
+const _gruposDeCor = ['kid', 'teen', 'neutral', 'reward', 'status', 'achievement', 'avatar', 'illustration', 'hero'];
 
 void main() {
   final json = jsonDecode(File(_entrada).readAsStringSync()) as Map<String, dynamic>;
@@ -40,6 +40,9 @@ void main() {
   });
   _numeros(b, 'radius', json['radius'] as Map<String, dynamic>);
   _numeros(b, 'space', json['space'] as Map<String, dynamic>);
+  _numeros(b, 'opacity', json['opacity'] as Map<String, dynamic>);
+  _numeros(b, 'shadow', json['shadow'] as Map<String, dynamic>);
+  _duracoes(b, 'motion', json['motion'] as Map<String, dynamic>);
 
   final cores = json['color'] as Map<String, dynamic>;
   for (final grupo in _gruposDeCor) {
@@ -78,6 +81,20 @@ void _numeros(StringBuffer b, String prefixo, Map<String, dynamic> m) {
   m.forEach((k, v) {
     if (k.startsWith(r'$')) return;
     b.writeln('  static const double $prefixo${_cap(k)} = ${(v as num).toDouble()};');
+  });
+}
+
+/// `bobMs: 2400` vira `motionBob = Duration(milliseconds: 2400)`; o que não é tempo
+/// (ex.: bobRepeat, quantas vezes) vira `int`.
+void _duracoes(StringBuffer b, String prefixo, Map<String, dynamic> m) {
+  m.forEach((k, v) {
+    if (k.startsWith(r'$')) return;
+    if (!k.endsWith('Ms')) {
+      b.writeln('  static const int $prefixo${_cap(k)} = $v;');
+      return;
+    }
+    final nome = k.replaceFirst(RegExp(r'Ms$'), '');
+    b.writeln('  static const Duration $prefixo${_cap(nome)} = Duration(milliseconds: $v);');
   });
 }
 

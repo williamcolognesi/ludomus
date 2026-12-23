@@ -20,6 +20,7 @@ class Missao {
     required this.etapas,
     required this.moedas,
     this.minutos,
+    this.xp,
     this.prova = Prova.nenhuma,
     this.status = StatusMissao.aFazer,
     this.contaParaChefe = false,
@@ -29,10 +30,15 @@ class Missao {
   final String titulo;
   final IconeMissao icone;
   final Periodo periodo;
+
+  /// Zero: não tem passo a passo, só o botão de terminar.
   final int etapas;
   final int? minutos;
   final Prova prova;
   final int moedas;
+
+  /// Vem do servidor, pela dificuldade. Só a versão 11+ mostra.
+  final int? xp;
   final StatusMissao status;
 
   /// A missão é da habilidade do chefe da semana e tira vida dele.
@@ -49,6 +55,7 @@ class Missao {
         minutos: minutos,
         prova: prova,
         moedas: moedas,
+        xp: xp,
         status: status ?? this.status,
         contaParaChefe: contaParaChefe,
       );

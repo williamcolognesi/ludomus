@@ -11,7 +11,7 @@ class LmEtiqueta extends StatelessWidget {
 
   final String texto;
   final LmEtiquetaTipo tipo;
-  final IconData? icone;
+  final Widget? icone;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +23,12 @@ class LmEtiqueta extends StatelessWidget {
       LmEtiquetaTipo.info => (c.infoSuave, c.info),
     };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: LmTokens.space4, vertical: LmTokens.space1),
+      padding: EdgeInsets.fromLTRB(
+        icone == null ? LmTokens.space4 : LmTokens.spacePx5,
+        LmTokens.spacePx2,
+        LmTokens.space4,
+        LmTokens.spacePx2,
+      ),
       decoration: BoxDecoration(
         color: fundo,
         borderRadius: BorderRadius.circular(LmTokens.radiusPill),
@@ -32,11 +37,10 @@ class LmEtiqueta extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icone != null) ...[
-            Icon(icone, size: 14, color: tipo == LmEtiquetaTipo.moeda ? c.moedaEscura : frente),
-            const SizedBox(width: LmTokens.space2),
-          ],
-          Text(texto, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: frente)),
+          if (icone != null) ...[icone!, const SizedBox(width: LmTokens.space1)],
+          Flexible(
+            child: Text(texto, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: frente)),
+          ),
         ],
       ),
     );

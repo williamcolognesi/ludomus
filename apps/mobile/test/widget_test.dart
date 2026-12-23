@@ -81,7 +81,7 @@ void main() {
       await _tocar(tester, find.text(n));
     }
     await _tocar(tester, find.text('Entrar'));
-    expect(find.text('E aí, Theo?'), findsOneWidget);
+    expect(find.text('Prêmio: baú com 5 estrelas'), findsOneWidget);
     await _fechar(tester, app);
   });
 

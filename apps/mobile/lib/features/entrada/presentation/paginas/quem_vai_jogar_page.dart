@@ -34,7 +34,7 @@ class QuemVaiJogarPage extends ConsumerWidget {
           data: (lista) => lista.isEmpty ? const [_SemJogadores()] : [_Lista(lista)],
           loading: () => const [
             Padding(
-              padding: EdgeInsets.all(48),
+              padding: EdgeInsets.all(LmTokens.spacePx48),
               child: Center(child: CircularProgressIndicator()),
             ),
           ],
