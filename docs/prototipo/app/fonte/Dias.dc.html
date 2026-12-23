@@ -74,11 +74,11 @@ a{color:#3d7a2e}a:hover{color:#2c5a21}
 <nav style="position: absolute; left: 0; right: 0; bottom: 0; height: 76px; background: #fff; border-top: 1px solid #efe7da; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0 8px 6px; box-sizing: border-box">
 <a href="Main.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #3d7a2e; text-decoration: none; font-size: 12px; font-weight: 800">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>Hoje</a>
-<a href="Pet.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #7d756d; text-decoration: none; font-size: 12px; font-weight: 700">
+<a href="Pet.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #6f6760; text-decoration: none; font-size: 12px; font-weight: 700">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Herói</a>
-<a href="Loja.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #7d756d; text-decoration: none; font-size: 12px; font-weight: 700">
+<a href="Loja.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #6f6760; text-decoration: none; font-size: 12px; font-weight: 700">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>Loja</a>
-<a href="Conquistas.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #7d756d; text-decoration: none; font-size: 12px; font-weight: 700">
+<a href="Conquistas.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #6f6760; text-decoration: none; font-size: 12px; font-weight: 700">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg>Conquistas</a>
 </nav>
 </div>
@@ -106,7 +106,7 @@ class Component extends DCLogic {
       cells.push({
         n: real ? String(d) : '', vis: real ? 'visible' : 'hidden', off: !real || future, sel: isSel,
         bg: isSel ? '#5bb34a' : '#ffffff',
-        color: isSel ? '#ffffff' : (future ? '#b9b1a6' : '#2f2a26'),
+        color: isSel ? '#ffffff' : (future ? '#b8afa3' : '#2f2a26'),
         ring: isToday && !isSel ? '#5bb34a' : (isSel ? '#5bb34a' : 'transparent'),
         starOp: '0', dots: Array.from({ length: real && !future ? doneOf(d).filter(Boolean).length : 0 }, (_, j) => ({ j })), dotColor: isSel ? '#ffffff' : '#5bb34a',
         aria: real ? d + ' de dezembro' + (isToday ? ', hoje' : '') + (real && !future ? ', ' + doneOf(d).filter(Boolean).length + ' missões feitas' : '') + (future ? ', ainda não chegou' : '') : 'vazio',
@@ -122,7 +122,7 @@ class Component extends DCLogic {
     const wd = WD[(sel - 1 + OFFSET) % 7];
     const dayTasks = TASKS.map((title, i) => ({
       title, done: done[i],
-      dot: done[i] ? '#5bb34a' : '#ffffff', dotRing: done[i] ? '#5bb34a' : '#d8cfc2',
+      dot: done[i] ? '#5bb34a' : '#ffffff', dotRing: done[i] ? '#5bb34a' : '#cfc6b8',
       status: done[i] ? (isToday ? 'Aguardando' : 'Feita') : (isToday ? 'Para fazer' : 'Não feita'),
       stColor: done[i] ? '#3d7a2e' : '#8a8178'
     }));
@@ -131,7 +131,7 @@ class Component extends DCLogic {
       dayTitle: (isToday ? 'Hoje, ' : wd + ', ') + sel + ' de dezembro',
       daySub: count + ' de 4 missões' + (isToday ? ' até agora' : ''),
       badge: star ? 'Ganhou a estrela' : (isToday ? 'Em andamento' : count + ' feitas'),
-      badgeBg: star ? '#fff1c2' : '#f3efe8', badgeColor: star ? '#8a5d00' : '#6f6760'
+      badgeBg: star ? '#fff1c2' : '#f6f2ea', badgeColor: star ? '#8a5d00' : '#6f6760'
     };
   }
 }

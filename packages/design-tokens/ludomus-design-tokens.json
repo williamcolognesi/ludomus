@@ -33,6 +33,7 @@
       "black": 900
     },
     "size": {
+      "2xs": 10,
       "xs": 11,
       "sm": 12,
       "md": 13,
@@ -43,19 +44,31 @@
       "3xl": 20,
       "4xl": 22,
       "5xl": 26,
-      "display": 30
+      "display": 30,
+      "xlPlus": 17,
+      "3xlPlus": 21,
+      "6xl": 24,
+      "7xl": 28,
+      "8xl": 36,
+      "hero": 52,
+      "giant": 64
     },
-    "$note": "Tamanhos em px lógicos (dp no Flutter). No app, títulos e botões usam 800; no painel, títulos usam 900."
+    "$note": "Tamanhos em px lógicos (dp no Flutter). No app, títulos e botões usam 800; no painel, títulos usam 900. Tamanhos novos: 2xs 10 (selos), xlPlus 17 (títulos de card e botões grandes), 3xlPlus 21, 6xl 24, 7xl 28 e 8xl 36 (títulos de tela), hero 52 e giant 64 (números de comemoração)."
   },
   "radius": {
     "sm": 5,
     "md": 10,
+    "field": 12,
     "lg": 14,
     "xl": 16,
+    "card": 18,
     "2xl": 20,
     "3xl": 22,
+    "panel": 24,
     "sheet": 28,
-    "pill": 999
+    "hero": 30,
+    "pill": 999,
+    "$note": "field 12 (campos, chips e botões pequenos), card 18 (cards de lista), panel 24 (cards grandes), hero 30 (cartão do herói no Meu dia)."
   },
   "space": {
     "1": 3,
@@ -66,7 +79,18 @@
     "6": 12,
     "7": 14,
     "8": 20,
-    "9": 24
+    "9": 24,
+    "px1": 1,
+    "px2": 2,
+    "px5": 5,
+    "px16": 16,
+    "px18": 18,
+    "px22": 22,
+    "px28": 28,
+    "px32": 32,
+    "px40": 40,
+    "px48": 48,
+    "$note": "As chaves 1 a 9 são a escala original. As chaves pxN completam os valores usados no protótipo (N em px)."
   },
   "size": {
     "appFrame": {
@@ -80,6 +104,21 @@
       "min": 240,
       "max": 260
     }
+  },
+  "opacity": {
+    "pressed": 0.85,
+    "muted": 0.8,
+    "disabled": 0.55
+  },
+  "shadow": {
+    "heroRing": 10,
+    "focusRing": 4,
+    "$note": "Anel em volta do herói (heroRing) e de foco (focusRing), em px, na cor primarySoft da faixa; no escuro, na cor da borda."
+  },
+  "motion": {
+    "popMs": 350,
+    "bobMs": 2400,
+    "$note": "pop = comemoração ao concluir (ease-out); bob = herói flutuando (ease-in-out, em loop). Com movimento reduzido, nenhuma animação roda."
   },
   "color": {
     "kid": {
@@ -97,7 +136,16 @@
       "action": "#38842a",
       "onAction": "#ffffff",
       "dot": "#cfc6b8",
-      "$note": "primary (#5bb34a) é para barras, ícones e fundos sem texto: branco sobre ele dá 2,6:1. Botão e etiqueta com texto branco usam action (4,7:1)."
+      "bossLife": "#ff9a5a",
+      "bossSoft": "#ffeede",
+      "heroShadow": "#d3ecc6",
+      "tabsBackground": "#f6f2ea",
+      "starDotBorder": "#cfe8c2",
+      "textSecondary": "#5a6a52",
+      "eventText": "#4d6b8f",
+      "disabled": "#b8afa3",
+      "disabledText": "#8a8178",
+      "$note": "primary (#5bb34a) é para barras, ícones e fundos sem texto: branco sobre ele dá 2,6:1. Botão e etiqueta com texto branco usam action (4,7:1). Chefe da semana: bossLife na barra de vida e bossSoft no fundo (o mesmo tom de status.orangeSoft)."
     },
     "teen": {
       "background": "#f6f5fa",
@@ -114,7 +162,13 @@
       "mintSoft": "#c9f1ec",
       "onPrimary": "#ffffff",
       "action": "#6a52c4",
-      "onAction": "#ffffff"
+      "onAction": "#ffffff",
+      "bossLife": "#2fa39a",
+      "bossSoft": "#dff4f1",
+      "bossText": "#1f6b65",
+      "heroShadow": "#ddd6f7",
+      "tabsBackground": "#f5f4f9",
+      "textSecondary": "#5d5878"
     },
     "web": {
       "background": "#f6f5fa",
@@ -135,8 +189,9 @@
       "playerKidSoft": "#e8f5e1",
       "playerKidText": "#3d7a2e",
       "playerTeen": "#6a52c4",
-      "$note": "No painel, roxo é a cor de ação; verde e roxo claro identificam o jogador (Faísca ou Brasa). Marca do Faísca com texto branco usa playerKidAction.",
-      "primaryStrong": "#43328f"
+      "primaryStrong": "#43328f",
+      "accentSoft": "#c9bcff",
+      "$note": "No painel, roxo é a cor de ação; verde e roxo claro identificam o jogador (Faísca ou Brasa). Marca do Faísca com texto branco usa playerKidAction."
     },
     "neutral": {
       "disabled": "#c9c4d6",
@@ -179,7 +234,37 @@
       "infoSoftAlt": "#e3f2fd",
       "infoIcon": "#3d7ccf",
       "infoIconSoft": "#eef5fd",
+      "infoTextAlt": "#3d6fb0",
+      "dangerBorder": "#f3d6d6",
+      "dangerBorderStrong": "#e8a39d",
       "$note": "info = pedido recusado na loja e missão para revisar (azul, sem tom de erro). danger (#e05a3a) é só para ícones, bolinhas e marcas sem texto (branco sobre ele dá 3,7:1). Contador com número, como o do sino de Novidades, e botão ou etiqueta com texto branco usam dangerAction (#b3403a, 5,7:1)."
+    },
+    "achievement": {
+      "blue": "#7fb7e8",
+      "orange": "#ff8a5c",
+      "purple": "#b48ae8",
+      "red": "#e05a5a",
+      "pink": "#f07aa0",
+      "pinkText": "#b23a62",
+      "$note": "Cores das medalhas e das habilidades em Conquistas. São enfeite: o nome da medalha vai sempre em texto comum."
+    },
+    "avatar": {
+      "blue": "#9fd8ff",
+      "pink": "#ffc2d3",
+      "green": "#c8efb9",
+      "yellow": "#ffe0a8",
+      "$note": "Fundo dos avatares dos Guardiões (inicial em texto comum por cima)."
+    },
+    "illustration": {
+      "coral": "#ff8f6b",
+      "pink": "#ff7fae",
+      "pinkLight": "#ff9fc4",
+      "lilac": "#c99cf0",
+      "caramel": "#d9a066",
+      "red": "#ff6b6b",
+      "silver": "#c9d3df",
+      "orange": "#ffb23e",
+      "$note": "Acessórios do herói (Pet) e figuras da senha. Fazem parte do desenho, como o contorno dos dragões: não mudam com o tema."
     },
     "hero": {
       "faiscaOutline": "#4a3328",
@@ -189,7 +274,7 @@
   },
   "theme": {
     "$description": "Temas da Acessibilidade, vindos da tela Preferências do protótipo. Cada tema troca as cores base; recompensa (estrela, moeda) e contorno dos heróis não mudam. borderWidth em px.",
-    "$note": "Os fundos suaves (goldSoft, warningSoft, dangerSoft, successSoft, infoSoft) e os textos de cada tipo trocam junto com o tema: nunca use os de color.reward e color.status num tema escuro ou de alto contraste. No alto contraste, o fundo suave é igual à superfície, então avisos e etiquetas se separam pela borda (borderWidth 2), não pela cor.",
+    "$note": "Os fundos suaves (goldSoft, warningSoft, dangerSoft, successSoft, infoSoft) e os textos de cada tipo trocam junto com o tema: nunca use os de color.reward e color.status num tema escuro ou de alto contraste. No alto contraste, o fundo suave é igual à superfície, então avisos e etiquetas se separam pela borda (borderWidth 2), não pela cor. Chefe, sombra do herói e faixa das abas também trocam: no escuro a sombra usa a cor da borda e a faixa usa o fundo da página; no alto contraste o fundo do chefe é a superfície e a sombra some (fica da cor do fundo).",
     "dark": {
       "kid": {
         "background": "#1c1a26",
@@ -210,6 +295,15 @@
         "successText": "#8fe07c",
         "infoSoft": "#22344a",
         "infoText": "#9cc8f5",
+        "bossSoft": "#3d2c20",
+        "heroShadow": "#3a3648",
+        "tabsBackground": "#1c1a26",
+        "textSecondary": "#bdb8d0",
+        "eventText": "#9cc8f5",
+        "disabled": "#4a4560",
+        "disabledText": "#8f8aa3",
+        "goldBorder": "#6b5a2a",
+        "dangerBorder": "#6b3a3e",
         "borderWidth": 1
       },
       "teen": {
@@ -231,6 +325,16 @@
         "successText": "#8fe07c",
         "infoSoft": "#22344a",
         "infoText": "#9cc8f5",
+        "bossSoft": "#1f3a38",
+        "bossText": "#7fe0c4",
+        "heroShadow": "#3a3648",
+        "tabsBackground": "#1c1a26",
+        "textSecondary": "#bdb8d0",
+        "eventText": "#9cc8f5",
+        "disabled": "#4a4560",
+        "disabledText": "#8f8aa3",
+        "goldBorder": "#6b5a2a",
+        "dangerBorder": "#6b3a3e",
         "borderWidth": 1
       }
     },
@@ -254,6 +358,16 @@
         "successText": "#2c5a21",
         "infoSoft": "#ffffff",
         "infoText": "#1f5fa8",
+        "bossSoft": "#ffffff",
+        "bossText": "#000000",
+        "heroShadow": "#ffffff",
+        "tabsBackground": "#ffffff",
+        "textSecondary": "#000000",
+        "eventText": "#1f5fa8",
+        "disabled": "#111111",
+        "disabledText": "#111111",
+        "goldBorder": "#000000",
+        "dangerBorder": "#000000",
         "borderWidth": 2
       }
     },
@@ -277,6 +391,16 @@
         "successText": "#ffffff",
         "infoSoft": "#000000",
         "infoText": "#9cc8f5",
+        "bossSoft": "#000000",
+        "bossText": "#ffffff",
+        "heroShadow": "#000000",
+        "tabsBackground": "#000000",
+        "textSecondary": "#ffffff",
+        "eventText": "#9cc8f5",
+        "disabled": "#888888",
+        "disabledText": "#ffffff",
+        "goldBorder": "#ffffff",
+        "dangerBorder": "#ffffff",
         "borderWidth": 2
       }
     }
