@@ -54,7 +54,7 @@ Vocabulário
 Guilda = a família no app. Guardião = quem cuida dos jogadores. Jogador = criança ou adolescente de 6 a 18 anos. Missão = tarefa da rotina. Faixas: até 10 anos (Faísca) e 11+ (Brasa).
 
 Pontos
-• Estrela do dia: 75% das missões do dia, arredondando, mínimo 1. Regra fixa. Conta quando a missão é feita ou enviada, sem esperar o Guardião. Missão de uma vez só entra no total só no dia marcado; depois é extra (feita, ajuda; não feita, não pesa). Estrelas compram acessórios do herói.
+• Estrela do dia: 75% das missões do dia, arredondando, mínimo 1. Regra fixa. Conta quando a missão é feita ou enviada, sem esperar o Guardião. Missão de uma vez só entra no total só no dia marcado; depois é extra (feita, ajuda; não feita, não pesa). Dia sem missões, mas com uma de uma vez só que ficou de antes: meta 1, sem contador; a estrela só aparece se ela for feita. Estrelas compram acessórios do herói.
 • Moedas e XP: entram quando a missão é aprovada; moedas compram recompensas da loja.
 • XP: pela dificuldade (10, 15, 20, 25), nunca diminui.
 • Autonomia: missão dominada continua dando XP e para de dar moedas.
@@ -89,7 +89,7 @@ Aparelhos e acesso
 • Sem internet: a missão fica guardada e vai sozinha; falha no envio não perde nada.
 • Missão passo a passo: a seta de voltar pergunta antes de sair e avisa que a missão fica guardada na etapa em que parou. Sem lista de etapas embaixo: a barra do topo e o card já mostram onde está.
 • Pediu ajuda: no Meu dia a missão mostra “Esperando ajuda · parou na etapa 2” e o botão vira “Continuar quando quiser”; dá para fazer outras missões enquanto isso.
-• Dia livre: sem missões no dia, o Meu dia mostra o card “Hoje é dia livre!” com “Sugerir uma missão” e a estrela do dia não aparece.
+• Dia livre: sem missões no dia, o Meu dia mostra o card “Hoje é dia livre!” com “Sugerir uma missão” e a estrela do dia não aparece. Se houver missão de uma vez só que ficou de antes, ela aparece abaixo com “Ficou de antes”; feita, dá a estrela (meta 1).
 • Modo foco pausa só os avisos do Ludomus, não os do celular.
 • Novidades do jogador: tudo que muda para ele (ideia aprovada, missão confirmada ou para revisar, pedido entregue ou recusado, chefe vencido) vai para um só lugar. O quadro Novidades abre sozinho uma vez ao abrir o app quando tem algo novo; depois fica no sino do Meu dia, por 7 dias. Não há outros avisos soltos.
 • Guardião novo: Missões, Loja, Combinados, Agenda e Validar vazios mostram um card que explica o que fazer primeiro (com modelos ou ideias), nunca uma tela em branco. O menu do primeiro acesso leva a essas versões.
