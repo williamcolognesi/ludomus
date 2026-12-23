@@ -10,6 +10,7 @@
 | MainAjuda | Meu dia · esperando ajuda |
 | TeenAjuda | Meu dia 11+ · esperando ajuda |
 | MainVazio | Meu dia · dia livre |
+| MainLivreAntes | Meu dia · só a missão de uma vez só, sem pressa |
 | TeenVazio | Meu dia 11+ · dia livre |
 | MainNovidades | Meu dia · novidades (abre uma vez, depois no sino) |
 | TeenNovidades | Meu dia 11+ · novidades |
