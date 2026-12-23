@@ -225,7 +225,7 @@ O backend guarda as regras do jogo e a segurança: os dois apps só chamam funç
 - XP pela dificuldade (fácil 10, média 15, difícil 20, desafio 25) e nunca diminui.
 - Aprovar duas vezes a mesma missão conta uma vez só; o histórico mostra quem aprovou.
 - Missão com “autonomia” dá XP e deixa de dar moedas.
-- Função `pode_refazer`, usada pelo app e pelo painel: a missão devolvida pode ser refeita se for das que se repetem e o dia dela for hoje, ou se for de uma vez só e a semana ainda não fechou (fechamento de domingo). Fora disso, está encerrada como “devolvida”.
+- Função `pode_refazer`, usada pelo app e pelo painel: a missão devolvida pode ser refeita se for das que se repetem e o dia dela for hoje, ou se for de uma vez só (ela não tem prazo). Fora disso, está encerrada como “devolvida”.
 
 **US-B04 · Chefe da semana e baú** Como jogador, quero que só as missões da habilidade do chefe tirem vida dele, para entender o que preciso treinar.
 
@@ -501,6 +501,7 @@ Dev 5 faz as telas que o Guardião usa toda semana: planejar missões, confirmar
 - Em Mais opções: habilidade, dificuldade (define o XP), moedas, autonomia, etapas e tempo estimado.
 - Tipo Eu escolho (3 opções) e opção de deixar o jogador mudar a ordem do período.
 - Prévia de como o jogador vai ver. Editar ou apagar vale só daqui para frente; com dois Guardiões editando, vale a última edição e o histórico mostra quem mudou.
+- Filtro **Ativas** e **Concluídas**. A missão de uma vez só fica em Ativas enquanto espera (com o selo “Aguardando” quando foi enviada) ou foi devolvida. Concluída (aprovada ou, sem confirmação, quando o jogador termina), ela passa para Concluídas com a data e quem aprovou; não dá para remover, porque faz parte do histórico. “Usar de novo” copia a missão para o formulário de Nova missão.
 
 * Aviso do chefe da semana: “O chefe desta semana é o Sofá Gigante (Vigor). Há 2 missões de Vigor; com 3 ou mais o jogador consegue enfrentá-lo.” Só informa, nada é obrigatório.
 
@@ -544,7 +545,7 @@ Dev 5 faz as telas que o Guardião usa toda semana: planejar missões, confirmar
 
 **US-D08 · Acompanhamento** Como Guardião, quero ver a semana de cada jogador, para conversar sobre o progresso.
 
-- Tabela por dia (feitas/total, aguardando, para depois), filtro por jogador e troca de semana.
+- Tabela por dia (feitas/total, aguardando, não feitas), filtro por jogador e troca de semana. “Não feita” é a missão que se repete e encerrou sem ser feita, em cinza e sem X; a de uma vez só não entra aí: continua pendente, para depois, até ser feita. A Visão geral usa os mesmos nomes.
 - Histórico de moedas com filtro (ganhos e trocas) e quem fez.
 - A semana sempre vai de segunda a domingo (a mesma do chefe e do fechamento). A coluna de hoje aparece como “Hoje, seg 14”; dias que ainda não chegaram mostram “—”. As setas trocam para as semanas anteriores.
 - O histórico de moedas segue a mesma semana escolhida nas setas (título “Histórico de moedas · 14 a 20 de dez”). Os filtros de jogador e de tipo continuam valendo dentro da semana.
@@ -558,12 +559,12 @@ Esta tabela reúne todas as regras do Ludomus num lugar só. A coluna Frente diz
 | Regra | Onde vale | Frente | História |
 | --- | --- | --- | --- |
 | Estados da missão: pendente → feita (conta na hora) ou aguardando confirmação → aprovada ou devolvida com recado | App e web | Dev 1, Dev 2, Dev 5 | US-B03, US-J02, US-D03 |
-| Missão que se repete e não foi feita encerra no fim do dia como “não feita”, só no histórico do Guardião: a criança não vê X nem perde nada, e no dia seguinte ela vem de novo. Missão de uma vez só fica “para depois” até ser feita ou até o fechamento de domingo | App | Dev 1, Dev 2 | US-B03, US-J01 |
+| Missão que se repete e não foi feita encerra no fim do dia como “não feita”, só no histórico do Guardião: a criança não vê X nem perde nada, e no dia seguinte ela vem de novo. Missão de uma vez só fica “para depois” e não tem prazo: continua no Meu dia, de uma semana para a outra, até ser feita ou até o Guardião remover em Missões (ex.: plantar uma muda). Depois de concluída, sai das ativas e vai para Concluídas, com “Usar de novo” | App | Dev 1, Dev 2 | US-B03, US-J01 |
 | Estrela do dia: 75% das missões do dia, arredondando, mínimo 1 (2 → 2; 3 → 2; 4 → 3; 5 → 4; 6 → 5). Regra fixa: o Guardião não muda. O contador para na meta (ex.: 3/3); missões além dela seguem dando XP e moedas, mas não dão segunda estrela. A missão conta para a estrela quando é feita ou enviada, no dia em que a criança fez, sem esperar a aprovação; devolver não tira a estrela e refazer não conta de novo | App | Dev 1, Dev 2 | US-B03, US-J01 |
 | XP pela dificuldade (fácil 10, média 15, difícil 20, desafio 25), soma na habilidade e nunca diminui | App e web | Dev 1 | US-B03 |
 | Estrelas compram acessórios do herói; moedas compram recompensas da loja | App | Dev 2 | US-J06, US-J07 |
 | Moedas e XP só entram quando a missão é aprovada (nas de só marcar, na hora); devolver não tira nada. Estrela do dia e chefe contam já no envio | App e web | Dev 1 | US-B03 |
-| Missão devolvida volta ao Meu dia com a etiqueta “Para revisar” e o recado à mostra, e pode ser refeita quantas vezes for preciso. Missão que se repete só pode ser refeita no próprio dia: se o dia acabar, ela encerra como “devolvida” (nunca “não feita”, porque a criança fez), sem moedas e sem tirar nada, e o recado aparece como “Dica do Guardião” na próxima vez que a missão vier (nunca duas iguais no mesmo dia). Isso vale também quando o Guardião devolve no dia seguinte: a missão de ontem não volta ao Meu dia e fica só no histórico como “devolvida”; o recado chega na hora em Novidades (“O Guardião pediu para revisar: Arrumar a cama”) e, se a mesma missão estiver no dia de hoje, a Dica do Guardião já aparece nela; se não estiver, fica guardada para a próxima vez. Missão de uma vez só fica no Meu dia até ser refeita ou até o fechamento de domingo, quando encerra sem tirar nada. A estrela do dia e o chefe já contaram quando a missão foi enviada: devolver não tira, e refazer não conta de novo | App e web | Dev 1, Dev 2 | US-B03, US-J01 |
+| Missão devolvida volta ao Meu dia com a etiqueta “Para revisar” e o recado à mostra, e pode ser refeita quantas vezes for preciso. Missão que se repete só pode ser refeita no próprio dia: se o dia acabar, ela encerra como “devolvida” (nunca “não feita”, porque a criança fez), sem moedas e sem tirar nada, e o recado aparece como “Dica do Guardião” na próxima vez que a missão vier (nunca duas iguais no mesmo dia). Isso vale também quando o Guardião devolve no dia seguinte: a missão de ontem não volta ao Meu dia e fica só no histórico como “devolvida”; o recado chega na hora em Novidades (“O Guardião pediu para revisar: Arrumar a cama”) e, se a mesma missão estiver no dia de hoje, a Dica do Guardião já aparece nela; se não estiver, fica guardada para a próxima vez. Missão de uma vez só fica no Meu dia até ser refeita, sem prazo, ou até o Guardião remover em Missões. A estrela do dia e o chefe já contaram quando a missão foi enviada: devolver não tira, e refazer não conta de novo | App e web | Dev 1, Dev 2 | US-B03, US-J01 |
 | Aprovar é definitivo. Ao aprovar ou devolver, o aviso “Desfazer” fica 5 segundos na tela e só depois a ação vai para o banco; desfeita ali, nada chegou ao jogador. Depois disso não há estorno nem ajuste: moedas que entraram não saem. Aprovar duas vezes a mesma missão (dois Guardiões ao mesmo tempo) conta uma vez só | Web | Dev 1, Dev 5 | US-B03, US-D03 |
 | Dois Guardiões aprovando a mesma missão: vale a primeira, os pontos contam uma vez e o card mostra quem aprovou | Web e celular | Dev 1 | US-B03 |
 | Autonomia: a missão continua dando XP, para de dar moedas e o jogador ganha o selo “Já sei fazer sozinho”; dá para desfazer sem tirar nada | Web e app | Dev 1, Dev 5 | US-B03, US-D02 |
