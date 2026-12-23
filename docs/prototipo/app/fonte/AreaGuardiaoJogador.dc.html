@@ -73,7 +73,7 @@ class Component extends DCLogic {
       pin, onPin: (e) => this.setState({ pin: String(e.target.value).replace(/\D/g, '').slice(0, 6) }), cant: !ok,
       bg: ok ? (sair || tro ? '#6a52c4' : '#a12f2a') : (sair || tro ? '#c9bcff' : '#e8a39d'),
       shBtn: tro ? 'Trocar para o Theo' : sair ? 'Sair da minha conta' : 'Desconectar este celular', go: () => { if (ok) this.setState({ feito: true }); },
-      doneTitle: tro ? 'Agora este celular é do Theo' : sair ? 'Pronto, você saiu' : 'Celular desconectado',
+      doneTitle: tro ? 'Agora este celular é de Theo' : sair ? 'Pronto, você saiu' : 'Celular desconectado',
       doneText: tro ? 'Em Quem vai jogar? aparece só o Theo. Os outros Guardiões receberam um aviso.' : sair ? (unico ? 'Lia e Theo continuam jogando neste celular. Para abrir a Área do Guardião, entre de novo com e-mail e senha.' : 'Lia e Theo continuam jogando. O Carlos ainda entra com o PIN dele.') : 'Os outros Guardiões receberam um aviso. Para usar de novo, configure pelo painel web.',
       doneHref: tro ? 'PerfisJogador.dc.html' : sair ? 'Perfis.dc.html' : 'EntradaSemFamilia.dc.html', doneBtn: tro ? 'Ir para Quem vai jogar?' : sair ? 'Ir para Quem vai jogar?' : 'Continuar'
     };

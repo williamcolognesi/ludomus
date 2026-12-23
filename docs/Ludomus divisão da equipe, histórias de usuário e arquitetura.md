@@ -146,6 +146,7 @@ ludomus/
 - Nas telas, toda cor, tamanho de letra, raio e espaço vem dos tokens, nunca de um valor fixo. Heróis, moeda, estrela e baú são arquivos SVG (como no protótipo), não montados com tokens.
 - Biblioteca de componentes em cada app, feita antes das telas: card de missão, barra da estrela do dia, card do chefe, card vazio, folha de baixo, confirmação, sino de Novidades, etiqueta de status, item da loja, linha do extrato e teclado de PIN.
 - Uma tela, vários estados: o Meu dia é um componente só com estados (normal, esperando ajuda, dia livre, chefe derrotado, semana de descanso), e não uma cópia por estado como no protótipo. As versões até 10 e 11+ usam os mesmos componentes, com tema e textos diferentes.
+- Textos montados com o nome do jogador usam “de” + nome, sem artigo e sem “dela/dele”, porque o sistema não guarda o gênero (“Celular de Lia”, “Lia entra com a senha de figuras”).
 
 ### Autenticação e segurança
 
@@ -339,7 +340,7 @@ O app do jogador é o coração do Ludomus: cada tela existe em duas versões, a
 
 **US-J06 · Herói** Como jogador, quero personalizar meu dragão com estrelas, para ele ficar do meu jeito.
 
-- Acessórios comprados com estrelas; os raros liberam por nível (7 a 10) e custam 25 a 40 estrelas.
+- Acessórios comprados com estrelas; os raros liberam por nível (7 a 12) e custam 25 a 50 estrelas.
 - Troca de visual Fofo ou Radical a qualquer momento.
 - Telas: Herói e Herói Raros.
 
@@ -397,7 +398,7 @@ Dev 3 faz tudo o que acontece antes de jogar, além da área do adulto no celula
 
 **US-E04 · Conectar o celular do jogador** Como Guardião, quero ler o QR code do painel com o celular da criança, para ele virar o celular dela.
 
-- Sou o Guardião › Ler QR code › “Pronto! Este celular agora é da Lia”.
+- Sou o Guardião › Ler QR code › “Pronto! Este celular agora é de Lia”.
 - Depois disso a Área do Guardião não aparece nesse aparelho.
   - O QR vale 10 minutos e uma vez só. Aparelho sem guilda conecta direto.
   - QR de outra guilda: aviso “Este QR code é de outra guilda” com o antes e o depois, PIN de um Guardião da guilda atual, missões guardadas enviadas antes e aviso aos Guardiões dela. QR da mesma guilda num celular da família também pede o PIN.
@@ -420,7 +421,7 @@ Dev 3 faz tudo o que acontece antes de jogar, além da área do adulto no celula
 **US-E07 · Preferências aplicadas e primeiro acesso** Como jogador, quero que o app respeite minhas preferências, para usar do jeito que me ajuda.
 
 - Tamanho da letra, letra para dislexia, tema escuro, contraste alto, modo simples, menos movimento e sem som, vindos do painel.
-- Tour de 3 passos com o Faísca (até 10) ou tela única com a Brasa (11+), que dá para pular.
+- Tour de 3 passos com o Faísca (até 10) ou tela única com o Brasa (11+), que dá para pular.
 - Depende da US-B14 (preferências salvas no banco). As telas antes de entrar usam o tema padrão; a partir da senha do jogador, as preferências dele.
 
 ## Dev 4 · Web: conta, guilda e jogadores
@@ -580,7 +581,7 @@ Esta tabela reúne todas as regras do Ludomus num lugar só. A coluna Frente diz
 | Habilidade de cada chefe (até 10 / 11+): Cogumelo do Depois = Cuidado / Ordem; Monstro da Bagunça = Organização / Ordem; Sofá Gigante = Cuidado / Vigor; Nuvem da Distração = Estudos / Intelecto | App | Dev 1 | US-B04 |
 | O rodízio pula a habilidade com menos de 3 missões na semana; nenhuma com 3 = semana de descanso, sem chefe. Chefe não derrotado até domingo só vai embora, sem tirar nada | App | Dev 1 | US-B04 |
 | Baú do chefe sempre com 5 estrelas: sem sorteio e nunca vendido (ECA Digital, Lei 15.211/2025) | App | Dev 1, Dev 2 | US-B04, US-J05 |
-| Itens raros do herói liberados por nível e comprados com estrelas: óculos (nível 7, 25), brinco (8, 30), chapéu de cogumelo (9, 35), espada (10, 40) | App | Dev 2 | US-J06 |
+| Itens raros do herói liberados por nível e comprados com estrelas: óculos (nível 7, 25), brinco (8, 30), chapéu de cogumelo (9, 35), espada (10, 40), dentinho de morcego (11, 45), gravata-borboleta (12, 50, só no Faísca) | App | Dev 2 | US-J06 |
 | Troca na loja pede confirmação, vira pedido “Aguardando o Guardião” e o botão trava depois do toque | App | Dev 1, Dev 2 | US-B05, US-J07 |
 | Limite de trocas por recompensa: sem limite, 1 por semana ou 1 por mês | Web | Dev 1, Dev 5 | US-B05, US-D07 |
 | O Guardião pode recusar um pedido da loja com recado, só pelo Validar; as moedas voltam na hora e o extrato mostra “pedido recusado, moedas devolvidas” | Web e app | Dev 1, Dev 5, Dev 2 | US-B05, US-D03, US-J07 |
