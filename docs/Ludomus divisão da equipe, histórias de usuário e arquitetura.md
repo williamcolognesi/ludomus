@@ -501,6 +501,7 @@ Dev 5 faz as telas que o Guardião usa toda semana: planejar missões, confirmar
 - Em Mais opções: habilidade, dificuldade (define o XP), moedas, autonomia, etapas e tempo estimado.
 - Tipo Eu escolho (3 opções) e opção de deixar o jogador mudar a ordem do período.
 - Prévia de como o jogador vai ver. Editar ou apagar vale só daqui para frente; com dois Guardiões editando, vale a última edição e o histórico mostra quem mudou.
+- Filtro **Ativas** e **Concluídas**. A missão de uma vez só fica em Ativas enquanto espera (com o selo “Aguardando” quando foi enviada) ou foi devolvida. Concluída (aprovada ou, sem confirmação, quando o jogador termina), ela passa para Concluídas com a data e quem aprovou; não dá para remover, porque faz parte do histórico. “Usar de novo” copia a missão para o formulário de Nova missão.
 
 * Aviso do chefe da semana: “O chefe desta semana é o Sofá Gigante (Vigor). Há 2 missões de Vigor; com 3 ou mais o jogador consegue enfrentá-lo.” Só informa, nada é obrigatório.
 
@@ -558,7 +559,7 @@ Esta tabela reúne todas as regras do Ludomus num lugar só. A coluna Frente diz
 | Regra | Onde vale | Frente | História |
 | --- | --- | --- | --- |
 | Estados da missão: pendente → feita (conta na hora) ou aguardando confirmação → aprovada ou devolvida com recado | App e web | Dev 1, Dev 2, Dev 5 | US-B03, US-J02, US-D03 |
-| Missão que se repete e não foi feita encerra no fim do dia como “não feita”, só no histórico do Guardião: a criança não vê X nem perde nada, e no dia seguinte ela vem de novo. Missão de uma vez só fica “para depois” e não tem prazo: continua no Meu dia, de uma semana para a outra, até ser feita ou até o Guardião remover em Missões (ex.: plantar uma muda) | App | Dev 1, Dev 2 | US-B03, US-J01 |
+| Missão que se repete e não foi feita encerra no fim do dia como “não feita”, só no histórico do Guardião: a criança não vê X nem perde nada, e no dia seguinte ela vem de novo. Missão de uma vez só fica “para depois” e não tem prazo: continua no Meu dia, de uma semana para a outra, até ser feita ou até o Guardião remover em Missões (ex.: plantar uma muda). Depois de concluída, sai das ativas e vai para Concluídas, com “Usar de novo” | App | Dev 1, Dev 2 | US-B03, US-J01 |
 | Estrela do dia: 75% das missões do dia, arredondando, mínimo 1 (2 → 2; 3 → 2; 4 → 3; 5 → 4; 6 → 5). Regra fixa: o Guardião não muda. O contador para na meta (ex.: 3/3); missões além dela seguem dando XP e moedas, mas não dão segunda estrela. A missão conta para a estrela quando é feita ou enviada, no dia em que a criança fez, sem esperar a aprovação; devolver não tira a estrela e refazer não conta de novo | App | Dev 1, Dev 2 | US-B03, US-J01 |
 | XP pela dificuldade (fácil 10, média 15, difícil 20, desafio 25), soma na habilidade e nunca diminui | App e web | Dev 1 | US-B03 |
 | Estrelas compram acessórios do herói; moedas compram recompensas da loja | App | Dev 2 | US-J06, US-J07 |

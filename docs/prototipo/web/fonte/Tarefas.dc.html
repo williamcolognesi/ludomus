@@ -61,10 +61,12 @@ a{color:#5a44b8}a:hover{color:#43328f}
 
 <section aria-labelledby="t-list" style="flex: 999 1 560px; min-width: 0">
 <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px">
-<h2 id="t-list" style="margin: 0; font-size: 18px; font-weight: 900">{{count}} missões ativas</h2>
-<div role="group" aria-label="Filtrar por jogador" style="display: flex; gap: 6px"><sc-for list="{{whoOpts}}" as="o" hint-placeholder-count="3"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid {{o.border}}; background: {{o.bg}}; color: {{o.color}}; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer">{{o.label}}</button></sc-for></div>
+<h2 id="t-list" style="margin: 0; font-size: 18px; font-weight: 900"><sc-if value="{{isActive}}" hint-placeholder-val="{{ true }}">{{count}} missões ativas</sc-if><sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">{{count}} missões concluídas</sc-if></h2>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px"><div role="group" aria-label="Mostrar" style="display: flex; gap: 6px"><sc-for list="{{viewOpts}}" as="o" hint-placeholder-count="2"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid {{o.border}}; background: {{o.bg}}; color: {{o.color}}; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer">{{o.label}}</button></sc-for></div>
+<span aria-hidden="true" style="width: 1px; height: 24px; background: #e7e4f0"></span><div role="group" aria-label="Filtrar por jogador" style="display: flex; gap: 6px"><sc-for list="{{whoOpts}}" as="o" hint-placeholder-count="3"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid {{o.border}}; background: {{o.bg}}; color: {{o.color}}; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer">{{o.label}}</button></sc-for></div></div>
 </div>
-<p style="margin: 12px 0 0; background: #fff6dc; border-radius: 16px; padding: 10px 14px; font-size: 14px; font-weight: 700; color: #4d3a00; line-height: 1.45"><b>Estrela do dia</b> é uma regra do app, igual para todos: o jogador ganha ao completar 75% das missões do dia. Com 4 missões, são 3.</p>
+<sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}"><p style="margin: 12px 0 0; background: #f6f5fa; border-radius: 16px; padding: 10px 14px; font-size: 14px; font-weight: 700; color: #4d4866; line-height: 1.45">Missões de uma vez só que já foram feitas e aprovadas. Ficam aqui para o histórico e não podem ser removidas. <b>Usar de novo</b> copia a missão para o formulário de Nova missão.</p></sc-if>
+<sc-if value="{{isActive}}" hint-placeholder-val="{{ true }}"><p style="margin: 12px 0 0; background: #fff6dc; border-radius: 16px; padding: 10px 14px; font-size: 14px; font-weight: 700; color: #4d3a00; line-height: 1.45"><b>Estrela do dia</b> é uma regra do app, igual para todos: o jogador ganha ao completar 75% das missões do dia. Com 4 missões, são 3.</p></sc-if>
 <sc-if value="{{hasUndo}}" hint-placeholder-val="{{ false }}"><div role="status" style="margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #22202e; color: #fff; border-radius: 14px; padding: 10px 14px; font-size: 14px; font-weight: 800">“{{lastRemoved}}” foi removida.<button onClick="{{undo}}" style="border: none; background: none; color: #c9bcff; font: inherit; font-size: 14px; font-weight: 900; cursor: pointer; padding: 4px 6px">Desfazer</button></div></sc-if>
 <div style="overflow-x: auto; margin-top: 12px">
 <div class="tb" role="table" style="min-width: 760px">
@@ -74,13 +76,13 @@ a{color:#5a44b8}a:hover{color:#43328f}
 <div role="rowgroup" class="tbody">
 <sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
 <div role="row" class="tr" style="grid-template-columns: 30fr 10fr 15fr 13fr 15fr 8fr 11fr">
-<div role="rowheader" class="td" style="text-align: left; padding: 12px 14px; border-bottom: 1px solid #f0eef5; font-weight: 700"><div style="display: flex; gap: 10px; align-items: center"><span style="width: 34px; height: 34px; flex: none; border-radius: 10px; background: #f3f0fd; color: #5a44b8; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.d}}"/></svg></span><div><div style="font-size: 14px; font-weight: 900">{{r.t}}<sc-if value="{{r.isNew}}" hint-placeholder-val="{{ false }}"><span style="margin-left: 8px; font-size: 11px; font-weight: 900; color: #6b4a00; background: #fff1c2; border-radius: 999px; padding: 2px 8px">Nova</span></sc-if></div><div style="font-size: 12px; font-weight: 700; color: #66627a; margin-top: 2px">{{r.sk}}</div></div></div></div>
+<div role="rowheader" class="td" style="text-align: left; padding: 12px 14px; border-bottom: 1px solid #f0eef5; font-weight: 700"><div style="display: flex; gap: 10px; align-items: center"><span style="width: 34px; height: 34px; flex: none; border-radius: 10px; background: #f3f0fd; color: #5a44b8; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.d}}"/></svg></span><div><div style="font-size: 14px; font-weight: 900">{{r.t}}<sc-if value="{{r.isNew}}" hint-placeholder-val="{{ false }}"><span style="margin-left: 8px; font-size: 11px; font-weight: 900; color: #6b4a00; background: #fff1c2; border-radius: 999px; padding: 2px 8px">Nova</span></sc-if><sc-if value="{{r.waiting}}" hint-placeholder-val="{{ false }}"><span style="margin-left: 8px; font-size: 11px; font-weight: 900; color: #43328f; background: #ece8fb; border-radius: 999px; padding: 2px 8px">Aguardando</span></sc-if></div><div style="font-size: 12px; font-weight: 700; color: #66627a; margin-top: 2px">{{r.sk}}</div><sc-if value="{{r.done}}" hint-placeholder-val="{{ false }}"><div style="font-size: 12px; font-weight: 800; color: #3d7a2e; margin-top: 2px">{{r.doneTxt}}</div></sc-if></div></div></div>
 <div role="cell" class="td"><div style="display: flex; gap: 4px; flex-wrap: wrap"><sc-if value="{{r.lia}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; font-weight: 900; color: #3d7a2e; background: #e8f5e1; border-radius: 999px; padding: 2px 9px">Lia</span></sc-if><sc-if value="{{r.theo}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 900; color: #5a44b8; background: #ece8fb; border-radius: 999px; padding: 2px 9px">Theo</span></sc-if></div></div>
 <div role="cell" class="td">{{r.rep}}</div>
 <div role="cell" class="td">{{r.proof}}</div>
 <div role="cell" class="td">{{r.diffTxt}}</div>
 <div role="cell" class="td">{{r.coins}}</div>
-<div role="cell" class="td"><div style="display: flex; gap: 6px"><button aria-label="Editar {{r.t}}" title="Editar" style="width: 34px; height: 34px; border-radius: 10px; border: 1px solid #e7e4f0; background: #fff; color: #4d4866; display: grid; place-items: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/></svg></button><button onClick="{{r.ask}}" aria-label="Remover {{r.t}}" title="Remover" style="width: 34px; height: 34px; border-radius: 10px; border: 1px solid #f3d6d6; background: #fff; color: #b3403a; display: grid; place-items: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></div></div>
+<div role="cell" class="td"><sc-if value="{{r.active}}" hint-placeholder-val="{{ true }}"><div style="display: flex; gap: 6px"><button aria-label="Editar {{r.t}}" title="Editar" style="width: 34px; height: 34px; border-radius: 10px; border: 1px solid #e7e4f0; background: #fff; color: #4d4866; display: grid; place-items: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/></svg></button><button onClick="{{r.ask}}" aria-label="Remover {{r.t}}" title="Remover" style="width: 34px; height: 34px; border-radius: 10px; border: 1px solid #f3d6d6; background: #fff; color: #b3403a; display: grid; place-items: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></div></sc-if><sc-if value="{{r.done}}" hint-placeholder-val="{{ false }}"><button onClick="{{r.reuse}}" aria-label="Usar de novo: {{r.t}}" style="height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid #e7e4f0; background: #fff; color: #5a44b8; font: inherit; font-size: 13px; font-weight: 900; cursor: pointer; white-space: nowrap">Usar de novo</button></sc-if></div>
 </div>
 </sc-for>
 </div>
@@ -186,19 +188,25 @@ class Component extends DCLogic {
       { t: 'Estudar matemática 30 min', kids: ['Theo'], sk: 'estudos', rep: 'Seg a sex', per: 'tarde', hora: '15:00', ic: 'calc', steps: 3, proof: 'foto', diff: 'desafio', coins: 20 },
       { t: 'Organizar a mochila', kids: ['Theo'], sk: 'org', rep: 'Dom a qui', per: 'manha', ic: 'bag', steps: 0, proof: 'auto', diff: 'facil', coins: 5 },
       { t: 'Eu escolho: caminhada, treino ou bike', kids: ['Theo'], sk: 'cuidado', rep: 'Ter, qui e sáb', per: 'tarde', ic: 'choice', steps: 0, proof: 'marcar', diff: 'dificil', coins: 10 },
-      { t: 'Ler 10 páginas', kids: ['Theo'], sk: 'estudos', rep: 'Todo dia', per: 'noite', ic: 'book', steps: 0, proof: 'frase', diff: 'media', coins: 10 }
+      { t: 'Ler 10 páginas', kids: ['Theo'], sk: 'estudos', rep: 'Todo dia', per: 'noite', ic: 'book', steps: 0, proof: 'frase', diff: 'media', coins: 10 },
+      { t: 'Plantar uma muda de feijão', kids: ['Lia'], sk: 'cuidado', rep: 'Só uma vez', per: 'tarde', ic: 'plant', steps: 0, proof: 'foto', diff: 'media', coins: 10, waiting: true }
+    ];
+    const DONE = [
+      { t: 'Montar a pipa', kids: ['Theo'], sk: 'org', rep: 'Só uma vez', per: 'tarde', ic: 'box', steps: 0, proof: 'foto', diff: 'media', coins: 10, doneTxt: 'Concluída em 20 de dez · Mãe aprovou' },
+      { t: 'Arrumar a mala da viagem', kids: ['Lia'], sk: 'org', rep: 'Só uma vez', per: 'manha', ic: 'bag', steps: 0, proof: 'marcar', diff: 'facil', coins: 5, doneTxt: 'Concluída em 15 de dez · Pai aprovou' }
     ];
     const st = this.state || {};
     const removed = st.removed || [];
-    const list = (st.added || []).concat(base).filter(r => !removed.includes(r.t));
+    const view = st.view || 'ativas';
+    const list = view === 'concluidas' ? DONE : (st.added || []).concat(base).filter(r => !removed.includes(r.t));
     const who = st.who || 'todas';
-    const rows = list.filter(r => who === 'todas' || r.kids.includes(who)).map(r => ({
-      t: r.t, isNew: !!r.isNew,
+    const rows = list.filter(r => who === 'todas' || r.kids.includes(who)).map(r => ({ t: r.t, isNew: !!r.isNew, waiting: !!r.waiting, done: view === 'concluidas', active: view !== 'concluidas', doneTxt: r.doneTxt || '', reuse: () => this.setState({ view: 'ativas', saved: '', form: { t: r.t, kids: r.kids.slice(), sk: r.sk, diff: r.diff, coins: r.coins, proof: r.proof, rep: 'uma', days: [1, 2, 3, 4, 5], tipo: 'tarefa', ic: r.ic, per: r.per, hora: '', steps: [], min: 5, opts: ['', '', ''] } }),
       ask: () => this.setState({ confirm: r.t }),
       kidsTxt: r.kids.join(' e '), lia: r.kids.includes('Lia'), theo: r.kids.includes('Theo'),
       sk: SK[r.sk].split(' (')[0] + (r.steps ? ' · ' + r.steps + ' etapas' : ''), d: ICONS[r.ic] || ICONS.choice, rep: r.rep + ' · ' + PERN[r.per] + (r.hora ? ', ' + r.hora : ''), proof: PROOF[r.proof], diffTxt: DIFF[r.diff][0] + ' · ' + DIFF[r.diff][1] + ' XP', coins: r.coins
     }));
     const pill = (on) => ({ bg: on ? '#22202e' : '#ffffff', color: on ? '#ffffff' : '#22202e', border: on ? '#22202e' : '#e7e4f0' });
+    const viewOpts = [['ativas', 'Ativas'], ['concluidas', 'Concluídas']].map(([id, label]) => ({ label, on: view === id, ...pill(view === id), pick: () => this.setState({ view: id }) }));
     const whoOpts = [['todas', 'Todas'], ['Lia', 'Lia'], ['Theo', 'Theo']].map(([id, label]) => ({ label, on: who === id, ...pill(who === id), pick: () => this.setState({ who: id }) }));
     const BLANK = { t: '', kids: ['Lia'], sk: 'cuidado', diff: 'facil', coins: 5, proof: 'auto', rep: 'dia', days: [1, 2, 3, 4, 5], tipo: 'tarefa', ic: 'bed', per: 'manha', hora: '', steps: ['Estique o lençol', 'Arrume o travesseiro'], min: 5, opts: ['', '', ''] };
     const f = st.form || { ...BLANK, t: 'Arrumar a cama', sk: 'org', diff: 'media', coins: 10, proof: 'foto' };
@@ -220,8 +228,7 @@ class Component extends DCLogic {
     const cant = f.tipo === 'ordem' ? !f.kids.length : (f.tipo === 'escolha' ? f.opts.some(o => o.trim().length < 3) : f.t.trim().length < 3) || !f.kids.length;
     const hintAudio = f.proof === 'frase' && f.kids.includes('Lia');
     const prevKid = f.kids[0] || 'Lia';
-    return {
-      rows, whoOpts, count: rows.length,
+    return { rows, whoOpts, viewOpts, isDone: view === 'concluidas', isActive: view !== 'concluidas', count: rows.length,
       form: f, fKids, fSk, fDiff, fProof, fRep, fDays, showDays: f.rep === 'semana', hintAudio,
       fTipo, fPer, fIcons, fSteps, fOpts, isTarefa: f.tipo === 'tarefa', isEscolha: f.tipo === 'escolha', isOrdem: f.tipo === 'ordem', proofHint: PROOFHINT[f.proof],
       hasSteps: f.steps.length > 0, addStep: () => setF({ steps: f.steps.concat('') }), canAddStep: f.steps.length < 6,
