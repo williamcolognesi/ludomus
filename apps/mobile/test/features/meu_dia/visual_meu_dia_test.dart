@@ -170,6 +170,15 @@ void main() {
     expect(fez, 1);
   });
 
+  testWidgets('a borda soma no tamanho do cartão, como no protótipo', (tester) async {
+    await mostrar(tester, const PeriodoSemMissaoCard(texto: 'Manhã concluída. Mandou bem.', feito: true));
+    // 64 do conteúdo + 12 e 12 de espaço + 2 e 2 de borda.
+    expect(tester.getSize(find.byType(PeriodoSemMissaoCard)).height, 92);
+
+    await mostrar(tester, Align(child: BotaoMais(aoEscolher: (_) {})));
+    expect(tester.getSize(find.byType(BotaoMais)), const Size(54, 44));
+  });
+
   testWidgets('XP da missão aparece só para 11+', (tester) async {
     for (final faixa in Faixa.values) {
       await mostrar(

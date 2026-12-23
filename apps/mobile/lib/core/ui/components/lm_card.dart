@@ -36,6 +36,8 @@ class LmCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.cores;
     final borda = BorderSide(color: corDaBorda ?? c.borda, width: math.max(larguraDaBorda ?? 1.5, c.larguraBorda));
+    // Como no protótipo, a borda soma no tamanho; desenhada por cima, ela achataria o cartão.
+    final folga = borda.color.a == 0 ? 0.0 : borda.width;
     final cartao = Material(
       color: cor ?? (tracejada ? Colors.transparent : c.superficie),
       shape: RoundedRectangleBorder(
@@ -45,7 +47,7 @@ class LmCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: aoTocar,
-        child: Padding(padding: padding, child: child),
+        child: Padding(padding: padding.add(EdgeInsets.all(folga)), child: child),
       ),
     );
     if (!tracejada) return cartao;

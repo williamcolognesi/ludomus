@@ -39,7 +39,7 @@ class _RestoDoPeriodoState extends State<RestoDoPeriodo> {
           padding: const EdgeInsets.symmetric(horizontal: LmTokens.space7, vertical: LmTokens.space2),
           aoTocar: () => setState(() => _aberto = true),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: LmTokens.a11yMinTouch - 2 * LmTokens.space2),
+            constraints: const BoxConstraints(minHeight: LmTokens.a11yMinTouch - 2 * LmTokens.space2 - 2),
             child: Center(
               child: Text(
                 '${TextosMeuDia(widget.faixa).restoDoPeriodo(widget.periodo)} (${widget.missoes.length})',

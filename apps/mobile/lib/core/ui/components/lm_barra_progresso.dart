@@ -21,6 +21,8 @@ class LmBarraProgresso extends StatelessWidget {
       child: LinearProgressIndicator(
         value: valor.clamp(0, 1).toDouble(),
         minHeight: altura,
+        // Arredonda também a ponta do que já foi preenchido.
+        borderRadius: BorderRadius.circular(LmTokens.radiusPill),
         backgroundColor: c.altoContraste ? c.superficie : (corDoFundo ?? c.borda),
         color: cor ?? c.primaria,
       ),

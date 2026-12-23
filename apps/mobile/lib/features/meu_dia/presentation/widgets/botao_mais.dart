@@ -29,7 +29,8 @@ class BotaoMais extends StatelessWidget {
       padding: EdgeInsets.zero,
       aoTocar: () => _abrir(context),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: 54, minHeight: LmTokens.a11yMinTouch),
+        // 54 x 44 já com a borda de 1.
+        constraints: const BoxConstraints(minWidth: 52, minHeight: LmTokens.a11yMinTouch - 2),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
@@ -116,7 +117,7 @@ class _Opcao extends StatelessWidget {
           padding: const EdgeInsets.all(LmTokens.space4),
           aoTocar: () => Navigator.pop(context, nome),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 80),
+            constraints: const BoxConstraints(minHeight: 78),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [

@@ -28,6 +28,7 @@ class ChefeCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Semana de descanso', style: t.bodySmall),
+          const SizedBox(height: LmTokens.spacePx1),
           Text('O chefe volta segunda', style: t.titleSmall),
           const SizedBox(height: LmTokens.spacePx2),
           Text(textos.descanso, style: t.bodySmall),
@@ -43,6 +44,7 @@ class ChefeCard extends StatelessWidget {
               if (teen) ExcludeSemantics(child: Text('${chefe.vida}/${chefe.vidaTotal}', style: t.labelMedium)),
             ],
           ),
+          const SizedBox(height: LmTokens.spacePx1),
           Text(textos.nomeDoChefe(chefe), style: t.titleSmall),
           const SizedBox(height: LmTokens.spacePx5),
           Semantics(
