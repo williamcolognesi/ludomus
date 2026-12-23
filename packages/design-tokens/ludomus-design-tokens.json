@@ -97,7 +97,12 @@
       "action": "#38842a",
       "onAction": "#ffffff",
       "dot": "#cfc6b8",
-      "$note": "primary (#5bb34a) é para barras, ícones e fundos sem texto: branco sobre ele dá 2,6:1. Botão e etiqueta com texto branco usam action (4,7:1)."
+      "bossLife": "#ff9a5a",
+      "bossSoft": "#ffeede",
+      "heroShadow": "#d3ecc6",
+      "tabsBackground": "#f6f2ea",
+      "starDotBorder": "#cfe8c2",
+      "$note": "primary (#5bb34a) é para barras, ícones e fundos sem texto: branco sobre ele dá 2,6:1. Botão e etiqueta com texto branco usam action (4,7:1). Chefe da semana: bossLife na barra de vida e bossSoft no fundo (o mesmo tom de status.orangeSoft)."
     },
     "teen": {
       "background": "#f6f5fa",
@@ -114,7 +119,12 @@
       "mintSoft": "#c9f1ec",
       "onPrimary": "#ffffff",
       "action": "#6a52c4",
-      "onAction": "#ffffff"
+      "onAction": "#ffffff",
+      "bossLife": "#2fa39a",
+      "bossSoft": "#dff4f1",
+      "bossText": "#1f6b65",
+      "heroShadow": "#ddd6f7",
+      "tabsBackground": "#f5f4f9"
     },
     "web": {
       "background": "#f6f5fa",
@@ -189,7 +199,7 @@
   },
   "theme": {
     "$description": "Temas da Acessibilidade, vindos da tela Preferências do protótipo. Cada tema troca as cores base; recompensa (estrela, moeda) e contorno dos heróis não mudam. borderWidth em px.",
-    "$note": "Os fundos suaves (goldSoft, warningSoft, dangerSoft, successSoft, infoSoft) e os textos de cada tipo trocam junto com o tema: nunca use os de color.reward e color.status num tema escuro ou de alto contraste. No alto contraste, o fundo suave é igual à superfície, então avisos e etiquetas se separam pela borda (borderWidth 2), não pela cor.",
+    "$note": "Os fundos suaves (goldSoft, warningSoft, dangerSoft, successSoft, infoSoft) e os textos de cada tipo trocam junto com o tema: nunca use os de color.reward e color.status num tema escuro ou de alto contraste. No alto contraste, o fundo suave é igual à superfície, então avisos e etiquetas se separam pela borda (borderWidth 2), não pela cor. Chefe, sombra do herói e faixa das abas também trocam: no escuro a sombra usa a cor da borda e a faixa usa o fundo da página; no alto contraste o fundo do chefe é a superfície e a sombra some (fica da cor do fundo).",
     "dark": {
       "kid": {
         "background": "#1c1a26",
@@ -210,6 +220,9 @@
         "successText": "#8fe07c",
         "infoSoft": "#22344a",
         "infoText": "#9cc8f5",
+        "bossSoft": "#3d2c20",
+        "heroShadow": "#3a3648",
+        "tabsBackground": "#1c1a26",
         "borderWidth": 1
       },
       "teen": {
@@ -231,6 +244,10 @@
         "successText": "#8fe07c",
         "infoSoft": "#22344a",
         "infoText": "#9cc8f5",
+        "bossSoft": "#1f3a38",
+        "bossText": "#7fe0c4",
+        "heroShadow": "#3a3648",
+        "tabsBackground": "#1c1a26",
         "borderWidth": 1
       }
     },
@@ -254,6 +271,10 @@
         "successText": "#2c5a21",
         "infoSoft": "#ffffff",
         "infoText": "#1f5fa8",
+        "bossSoft": "#ffffff",
+        "bossText": "#000000",
+        "heroShadow": "#ffffff",
+        "tabsBackground": "#ffffff",
         "borderWidth": 2
       }
     },
@@ -277,6 +298,10 @@
         "successText": "#ffffff",
         "infoSoft": "#000000",
         "infoText": "#9cc8f5",
+        "bossSoft": "#000000",
+        "bossText": "#ffffff",
+        "heroShadow": "#000000",
+        "tabsBackground": "#000000",
         "borderWidth": 2
       }
     }
