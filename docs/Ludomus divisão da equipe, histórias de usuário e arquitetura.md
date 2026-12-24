@@ -242,10 +242,10 @@ O backend guarda as regras do jogo e a segurança: os dois apps só chamam funç
 **US-B06 · Fotos e áudios de prova** Como Guardião, quero que as provas sumam depois que eu confirmo, para não guardar dado da criança sem necessidade (LGPD).
 
 - Bucket privado por guilda; só Guardiões da guilda leem.
-- O arquivo é apagado ao aprovar ou devolver; o recado de voz de ajuda, ao responder.
+- O arquivo é apagado ao aprovar ou devolver; o recado de voz de ajuda, ao responder ou depois de 7 dias sem resposta (o pedido continua em Alertas).
 - Só o Guardião aprova, sem aprovação automática. A missão esperando continua esperando até ele responder; a estrela do dia e o chefe já contaram no envio, e moedas e XP entram quando ele aprovar. Lembretes ao Guardião na sexta e no domingo de manhã. A prova tem prazo: depois de 7 dias sem resposta, a foto ou o áudio é apagado e a missão continua esperando, com o aviso “A prova expirou” no Validar; o Guardião ainda pode aprovar ou devolver. Rotina diária no Supabase Cron chama uma Edge Function que faz os lembretes, apaga as provas vencidas e apaga pela API do Storage os arquivos que sobraram por erro (aprovados cujo apagamento falhou, uploads abandonados). Nunca apagar só o registro na tabela: o arquivo precisa sair do Storage.
 - Duas rotinas no Supabase Cron, sempre no horário de Brasília:
-  - **Diária às 7h:** avisos da agenda escolar do dia (alerta para os Guardiões e lembrete para o jogador, nunca entre 21h e 7h), lembretes de missões esperando (sexta e domingo de manhã), provas esperando há mais de 7 dias apagadas, limpeza de arquivos que sobraram no Storage e, se a equipe quiser, exclusão de itens da agenda com mais de 30 dias.
+  - **Diária às 7h:** avisos da agenda escolar do dia (alerta para os Guardiões e lembrete para o jogador, nunca entre 21h e 7h), lembretes de missões esperando (sexta e domingo de manhã), provas e recados de voz de ajuda esperando há mais de 7 dias apagados, limpeza de arquivos que sobraram no Storage e, se a equipe quiser, exclusão de itens da agenda com mais de 30 dias.
   - **Semanal no domingo às 23h59:** fechamento da semana (para cada jogador: 1) fecha o chefe da semana e grava no histórico se foi derrotado ou foi embora, com vida e dano, sem tirar nada; 2) escolhe o chefe da semana seguinte no rodízio, pulando a habilidade com menos de 3 missões, ou marca semana de descanso; 3) calcula a vida inicial, 80% das missões dessa habilidade planejadas de segunda a domingo, de 3 a 10). Idempotente: rodar duas vezes não cria dois chefes. Não aprova nada, não mexe em moedas e não encerra missões. Durante a semana, o chefe e a vida são recalculados pela própria função que salva ou remove a missão, sem rotina.
   - **Sem rotina para as missões:** os estados que dependem da data são calculados na consulta, não gravados à meia-noite. “Não feita” é a missão que se repete (ou que vale só naquele dia) cuja data passou sem ser feita; a missão com data futura só aparece no Meu dia quando chega o dia; a de uma vez só com data passada aparece como “Quando puder” até ser feita. O Acompanhamento lê do mesmo jeito.
 - As duas rotinas precisam poder rodar de novo sem duplicar nada (idempotentes): guardar o que já foi feito em cada dia ou semana.
@@ -258,7 +258,7 @@ O backend guarda as regras do jogo e a segurança: os dois apps só chamam funç
 
 **US-B08 · Alertas em tempo real** Como Guardião, quero ser avisado na hora de pedidos de ajuda e missões para confirmar, para responder rápido.
 
-- Tabela de alertas (ajuda, escola, loja, combinado) com lido, não lido e resolvido; alertas com mais de 7 dias saem da consulta.
+- Tabela de alertas (ajuda, escola, loja, combinado) com lido, não lido e resolvido; alertas com mais de 7 dias saem da consulta, menos os de “Precisa de você” ainda sem resolver (ajuda e “Quero conversar”), que ficam até alguém resolver.
 - Realtime ligado nessa tabela; notificação só no celular “Só meu” do Guardião.
 
 **US-B09 · Excluir dados** Como Guardião, quero baixar e excluir os dados de um jogador ou da minha conta, para exercer meus direitos da LGPD.
@@ -523,7 +523,7 @@ Dev 5 faz as telas que o Guardião usa toda semana: planejar missões, confirmar
 
 **US-D04 · Alertas** Como Guardião, quero uma central de avisos, para não perder um pedido de ajuda.
 
-- Três grupos: “Precisa de você” (pedido de ajuda sem resposta e “Quero conversar”, que sai com “Já conversamos”), “Para saber” (escola, pedido cancelado e outros avisos; somem ao marcar como lido ou quando a data passa) e “Anteriores”, fechado, com os respondidos ou lidos dos últimos 7 dias. Missões e pedidos da loja esperando não entram na lista: ficam no Validar e na Visão geral. A tela não tem resumo nem preferências de aviso: pedido de ajuda sempre avisa, e a notificação no celular depende do aparelho marcado como “Só meu”. Filtro por ajuda, escola, loja e combinados; lido e não lido.
+- Três grupos: “Precisa de você” (pedido de ajuda sem resposta e “Quero conversar”, que sai com “Já conversamos”; ficam até alguém resolver, mesmo depois de 7 dias), “Para saber” (escola, pedido cancelado, lembrete de missões esperando e outros avisos; somem ao marcar como lido ou quando a data passa) e “Anteriores”, fechado, com os respondidos ou lidos dos últimos 7 dias. Missões e pedidos da loja esperando não entram na lista: ficam no Validar e na Visão geral. A única exceção são os lembretes de sexta e domingo: às 7h entra em “Para saber” um aviso só (“4 missões esperando você”), com o número calculado na hora, que leva ao Validar e some quando não há mais nada esperando ou quando o dia acaba. “Lido” é de cada Guardião; “resolvido” (ajuda respondida ou marcada como resolvida, “Já conversamos”) vale para todos, e o card mostra quem resolveu (“Respondido por Pai Carlos”). Se o jogador terminar a missão antes da resposta, o pedido de ajuda continua lá com a etiqueta “Já terminou a missão”, e o Guardião ainda pode responder ou marcar como resolvido. Depois de 7 dias sem resposta, o recado de voz da ajuda é apagado e o card mostra “O recado de voz expirou”. A tela não tem resumo nem preferências de aviso: pedido de ajuda sempre avisa, e a notificação no celular depende do aparelho marcado como “Só meu”. Filtro por ajuda, escola, loja e combinados; lido e não lido.
 - Resposta rápida ao pedido de ajuda; chega em tempo real.
 
 **US-D05 · Agenda escolar** Como Guardião, quero cadastrar provas e entregas, para o jogador se preparar.
@@ -636,7 +636,7 @@ Esta tabela reúne todas as regras do Ludomus num lugar só. A coluna Frente diz
 | --- | --- | --- | --- |
 | Jogador só com nome e faixa de idade, nunca data de nascimento | Web | Dev 4 | US-W06 |
 | Foto da tarefa, nunca da criança; só os Guardiões veem | App | Dev 2 | US-J03 |
-| Foto e áudio apagados ao aprovar ou devolver; recado de voz da ajuda apagado ao responder; a frase escrita fica guardada. Missão sem resposta: lembretes ao Guardião na sexta e no domingo de manhã; não há aprovação automática, só o Guardião aprova. A prova nunca fica mais de 7 dias: depois disso o arquivo é apagado e a missão continua esperando, com o aviso “A prova expirou” | Tudo | Dev 1 | US-B06 |
+| Foto e áudio apagados ao aprovar ou devolver; recado de voz da ajuda apagado ao responder ou depois de 7 dias sem resposta; a frase escrita fica guardada. Missão sem resposta: lembretes ao Guardião na sexta e no domingo de manhã; não há aprovação automática, só o Guardião aprova. A prova nunca fica mais de 7 dias: depois disso o arquivo é apagado e a missão continua esperando, com o aviso “A prova expirou” | Tudo | Dev 1 | US-B06 |
 | Quem cria a conta é sempre um adulto, com aceite da LGPD | Web | Dev 4 | US-W03 |
 | Baixar os dados do jogador antes de excluir; excluir apaga na hora e as cópias de segurança somem em até 30 dias | Web | Dev 1, Dev 4 | US-B09, US-W09 |
 | Quem sai da guilda ou exclui a conta aparece como “Ex-Guardião” no histórico | Web | Dev 1 | US-B09 |
