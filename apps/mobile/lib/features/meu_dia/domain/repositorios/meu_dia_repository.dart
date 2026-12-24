@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../entidades/dia.dart';
 import '../entidades/missao.dart';
 
@@ -9,11 +11,13 @@ import '../entidades/missao.dart';
 abstract interface class MeuDiaRepository {
   Future<Dia> carregarDia(String jogadorId);
 
+  /// [arquivo] é a foto (JPEG) ou o áudio (M4A), quando a [prova] pede.
   Future<Dia> concluirMissao({
     required String jogadorId,
     required String missaoId,
     Prova prova = Prova.nenhuma,
     String? frase,
+    Uint8List? arquivo,
   });
 
   /// O jogador viu este chefe. Se ele for trocado hoje, Novidades conta.

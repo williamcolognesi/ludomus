@@ -124,7 +124,21 @@ class TextosMeuDia {
   String deQuemEhADica(Recado d) => d.de == null ? 'Dica do Guardião' : 'Dica · ${d.de}';
   String deQuemEhORecado(Recado r) => r.de == null ? 'Recado do Guardião' : 'Recado · ${r.de}';
 
-  String get pedidoDaFrase => _teen ? 'Conta em uma frase como foi.' : 'Conta pra gente como foi.';
+  String tipoDaProva(Prova p) => switch (p) {
+    Prova.foto => 'Mande uma foto',
+    Prova.audio => 'Grave um áudio',
+    _ => 'Escreva uma frase',
+  };
+
+  /// Quando o Guardião não escreveu um pedido.
+  String pedidoPadrao(Prova p) => switch (p) {
+    Prova.foto => _teen ? 'Manda uma foto de como ficou.' : 'Tire uma foto de como ficou.',
+    Prova.audio => _teen ? 'Grava um áudio contando como foi.' : 'Grava contando como foi.',
+    _ => _teen ? 'Conta em uma frase como foi.' : 'Conta pra gente como foi.',
+  };
+  String privacidadeDaProva(Prova p) => p == Prova.foto
+      ? 'Fotografe a tarefa, não você. Só o seu Guardião vê, e a foto é apagada depois da validação.'
+      : 'Só o seu Guardião escuta, e o áudio é apagado depois da validação.';
   String get exemploDaFrase => _teen ? 'Ex.: descobri que...' : 'Escreva aqui';
 
   String get enquantoEspera => _teen

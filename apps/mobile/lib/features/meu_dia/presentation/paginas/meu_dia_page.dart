@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -16,8 +18,11 @@ import '../widgets/chefe_card.dart';
 import '../widgets/estado_especial_card.dart';
 import '../widgets/heroi_card.dart';
 import '../widgets/missao_atual_card.dart';
+import '../rascunho_da_prova.dart';
+import '../widgets/envio_falhou.dart';
 import '../widgets/periodos_tabs.dart';
 import '../widgets/quadro_da_frase.dart';
+import '../widgets/quadro_do_arquivo.dart';
 import '../widgets/resto_do_periodo.dart';
 
 /// Tela Meu dia: uma tela só, que muda conforme o estado do dia
@@ -32,14 +37,14 @@ class MeuDiaPage extends ConsumerStatefulWidget {
 class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
   bool _ocupado = false;
 
-  /// A frase de cada missão, até ela ser enviada: fechar o quadro ou ficar sem internet não apaga.
-  final _rascunhos = <String, TextEditingController>{};
+  final _rascunhos = <String, RascunhoDaProva>{};
   late final AppLifecycleListener _ciclo;
 
   @override
   void initState() {
     super.initState();
     // O Guardião pode ter aprovado ou mudado algo, ou o dia virou, com o app fechado.
+    unawaited(ref.read(capturaDeProvaProvider).apagarSobras());
     _ciclo = AppLifecycleListener(onResume: () => ref.invalidate(meuDiaProvider));
   }
 
@@ -96,14 +101,53 @@ class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
   }
 
   Future<void> _jaFiz(Dia dia, Missao m) async {
-    String? frase;
-    if (m.prova == Prova.frase) {
-      final rascunho = _rascunhos[m.id] ??= TextEditingController();
-      frase = await pedirFrase(context, missao: m, faixa: dia.faixa, rascunho: rascunho);
-      if (frase == null || !mounted) return;
+    if (m.prova == Prova.nenhuma) {
+      await _executar(() => ref.read(meuDiaProvider.notifier).concluir(m));
+      return;
     }
-    final deuCerto = await _executar(() => ref.read(meuDiaProvider.notifier).concluir(m, frase: frase));
-    if (deuCerto && mounted) _rascunhos[m.id]?.clear();
+    final rascunho = _rascunhos[m.id] ??= RascunhoDaProva();
+    if (m.prova == Prova.frase) {
+      final frase = await pedirFrase(context, missao: m, faixa: dia.faixa, rascunho: rascunho.frase);
+      if (frase == null || !mounted) return;
+      final deuCerto = await _executar(() => ref.read(meuDiaProvider.notifier).concluir(m, frase: frase));
+      if (deuCerto && mounted) rascunho.limpar();
+      return;
+    }
+    final enviar = await pedirArquivo(
+      context,
+      missao: m,
+      faixa: dia.faixa,
+      rascunho: rascunho,
+      captura: ref.read(capturaDeProvaProvider),
+    );
+    if (enviar && mounted) await _enviarArquivo(m, rascunho);
+  }
+
+  /// Erros em que mandar o mesmo arquivo de novo pode resolver.
+  static const _valeTentarDeNovo = {'sem_internet', 'envio_recusado', 'prova_nao_encontrada', 'erro_interno'};
+
+  Future<void> _enviarArquivo(Missao m, RascunhoDaProva rascunho) async {
+    final avisos = ScaffoldMessenger.of(context);
+    setState(() => _ocupado = true);
+    try {
+      while (true) {
+        avisos.showSnackBar(const SnackBar(content: Text('Enviando ao Guardião...'), duration: Duration(minutes: 2)));
+        try {
+          await ref.read(meuDiaProvider.notifier).concluir(m, arquivo: rascunho.arquivo);
+          avisos.removeCurrentSnackBar();
+          if (mounted) rascunho.limpar();
+          return;
+        } catch (e) {
+          avisos.removeCurrentSnackBar();
+          if (!mounted) return;
+          if (e is Falha && !_valeTentarDeNovo.contains(e.chave)) return _avisarErro(e);
+          final deNovo = await mostrarEnvioFalhou(context, m);
+          if (!deNovo || !mounted) return;
+        }
+      }
+    } finally {
+      if (mounted) setState(() => _ocupado = false);
+    }
   }
 
   void _emBreve(String o) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$o chega em breve.')));

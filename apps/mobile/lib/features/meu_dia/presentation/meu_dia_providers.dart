@@ -1,18 +1,24 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/config/env.dart';
 import '../../../core/erros/falha.dart';
+import '../../../core/sessao/aparelho.dart';
 import '../../../core/sessao/cofre.dart';
 import '../../../core/sessao/sessao_jogador.dart';
 import '../../../core/supabase/chamada_do_jogador.dart';
+import '../../../core/supabase/envio_do_jogador.dart';
+import '../data/captura_de_prova_aparelho.dart';
+import '../data/envio_de_prova.dart';
 import '../data/memoria_do_chefe_cofre.dart';
 import '../data/meu_dia_repository_fake.dart';
 import '../data/meu_dia_repository_supabase.dart';
 import '../domain/casos_de_uso/casos_de_uso_meu_dia.dart';
 import '../domain/entidades/dia.dart';
 import '../domain/entidades/missao.dart';
+import '../domain/repositorios/captura_de_prova.dart';
 import '../domain/repositorios/memoria_do_chefe.dart';
 import '../domain/repositorios/meu_dia_repository.dart';
 
@@ -20,7 +26,13 @@ import '../domain/repositorios/meu_dia_repository.dart';
 /// Para ver os outros dias de exemplo: `--dart-define=DIA_DE_EXEMPLO=quando_puder`, `so_hoje`, `revisar` ou `dica`.
 final meuDiaRepositoryProvider = Provider<MeuDiaRepository>(
   (ref) => Env.temSupabase
-      ? MeuDiaRepositorySupabase(ref.watch(chamarComoJogadorProvider))
+      ? MeuDiaRepositorySupabase(
+          ref.watch(chamarComoJogadorProvider),
+          enviarProvaDaGuilda(
+            ref.watch(aparelhoProvider.select((a) => a?.guildaId)) ?? '',
+            ref.watch(enviarComoJogadorProvider),
+          ),
+        )
       : MeuDiaRepositoryFake(
           soFicouDeAntes: _diaDeExemplo == 'quando_puder',
           comUmaSoHoje: _diaDeExemplo == 'so_hoje',
@@ -30,6 +42,12 @@ final meuDiaRepositoryProvider = Provider<MeuDiaRepository>(
 );
 
 const _diaDeExemplo = String.fromEnvironment('DIA_DE_EXEMPLO');
+
+final capturaDeProvaProvider = Provider<CapturaDeProva>((ref) {
+  final captura = CapturaDeProvaAparelho();
+  ref.onDispose(captura.fechar);
+  return captura;
+});
 
 final memoriaDoChefeProvider = Provider<MemoriaDoChefe>((ref) => MemoriaDoChefeCofre(ref.watch(cofreProvider)));
 
@@ -64,8 +82,9 @@ class MeuDiaNotifier extends AsyncNotifier<Dia> {
 
   String? get _jogadorId => ref.read(sessaoJogadorProvider)?.id;
 
-  Future<void> concluir(Missao missao, {String? frase}) =>
-      _acao((id) => ref.read(concluirMissaoProvider).call(jogadorId: id, missao: missao, frase: frase));
+  Future<void> concluir(Missao missao, {String? frase, Uint8List? arquivo}) => _acao(
+    (id) => ref.read(concluirMissaoProvider).call(jogadorId: id, missao: missao, frase: frase, arquivo: arquivo),
+  );
 
   Future<void> pedirAjuda(String missaoId, {int etapa = 1}) =>
       _acao((id) => ref.read(pedirAjudaProvider).call(jogadorId: id, missaoId: missaoId, etapa: etapa));

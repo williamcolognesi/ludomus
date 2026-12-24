@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import '../../../../core/erros/falha.dart';
 import '../entidades/chefe_visto.dart';
@@ -35,16 +36,24 @@ class ConcluirMissao {
   /// O tamanho da frase na tela do jogador.
   static const limiteDaFrase = 140;
 
-  Future<Dia> call({required String jogadorId, required Missao missao, String? frase}) async {
+  Future<Dia> call({required String jogadorId, required Missao missao, String? frase, Uint8List? arquivo}) async {
     final texto = frase?.trim() ?? '';
     if (missao.prova == Prova.frase && texto.isEmpty) {
       throw const Falha('frase_obrigatoria', 'Escreva uma frase contando o que você fez.');
+    }
+    final comArquivo = missao.prova == Prova.foto || missao.prova == Prova.audio;
+    if (comArquivo && (arquivo == null || arquivo.isEmpty)) {
+      throw Falha(
+        'prova_obrigatoria',
+        missao.prova == Prova.foto ? 'Tire a foto primeiro.' : 'Grave o áudio primeiro.',
+      );
     }
     return _repo.concluirMissao(
       jogadorId: jogadorId,
       missaoId: missao.id,
       prova: missao.prova,
       frase: missao.prova == Prova.frase ? texto : null,
+      arquivo: comArquivo ? arquivo : null,
     );
   }
 }

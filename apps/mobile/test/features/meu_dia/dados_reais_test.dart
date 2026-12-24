@@ -1,8 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludomus/core/erros/falha.dart';
 import 'package:ludomus/core/sessao/cofre.dart';
 import 'package:ludomus/core/sessao/faixa.dart';
 import 'package:ludomus/core/supabase/chamada_do_jogador.dart';
+import 'package:ludomus/features/meu_dia/data/envio_de_prova.dart';
 import 'package:ludomus/features/meu_dia/data/memoria_do_chefe_cofre.dart';
 import 'package:ludomus/features/meu_dia/data/meu_dia_repository_fake.dart';
 import 'package:ludomus/features/meu_dia/data/meu_dia_repository_supabase.dart';
@@ -73,10 +76,20 @@ Matcher _falha(String chave) => throwsA(isA<Falha>().having((f) => f.chave, 'cha
 void main() {
   late _Banco banco;
   late MeuDiaRepositorySupabase repo;
+  Falha? falhaNoEnvio;
+  final enviados = <(String, String, String, int)>[];
 
   setUp(() {
     banco = _Banco();
-    repo = MeuDiaRepositorySupabase(banco.chamar);
+    falhaNoEnvio = null;
+    enviados.clear();
+    repo = MeuDiaRepositorySupabase(
+      banco.chamar,
+      enviarProvaDaGuilda('g1', ({required bucket, required caminho, required bytes, required tipo}) async {
+        if (falhaNoEnvio case final f?) throw f;
+        enviados.add((bucket, caminho, tipo, bytes.length));
+      }),
+    );
   });
 
   Future<Missao> ler(Map<String, dynamic> muda) async {
@@ -159,14 +172,59 @@ void main() {
       await expectLater(repo.concluirMissao(jogadorId: 'lia', missaoId: 'm1'), _falha('missao_encerrada'));
     });
 
-    test('foto e áudio ainda não vão: nada é marcado como feito sem a prova', () async {
-      for (final prova in [Prova.foto, Prova.audio]) {
+    test('foto e áudio: primeiro o arquivo, na pasta da guilda e da missão, depois a missão', () async {
+      for (final (prova, fim, tipo) in [(Prova.foto, 'jpg', 'image/jpeg'), (Prova.audio, 'm4a', 'audio/mp4')]) {
+        banco.chamadas.clear();
+        enviados.clear();
+        await repo.concluirMissao(jogadorId: 'lia', missaoId: 'm1', prova: prova, arquivo: Uint8List(3));
+        final (bucket, caminho, tipoEnviado, tamanho) = enviados.single;
+        expect((bucket, tipoEnviado, tamanho), ('provas', tipo, 3));
+        expect(caminho, matches(RegExp('^g1/m1/[0-9a-f]{32}\\.$fim\$')));
+        expect(banco.nomes, ['concluir_missao', 'meu_dia']);
+        expect(banco.chamadas.first.$2, {'p_ocorrencia_id': 'm1', 'p_prova': caminho});
+      }
+    });
+
+    test('cada tentativa usa um nome novo', () async {
+      for (var i = 0; i < 2; i++) {
+        await repo.concluirMissao(jogadorId: 'lia', missaoId: 'm1', prova: Prova.foto, arquivo: Uint8List(1));
+      }
+      expect(enviados.first.$2, isNot(enviados.last.$2));
+    });
+
+    test('se o arquivo não chega, a missão não é marcada como feita', () async {
+      falhaNoEnvio = const Falha.semInternet();
+      await expectLater(
+        repo.concluirMissao(jogadorId: 'lia', missaoId: 'm1', prova: Prova.foto, arquivo: Uint8List(1)),
+        _falha('sem_internet'),
+      );
+      expect(banco.chamadas, isEmpty);
+    });
+
+    test('prova recusada: se a missão já tinha ido, mostra o dia; se não, avisa', () async {
+      falhaNoEnvio = const Falha('envio_recusado', 'Não deu.');
+      Future<Dia> enviar() =>
+          repo.concluirMissao(jogadorId: 'lia', missaoId: 'm1', prova: Prova.foto, arquivo: Uint8List(1));
+      await expectLater(enviar(), _falha('envio_recusado'));
+      banco.respostas['meu_dia'] = () => _diaJson(
+        missoes: [
+          _missaoJson({'status': 'aguardando'}),
+        ],
+      );
+      expect((await enviar()).missoes.single.status, StatusMissao.esperandoGuardiao);
+    });
+
+    test('sem a foto ou o áudio, nem sai do celular', () async {
+      final concluir = ConcluirMissao(repo);
+      for (final tipo in ['foto', 'audio']) {
+        final missao = await ler({'confirmacao': tipo});
+        await expectLater(concluir(jogadorId: 'lia', missao: missao), _falha('prova_obrigatoria'));
         await expectLater(
-          repo.concluirMissao(jogadorId: 'lia', missaoId: 'm1', prova: prova),
-          _falha('prova_em_breve'),
+          concluir(jogadorId: 'lia', missao: missao, arquivo: Uint8List(0)),
+          _falha('prova_obrigatoria'),
         );
       }
-      expect(banco.chamadas, isEmpty);
+      expect(enviados, isEmpty);
     });
 
     test('a frase vai sem espaços sobrando, e vazia nem sai do celular', () async {
