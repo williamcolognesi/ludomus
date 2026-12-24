@@ -237,4 +237,15 @@ void main() {
       }
     });
   }
+
+  testWidgets('sem chefe, o card conta quando ele aparece, nas duas idades', (tester) async {
+    for (final (faixa, texto) in [
+      (Faixa.kid, 'Quando uma habilidade tiver 3 missões, o chefe aparece.'),
+      (Faixa.teen, 'Com 3 missões de uma habilidade, o chefe aparece.'),
+    ]) {
+      await mostrar(tester, ChefeCard(chefe: null, faixa: faixa), faixa: faixa);
+      expect(find.text('Sem chefe por enquanto'), findsOneWidget);
+      expect(find.textContaining(texto), findsOneWidget);
+    }
+  });
 }

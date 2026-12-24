@@ -29,7 +29,7 @@ class ChefeCard extends StatelessWidget {
         children: [
           Text('Semana de descanso', style: t.bodySmall),
           const SizedBox(height: LmTokens.spacePx1),
-          Text('O chefe volta segunda', style: t.titleSmall),
+          Text('Sem chefe por enquanto', style: t.titleSmall),
           const SizedBox(height: LmTokens.spacePx2),
           Text(textos.descanso, style: t.bodySmall),
         ],
