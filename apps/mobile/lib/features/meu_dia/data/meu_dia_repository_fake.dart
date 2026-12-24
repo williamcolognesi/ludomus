@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../../core/sessao/faixa.dart';
 import '../../../core/tempo/fuso.dart';
 import '../domain/entidades/dia.dart';
@@ -51,6 +53,7 @@ class MeuDiaRepositoryFake implements MeuDiaRepository {
     required String missaoId,
     Prova prova = Prova.nenhuma,
     String? frase,
+    Uint8List? arquivo,
   }) async {
     await Future<void>.delayed(atraso);
     final dia = _dia(jogadorId);

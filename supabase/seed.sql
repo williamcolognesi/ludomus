@@ -116,12 +116,16 @@ where j.guilda_id = 'b0000000-0000-4000-8000-000000000001';
 select public._conferir_chefe(j.id, public.inicio_semana(public.hoje_sp()))
 from public.jogadores j where j.guilda_id = 'b0000000-0000-4000-8000-000000000001';
 
+-- Só local: onde o banco encontra a Edge Function que apaga as provas (precisa de `supabase functions serve`).
+select vault.create_secret('http://supabase_kong_ludomus:8000', 'ludomus_url_funcoes');
+
 -- Estados de exemplo, pelas próprias RPCs com a sessão simulada num aparelho que só existe aqui:
 -- cada jogador fez os dias que já passaram e a manhã e a tarde de hoje.
 do $$
 declare
   o        record;
   v_sessao uuid;
+  v_prova  text;
 begin
   insert into public.aparelhos (id, guilda_id, nome, uso, token_hash)
   select j.id, j.guilda_id, 'Seed', 'jogadores', 'seed-' || j.id
@@ -131,7 +135,7 @@ begin
   from public.jogadores j where j.guilda_id = 'b0000000-0000-4000-8000-000000000001';
 
   for o in
-    select md.id, md.jogador_id, md.confirmacao, md.data
+    select md.id, md.guilda_id, md.jogador_id, md.confirmacao, md.data
       from public.missoes_dia md
      where md.data < public.hoje_sp()
         or (md.data = public.hoje_sp() and md.periodo in ('manha', 'tarde'))
@@ -140,9 +144,16 @@ begin
     select s.id into v_sessao from public.sessoes_jogador s where s.jogador_id = o.jogador_id;
     perform set_config('request.jwt.claims',
       json_build_object('role', 'authenticated', 'sessao_id', v_sessao)::text, true);
+    -- Só o registro da foto: o arquivo não existe no seed. Para ver uma de verdade, envie pelo app.
+    v_prova := null;
+    if o.confirmacao = 'foto' then
+      v_prova := o.guilda_id || '/' || o.id || '/' || md5(o.id::text) || '.jpg';
+      insert into storage.objects (bucket_id, name, metadata)
+      values ('provas', v_prova, '{"size": 1, "mimetype": "image/jpeg"}');
+    end if;
     perform public.concluir_missao(o.id, case when o.confirmacao = 'frase' then 'Li 10 páginas do meu livro' end,
       case when o.data < public.hoje_sp()
-           then extract(epoch from now() - (o.data + time '20:00') at time zone 'America/Sao_Paulo')::int else 0 end);
+           then extract(epoch from now() - (o.data + time '20:00') at time zone 'America/Sao_Paulo')::int else 0 end, v_prova);
   end loop;
 
   delete from public.aparelhos where token_hash like 'seed-%';

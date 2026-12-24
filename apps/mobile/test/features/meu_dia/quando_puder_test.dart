@@ -18,6 +18,8 @@ import 'package:ludomus/features/meu_dia/presentation/widgets/missao_atual_card.
 import 'package:ludomus/features/meu_dia/presentation/widgets/periodos_tabs.dart';
 import 'package:ludomus/features/meu_dia/presentation/widgets/resto_do_periodo.dart';
 
+import 'captura_fake.dart';
+
 Missao _missao(
   String id, {
   bool deAntes = false,
@@ -69,6 +71,7 @@ void main() {
       overrides: [
         cofreProvider.overrideWithValue(CofreEmMemoria()),
         entradaRepositoryProvider.overrideWithValue(EntradaRepositoryFake(atraso: Duration.zero)),
+        capturaDeProvaProvider.overrideWithValue(CapturaFake()),
         meuDiaRepositoryProvider.overrideWithValue(MeuDiaRepositoryFake(atraso: Duration.zero, soFicouDeAntes: true)),
       ],
     );
@@ -121,8 +124,10 @@ void main() {
     expect(find.byType(PeriodosTabs), findsNothing);
     expect(find.text('Hoje é dia livre!'), findsNothing);
 
-    await tester.tap(find.text('Terminei e mandar foto'));
-    await tester.pumpAndSettle();
+    for (final toque in ['Terminei e mandar foto', 'Tirar foto', 'Enviar ao Guardião']) {
+      await tester.tap(find.text(toque));
+      await tester.pumpAndSettle();
+    }
     expect(find.text('Enviada para o Guardião. Você ganhou a estrela do dia!'), findsOneWidget);
     expect(find.text('Uhuul! Você ganhou a estrela do dia!'), findsOneWidget);
     expect(find.text('Terminei e mandar foto'), findsNothing);

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,10 +38,11 @@ class _RepoQueFalha extends MeuDiaRepositoryFake {
     required String missaoId,
     Prova prova = Prova.nenhuma,
     String? frase,
+    Uint8List? arquivo,
   }) async {
     if (falha case final f?) throw f;
     fraseRecebida = frase;
-    return super.concluirMissao(jogadorId: jogadorId, missaoId: missaoId, prova: prova, frase: frase);
+    return super.concluirMissao(jogadorId: jogadorId, missaoId: missaoId, prova: prova, frase: frase, arquivo: arquivo);
   }
 }
 

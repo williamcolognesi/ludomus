@@ -86,8 +86,8 @@ select throws_ok(format('select public.concluir_missao(%L, %L)', pg_temp.id('03'
 select is(public.concluir_missao(pg_temp.id('03'), 'Li 10 páginas'), 'aguardando'::public.status_ocorrencia,
   'missão de frase com frase vai para a fila');
 select is((select frase from public.missoes_dia where id = pg_temp.id('03')), 'Li 10 páginas', 'a frase fica gravada');
-select is(public.concluir_missao(pg_temp.id('04')), 'aguardando'::public.status_ocorrencia,
-  'foto: vai para a fila (anexo na US-B06)');
+select throws_ok($$select public.concluir_missao(pg_temp.id('04'))$$, 'P0001', 'prova_obrigatoria',
+  'foto sem a foto é recusada (o envio está em provas.test.sql)');
 
 -- ---------------------------------------------------------------------------
 -- Datas, removida, devolvida, moedas zero

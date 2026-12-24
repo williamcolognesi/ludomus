@@ -1,15 +1,19 @@
+import 'dart:typed_data';
+
 import '../../../core/erros/falha.dart';
 import '../../../core/supabase/chamada_do_jogador.dart';
 import '../domain/entidades/dia.dart';
 import '../domain/entidades/missao.dart';
 import '../domain/repositorios/meu_dia_repository.dart';
 import 'dia_de_json.dart';
+import 'envio_de_prova.dart';
 
 /// O Meu dia de verdade: as funções do banco (US-B03, US-B04), com o passe do jogador.
 class MeuDiaRepositorySupabase implements MeuDiaRepository {
-  const MeuDiaRepositorySupabase(this._chamar);
+  const MeuDiaRepositorySupabase(this._chamar, this._enviarProva);
 
   final ChamarComoJogador _chamar;
+  final EnviarProva _enviarProva;
 
   @override
   Future<Dia> carregarDia(String jogadorId) async {
@@ -25,14 +29,19 @@ class MeuDiaRepositorySupabase implements MeuDiaRepository {
     required String missaoId,
     Prova prova = Prova.nenhuma,
     String? frase,
+    Uint8List? arquivo,
   }) async {
-    if (prova == Prova.foto || prova == Prova.audio) {
-      // US-J03: o envio da prova depende do armazenamento privado (US-B06).
-      throw Falha('prova_em_breve', 'Mandar ${prova == Prova.foto ? 'foto' : 'áudio'} chega em breve.');
-    }
     try {
-      await _chamar('concluir_missao', {'p_ocorrencia_id': missaoId, 'p_frase': ?frase});
+      // Primeiro o arquivo, depois a missão: se cair no meio, a missão continua por fazer e o arquivo solto
+      // é apagado pelo servidor.
+      final caminho = arquivo == null ? null : await _enviarProva(prova, missaoId, arquivo);
+      await _chamar('concluir_missao', {'p_ocorrencia_id': missaoId, 'p_frase': ?frase, 'p_prova': ?caminho});
     } on Falha catch (f) {
+      // O servidor não aceita prova de missão já enviada: confere se foi isso.
+      if (f.chave == 'envio_recusado') {
+        final dia = await carregarDia(jogadorId);
+        if (dia.missoes.any((m) => m.id == missaoId && !m.pendente)) return dia;
+      }
       // A missão já tinha chegado e só a resposta se perdeu: basta mostrar o dia como está.
       if (f.chave != 'missao_nao_pendente') rethrow;
     }

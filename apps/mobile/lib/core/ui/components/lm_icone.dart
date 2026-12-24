@@ -35,6 +35,9 @@ enum LmIcones {
   treino,
   quebraCabeca,
   dica,
+  camera,
+  microfone,
+  parar,
   casa,
   voltar,
 }
