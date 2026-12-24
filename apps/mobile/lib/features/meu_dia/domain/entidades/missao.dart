@@ -9,7 +9,30 @@ enum Prova { nenhuma, foto, audio, frase }
 enum StatusMissao { aFazer, esperandoGuardiao, feita, devolvida }
 
 /// Ícones que o Guardião escolhe no painel ao criar a missão.
-enum IconeMissao { cama, dentes, livro, brinquedos, planta, mochila, generico }
+enum IconeMissao {
+  cama,
+  dentes,
+  livro,
+  brinquedos,
+  planta,
+  mochila,
+  conta,
+  corrida,
+  bicicleta,
+  treino,
+  quebraCabeca,
+  generico,
+}
+
+/// O que o Guardião escreveu ao devolver a missão.
+class Recado {
+  const Recado({required this.texto, this.de});
+
+  final String texto;
+
+  /// Quem devolveu, pronto para mostrar: "Mãe Ana", ou "Rosa" com a relação Outro. Nulo se saiu da guilda.
+  final String? de;
+}
 
 class Missao {
   const Missao({
@@ -26,6 +49,9 @@ class Missao {
     this.contaParaChefe = false,
     this.ficouDeAntes = false,
     this.soHoje = false,
+    this.recado,
+    this.dica,
+    this.pedido,
   });
 
   final String id;
@@ -52,21 +78,34 @@ class Missao {
   /// O Guardião marcou "Vale só neste dia": aparece só hoje e não fica para depois.
   final bool soHoje;
 
+  /// Só na missão devolvida ("Para revisar").
+  final Recado? recado;
+
+  /// Dica do Guardião: o recado de quando a mesma missão voltou em outro dia.
+  final Recado? dica;
+
+  /// O que o Guardião pediu na prova. Nulo: o app usa o texto padrão.
+  final String? pedido;
+
   bool get pendente => status == StatusMissao.aFazer || status == StatusMissao.devolvida;
 
   Missao copyWith({StatusMissao? status}) => Missao(
-        id: id,
-        titulo: titulo,
-        icone: icone,
-        periodo: periodo,
-        etapas: etapas,
-        minutos: minutos,
-        prova: prova,
-        moedas: moedas,
-        xp: xp,
-        status: status ?? this.status,
-        contaParaChefe: contaParaChefe,
-        ficouDeAntes: ficouDeAntes,
-        soHoje: soHoje,
-      );
+    id: id,
+    titulo: titulo,
+    icone: icone,
+    periodo: periodo,
+    etapas: etapas,
+    minutos: minutos,
+    prova: prova,
+    moedas: moedas,
+    xp: xp,
+    status: status ?? this.status,
+    contaParaChefe: contaParaChefe,
+    ficouDeAntes: ficouDeAntes,
+    soHoje: soHoje,
+    // Refeita, a missão não mostra mais o recado.
+    recado: status == null || status == StatusMissao.devolvida ? recado : null,
+    dica: dica,
+    pedido: pedido,
+  );
 }

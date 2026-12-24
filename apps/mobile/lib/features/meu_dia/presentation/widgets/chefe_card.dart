@@ -52,6 +52,10 @@ class ChefeCard extends StatelessWidget {
             excludeSemantics: true,
             child: LmBarraProgresso(valor: chefe.vida / chefe.vidaTotal, cor: c.chefe, corDoFundo: c.chefeSuave),
           ),
+          if (chefe.missoesNovas > 0) ...[
+            const SizedBox(height: LmTokens.space1),
+            Text(textos.chefeMaisForte(chefe), style: t.labelMedium?.copyWith(color: c.textoChefe)),
+          ],
           if (teen) ...[
             const SizedBox(height: LmTokens.space1),
             Text('Prêmio: baú com 5 estrelas', style: t.labelSmall?.copyWith(color: c.textoChefe)),

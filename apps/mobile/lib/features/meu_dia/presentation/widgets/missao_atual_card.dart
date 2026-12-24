@@ -7,6 +7,7 @@ import '../../domain/entidades/dia.dart';
 import '../../domain/entidades/missao.dart';
 import '../textos_meu_dia.dart';
 import 'icone_missao.dart';
+import 'nota_da_missao.dart';
 
 /// Moldura do destaque: a missão da vez ou o "tudo feito" do período.
 class _Destaque extends StatelessWidget {
@@ -92,6 +93,11 @@ class MissaoAtualCard extends StatelessWidget {
                           tipo: LmEtiquetaTipo.espera,
                         ),
                       ),
+                    if (missao.status == StatusMissao.devolvida)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: LmTokens.space1),
+                        child: LmEtiqueta(texto: textos.paraRevisar, tipo: LmEtiquetaTipo.info),
+                      ),
                     if (missao.soHoje)
                       Padding(
                         padding: const EdgeInsets.only(bottom: LmTokens.space1),
@@ -126,6 +132,10 @@ class MissaoAtualCard extends StatelessWidget {
           if (context.letraGrande) ...[
             const SizedBox(height: LmTokens.space4),
             Wrap(spacing: LmTokens.space3, runSpacing: LmTokens.space1, children: recompensas),
+          ],
+          if (NotaDaMissao.tem(missao)) ...[
+            const SizedBox(height: LmTokens.space5),
+            NotaDaMissao(missao: missao, faixa: faixa),
           ],
           const SizedBox(height: LmTokens.space5),
           _Acoes(
@@ -194,7 +204,16 @@ class _Acoes extends StatelessWidget {
               spacing: LmTokens.space3,
               children: [
                 const LmIcone(LmIcones.comecar, tamanho: 16),
-                Flexible(child: Text(comAjuda ? textos.continuar : 'Começar', textAlign: TextAlign.center)),
+                Flexible(
+                  child: Text(
+                    comAjuda
+                        ? textos.continuar
+                        : missao.status == StatusMissao.devolvida
+                        ? 'Refazer'
+                        : 'Começar',
+                    textAlign: TextAlign.center,
+                  ),
+                ),
               ],
             ),
           ),
@@ -270,8 +289,14 @@ class MissaoSemPressaCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     LmEtiqueta(
-                      texto: ajuda == null ? textos.quandoPuder : 'Esperando ajuda · parou na etapa ${ajuda.etapa}',
-                      tipo: LmEtiquetaTipo.espera,
+                      texto: ajuda != null
+                          ? 'Esperando ajuda · parou na etapa ${ajuda.etapa}'
+                          : missao.status == StatusMissao.devolvida
+                          ? textos.paraRevisar
+                          : textos.quandoPuder,
+                      tipo: ajuda == null && missao.status == StatusMissao.devolvida
+                          ? LmEtiquetaTipo.info
+                          : LmEtiquetaTipo.espera,
                     ),
                     const SizedBox(height: LmTokens.space2),
                     Semantics(
@@ -291,7 +316,10 @@ class MissaoSemPressaCard extends StatelessWidget {
           ),
           if (missao.pendente) ...[
             const SizedBox(height: LmTokens.space5),
-            Text(ajuda == null ? textos.semPressaTexto : textos.enquantoEspera, style: apoio),
+            if (NotaDaMissao.tem(missao))
+              NotaDaMissao(missao: missao, faixa: faixa)
+            else
+              Text(ajuda == null ? textos.semPressaTexto : textos.enquantoEspera, style: apoio),
             const SizedBox(height: LmTokens.space6),
             _Acoes(
               missao: missao,

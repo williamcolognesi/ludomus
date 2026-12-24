@@ -46,7 +46,7 @@ insert into public.guildas (id, nome, criado_por) values
 insert into public.guardioes_guildas (guilda_id, usuario_id, papel) values
   ('b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', 'mae'),
   ('b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000002', 'pai'),
-  ('b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000003', 'avo');
+  ('b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000003', 'avo_fem');
 
 -- Jogadores (estilo do herói e jeito de entrar vêm da faixa)
 insert into public.jogadores (id, guilda_id, nome, faixa_idade, criado_por) values

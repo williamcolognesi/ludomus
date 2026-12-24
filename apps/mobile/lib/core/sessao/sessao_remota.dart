@@ -1,8 +1,8 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config/env.dart';
+import '../supabase/com_passe.dart';
 import '../supabase/funcoes.dart';
 import 'passe.dart';
 import 'preferencias.dart';
@@ -26,25 +26,12 @@ class SessaoRemotaSupabase implements SessaoRemota {
       Passe.deJson(await chamarFuncao('renovar-jogador', {'token': tokenDoAparelho, 'sessao_id': passe.sessaoId}));
 
   @override
-  Future<void> encerrar(Passe passe) => _comPasse(passe, (cliente) => cliente.rpc<void>('sair_jogador'));
+  Future<void> encerrar(Passe passe) => comPasse(passe, (cliente) => cliente.rpc<void>('sair_jogador'));
 
   @override
   Future<Preferencias?> preferencias(Passe passe) async {
-    final json = await _comPasse(passe, (cliente) => cliente.rpc<Object?>('minhas_preferencias'));
+    final json = await comPasse(passe, (cliente) => cliente.rpc<Object?>('minhas_preferencias'));
     return json == null ? null : Preferencias.deJson(json);
-  }
-
-  Future<T> _comPasse<T>(Passe passe, Future<T> Function(SupabaseClient cliente) fazer) async {
-    final cliente = SupabaseClient(
-      Env.supabaseUrl,
-      Env.supabasePublishableKey,
-      accessToken: () async => passe.accessToken,
-    );
-    try {
-      return await fazer(cliente).timeout(const Duration(seconds: 15));
-    } finally {
-      await cliente.dispose();
-    }
   }
 }
 

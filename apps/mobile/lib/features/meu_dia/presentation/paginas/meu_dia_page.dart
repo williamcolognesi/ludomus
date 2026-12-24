@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/erros/falha.dart';
 import '../../../../core/sessao/sessao_jogador.dart';
 import '../../../../core/tempo/fuso.dart';
 import '../../../../core/ui/components/componentes.dart';
@@ -16,6 +17,7 @@ import '../widgets/estado_especial_card.dart';
 import '../widgets/heroi_card.dart';
 import '../widgets/missao_atual_card.dart';
 import '../widgets/periodos_tabs.dart';
+import '../widgets/quadro_da_frase.dart';
 import '../widgets/resto_do_periodo.dart';
 
 /// Tela Meu dia: uma tela só, que muda conforme o estado do dia
@@ -30,6 +32,26 @@ class MeuDiaPage extends ConsumerStatefulWidget {
 class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
   bool _ocupado = false;
 
+  /// A frase de cada missão, até ela ser enviada: fechar o quadro ou ficar sem internet não apaga.
+  final _rascunhos = <String, TextEditingController>{};
+  late final AppLifecycleListener _ciclo;
+
+  @override
+  void initState() {
+    super.initState();
+    // O Guardião pode ter aprovado ou mudado algo, ou o dia virou, com o app fechado.
+    _ciclo = AppLifecycleListener(onResume: () => ref.invalidate(meuDiaProvider));
+  }
+
+  @override
+  void dispose() {
+    _ciclo.dispose();
+    for (final r in _rascunhos.values) {
+      r.dispose();
+    }
+    super.dispose();
+  }
+
   static Periodo _periodoAgora() {
     final hora = agoraEmBrasilia().hour;
     if (hora < 12) return Periodo.manha;
@@ -37,16 +59,29 @@ class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
     return Periodo.noite;
   }
 
-  Future<void> _executar(Future<void> Function() acao) async {
+  Future<void> _atualizar() async {
+    try {
+      ref.invalidate(meuDiaProvider);
+      await ref.read(meuDiaProvider.future);
+    } catch (e) {
+      if (mounted) _avisarErro(e);
+    }
+  }
+
+  void _avisarErro(Object e) {
+    final texto = e is Falha ? e.mensagem : 'Não deu certo agora. Tente de novo.';
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texto)));
+  }
+
+  /// Devolve se deu certo.
+  Future<bool> _executar(Future<void> Function() acao) async {
     setState(() => _ocupado = true);
     try {
       await acao();
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Não deu certo agora. Tente de novo.')));
-      }
+      return true;
+    } catch (e) {
+      if (mounted) _avisarErro(e);
+      return false;
     } finally {
       if (mounted) setState(() => _ocupado = false);
     }
@@ -60,16 +95,28 @@ class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
     }
   }
 
-  void _jaFiz(Missao m) => _executar(() => ref.read(meuDiaProvider.notifier).concluir(m.id));
+  Future<void> _jaFiz(Dia dia, Missao m) async {
+    String? frase;
+    if (m.prova == Prova.frase) {
+      final rascunho = _rascunhos[m.id] ??= TextEditingController();
+      frase = await pedirFrase(context, missao: m, faixa: dia.faixa, rascunho: rascunho);
+      if (frase == null || !mounted) return;
+    }
+    final deuCerto = await _executar(() => ref.read(meuDiaProvider.notifier).concluir(m, frase: frase));
+    if (deuCerto && mounted) _rascunhos[m.id]?.clear();
+  }
 
   void _emBreve(String o) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$o chega em breve.')));
 
   @override
   Widget build(BuildContext context) {
     final dia = ref.watch(meuDiaProvider);
+    final jogadorId = ref.watch(sessaoJogadorProvider.select((j) => j?.id));
     return Scaffold(
       body: SafeArea(
         child: dia.when(
+          // Se atualizar falhar, o dia deste jogador continua na tela. O de outro, nunca.
+          skipError: dia.value?.jogadorId == jogadorId,
           data: _conteudo,
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (_, _) => Center(
@@ -111,7 +158,7 @@ class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
 
   Widget _conteudo(Dia dia) {
     return RefreshIndicator(
-      onRefresh: () => ref.refresh(meuDiaProvider.future),
+      onRefresh: _atualizar,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(LmTokens.space8, LmTokens.space4, LmTokens.space8, LmTokens.space8),
         children: [
@@ -162,7 +209,7 @@ class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
             ajuda: dia.ajuda?.missaoId == m.id ? dia.ajuda : null,
             ocupado: _ocupado,
             aoComecar: () => _comecar(dia, m),
-            aoJaFiz: () => _jaFiz(m),
+            aoJaFiz: () => _jaFiz(dia, m),
           ),
         ],
       ];
@@ -210,7 +257,7 @@ class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
           ajuda: ajuda,
           ocupado: _ocupado,
           aoComecar: () => _comecar(dia, atual),
-          aoJaFiz: () => _jaFiz(atual),
+          aoJaFiz: () => _jaFiz(dia, atual),
         ),
       if (resto.isNotEmpty) ...[
         const SizedBox(height: LmTokens.space5),

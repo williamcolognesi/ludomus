@@ -200,7 +200,7 @@ class SessaoJogadorNotifier extends Notifier<JogadorAtivo?> {
     } on Falha catch (f) {
       if (!ref.mounted || _passe?.sessaoId != passe.sessaoId) return false;
       if (f.aparelhoInvalido) await ref.read(aparelhoProvider.notifier).esquecer();
-      if (f.aparelhoInvalido || f.sessaoEncerrada) await _apagar();
+      if (f.aparelhoInvalido || f.acabouASessao) await _apagar();
       return false;
     }
   }

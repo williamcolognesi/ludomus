@@ -7,6 +7,8 @@ class Falha implements Exception {
 
   const Falha.inesperada() : this('erro_interno', 'Algo deu errado. Tente de novo daqui a pouco.');
 
+  const Falha.sessaoEncerrada() : this('sessao_encerrada', 'Entre de novo para continuar.');
+
   final String chave;
   final String mensagem;
 
@@ -14,7 +16,7 @@ class Falha implements Exception {
   bool get aparelhoInvalido => chave == 'aparelho_invalido';
 
   /// A sessão do jogador acabou: ele precisa entrar de novo.
-  bool get sessaoEncerrada => chave == 'sessao_encerrada';
+  bool get acabouASessao => chave == 'sessao_encerrada';
 
   @override
   String toString() => 'Falha($chave)';
