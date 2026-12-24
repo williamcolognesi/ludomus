@@ -7,19 +7,20 @@
 --
 -- recado  da missão devolvida ("Para revisar"), com quem devolveu ("Mãe Ana"; nulo se saiu da guilda)
 -- dica    "Dica do Guardião": o recado da devolução mais recente da missão que se repete, se não houve
---         aprovação depois dela. Calculada, não é um campo guardado (US-B13)
+--         aprovação depois dela, com quem devolveu. Calculada, não é um campo guardado (US-B13)
 
 create index if not exists missoes_dia_missao_jogador_idx
   on public.missoes_dia (missao_id, jogador_id, devolvido_em desc) where devolvido_em is not null;
 
 create function public._dica_do_guardiao(p_missao_id uuid, p_jogador_id uuid)
-returns text
+returns jsonb
 language sql
 stable
 security invoker
 set search_path = ''
 as $$
-  select d.recado_devolucao
+  select jsonb_build_object('texto', d.recado_devolucao,
+                            'de', public.guardiao_para_o_jogador(d.guilda_id, d.devolvido_por))
     from public.missoes_dia d
    where d.missao_id = p_missao_id and d.jogador_id = p_jogador_id and d.devolvido_em is not null
      and not exists (

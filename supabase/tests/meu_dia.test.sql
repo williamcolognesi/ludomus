@@ -108,9 +108,10 @@ select is(pg_temp.m('M3') -> 'recado', 'null'::jsonb, 'refeita: o recado some');
 reset role;
 do $$ begin perform pg_temp.oc(9, '{0,1,2}', p_per => 'noite'); end $$;
 update public.missoes_dia set status = 'devolvida', feita_em = now() - interval '2 days', devolvido_em = now() - interval '30 hours',
+  devolvido_por = 'a0000000-0000-4000-8000-000000000002',
   recado_devolucao = 'Estica o lençol antes' where id = pg_temp.id(903);
 set local role authenticated;
-select is(pg_temp.m('M9') ->> 'dica', 'Estica o lençol antes', 'a devolução de outro dia vira dica na de hoje');
+select is(pg_temp.m('M9') -> 'dica', '{"de": "Pai Carlos", "texto": "Estica o lençol antes"}'::jsonb, 'a devolução de outro dia vira dica na de hoje');
 select is(pg_temp.titulos(), 'M3 M2 M5 M7 M1 M9', 'a devolvida de outro dia não volta ao Meu dia');
 reset role;
 update public.missoes_dia set status = 'concluida', feita_em = now() - interval '1 day', aprovado_em = now() - interval '1 day'
