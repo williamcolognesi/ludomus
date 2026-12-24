@@ -20,6 +20,27 @@ class TextosMeuDia {
 
   String get balaoDiaLivre => _teen ? 'Hoje é dia livre. De boa.' : 'Hoje é dia livre! Bora brincar?';
 
+  /// Quando só há missões que ficaram de antes ([quantas], quase sempre uma).
+  String balaoSemPressa(int quantas) {
+    if (quantas > 1) return 'Hoje só tem missões sem pressa. ${_teen ? 'De boa.' : 'Bora?'}';
+    return _teen ? 'Hoje só tem uma missão, sem pressa. De boa.' : 'Hoje tem só uma missão, sem pressa. Bora?';
+  }
+
+  String semPressa(int quantas) => quantas > 1
+      ? 'Faça quando puder: uma delas já vale a estrela do dia.'
+      : 'Faça quando puder: ela vale a estrela do dia.';
+  String get quandoPuder => 'Quando puder';
+  String get semPressaTexto => 'Sem pressa: ela fica aqui até você fazer.';
+
+  /// Depois de feita a missão que ficou de antes, num dia só com ela.
+  String semPressaFeita(Missao m) {
+    final feita = switch (m.status) {
+      StatusMissao.esperandoGuardiao => _teen ? 'Enviada pro Guardião.' : 'Enviada para o Guardião.',
+      _ => 'Missão feita!',
+    };
+    return '$feita ${_teen ? 'Estrela do dia garantida.' : 'Você ganhou a estrela do dia!'}';
+  }
+
   String etiquetaDoChefe(Chefe c) =>
       _teen && !c.derrotado ? 'Chefe · só missões de ${c.habilidade} tiram vida' : 'Chefe da semana';
 
@@ -61,6 +82,23 @@ class TextosMeuDia {
       },
     ]..removeWhere((p) => p.isEmpty);
     return partes.join(' · ');
+  }
+
+  /// Numa linha só, com a recompensa: "Com foto · 10 moedas".
+  String detalhesComRecompensa(Missao m) {
+    final partes = [
+      if (m.etapas > 0) '${m.etapas} ${m.etapas == 1 ? 'etapa' : 'etapas'}',
+      if (m.minutos != null) 'uns ${m.minutos} min',
+      if (m.prova != Prova.nenhuma)
+        switch (m.prova) {
+          Prova.audio => 'com áudio',
+          Prova.frase => 'com frase',
+          _ => 'com foto',
+        },
+      if (_teen && m.xp != null) '${m.xp} XP',
+      '${m.moedas} ${m.moedas == 1 ? 'moeda' : 'moedas'}',
+    ].join(' · ');
+    return partes[0].toUpperCase() + partes.substring(1);
   }
 
   String get diaLivreTitulo => _teen ? 'Dia livre' : 'Hoje é dia livre!';

@@ -60,7 +60,7 @@ class PedidoDeAjuda {
 }
 
 /// Estados da tela Meu dia. Uma tela só, que muda conforme o estado.
-enum EstadoDoDia { normal, esperandoAjuda, diaLivre }
+enum EstadoDoDia { normal, esperandoAjuda, diaLivre, semPressa }
 
 /// Tudo o que a tela Meu dia precisa, numa leitura só.
 class Dia {
@@ -103,13 +103,28 @@ class Dia {
   EstadoDoDia get estado {
     if (ajuda != null) return EstadoDoDia.esperandoAjuda;
     if (missoes.isEmpty) return EstadoDoDia.diaLivre;
+    if (soFicouDeAntes) return EstadoDoDia.semPressa;
     return EstadoDoDia.normal;
   }
 
-  /// O primeiro período com missão para fazer (US-J01). Nulo quando está tudo feito.
-  Periodo? get periodoPendente => Periodo.values.where((p) => doPeriodo(p).any((m) => m.pendente)).firstOrNull;
+  /// Nada foi marcado para hoje: só há missão de uma vez só que ficou de antes.
+  /// Não é dia livre, e feita ela dá a estrela do dia.
+  bool get soFicouDeAntes => missoes.isNotEmpty && missoes.every((m) => m.ficouDeAntes);
 
-  List<Missao> doPeriodo(Periodo p) => missoes.where((m) => m.periodo == p).toList();
+  /// O primeiro período com missão para fazer (US-J01). Nulo quando está tudo feito.
+  /// As de hoje vêm antes das que ficaram de antes, que são sem pressa.
+  Periodo? get periodoPendente {
+    final pendentes = missoes.where((m) => m.pendente);
+    final deHoje = pendentes.where((m) => !m.ficouDeAntes);
+    final quais = deHoje.isEmpty ? pendentes : deHoje;
+    return Periodo.values.where((p) => quais.any((m) => m.periodo == p)).firstOrNull;
+  }
+
+  /// As missões do período: primeiro as de hoje, depois as que ficaram de antes.
+  List<Missao> doPeriodo(Periodo p) {
+    final doPeriodo = missoes.where((m) => m.periodo == p);
+    return [...doPeriodo.where((m) => !m.ficouDeAntes), ...doPeriodo.where((m) => m.ficouDeAntes)];
+  }
 
   Dia copyWith({
     int? estrelas,

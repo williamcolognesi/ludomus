@@ -24,6 +24,7 @@ class Missao {
     this.prova = Prova.nenhuma,
     this.status = StatusMissao.aFazer,
     this.contaParaChefe = false,
+    this.ficouDeAntes = false,
   });
 
   final String id;
@@ -44,6 +45,9 @@ class Missao {
   /// A missão é da habilidade do chefe da semana e tira vida dele.
   final bool contaParaChefe;
 
+  /// Missão de uma vez só marcada para um dia que já passou. Sem pressa: fica no Meu dia até ser feita.
+  final bool ficouDeAntes;
+
   bool get pendente => status == StatusMissao.aFazer || status == StatusMissao.devolvida;
 
   Missao copyWith({StatusMissao? status}) => Missao(
@@ -58,5 +62,6 @@ class Missao {
         xp: xp,
         status: status ?? this.status,
         contaParaChefe: contaParaChefe,
+        ficouDeAntes: ficouDeAntes,
       );
 }

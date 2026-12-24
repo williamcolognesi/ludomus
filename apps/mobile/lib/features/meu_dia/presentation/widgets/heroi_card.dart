@@ -32,6 +32,12 @@ class _HeroiCardState extends State<HeroiCard> {
     final kid = dia.faixa == Faixa.kid;
     final nivel = dia.nivel;
     final livre = dia.missoes.isEmpty;
+    final semPressa = dia.soFicouDeAntes && !dia.estrela.ganhou;
+    final balao = livre
+        ? textos.balaoDiaLivre
+        : semPressa
+        ? textos.balaoSemPressa(dia.missoes.length)
+        : textos.balao(dia.estrela);
     return LmCard(
       cor: c.primariaSuave,
       corDaBorda: c.altoContraste ? null : Colors.transparent,
@@ -83,7 +89,7 @@ class _HeroiCardState extends State<HeroiCard> {
                       ).copyWith(bottomLeft: const Radius.circular(LmTokens.space3)),
                       border: c.bordaDeContraste,
                     ),
-                    child: Text(livre ? textos.balaoDiaLivre : textos.balao(dia.estrela), style: t.bodyMedium),
+                    child: Text(balao, style: t.bodyMedium),
                   ),
                 ),
               ),
@@ -92,9 +98,9 @@ class _HeroiCardState extends State<HeroiCard> {
           if (_mostraNivel && nivel != null) _NivelDoFaisca(nivel),
           if (!kid && nivel != null) _Experiencia(nivel),
           const SizedBox(height: LmTokens.space5),
-          if (livre)
+          if (livre || semPressa)
             Text(
-              'Sem missões hoje, sem estrela para correr atrás.',
+              livre ? 'Sem missões hoje, sem estrela para correr atrás.' : textos.semPressa(dia.missoes.length),
               style: t.labelLarge
                   ?.apply(fontSizeFactor: LmTokens.fontSizeMd / LmTokens.fontSizeBase)
                   .copyWith(color: c.primariaEscura),
