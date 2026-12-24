@@ -4,7 +4,7 @@ import '../theme/lm_cores.dart';
 import '../tokens/ludomus_tokens.g.dart';
 import 'lm_icone.dart';
 
-/// Botão redondo do cabeçalho. O círculo tem 34, como no protótipo, e o toque tem 44.
+/// Botão redondo do cabeçalho. O círculo é o do protótipo; o [toque] em volta é maior, nunca menos de 44.
 class LmBotaoRedondo extends StatelessWidget {
   const LmBotaoRedondo({
     super.key,
@@ -12,6 +12,9 @@ class LmBotaoRedondo extends StatelessWidget {
     required this.rotulo,
     required this.aoTocar,
     this.contador = 0,
+    this.tamanho = 34,
+    this.tamanhoDoIcone = 18,
+    this.toque = LmTokens.a11yMinTouch,
   });
 
   final LmIcones icone;
@@ -21,6 +24,11 @@ class LmBotaoRedondo extends StatelessWidget {
   /// Bolinha vermelha com número; zero não aparece. O [rotulo] precisa dizer o número também.
   final int contador;
 
+  /// Do círculo.
+  final double tamanho;
+  final double tamanhoDoIcone;
+  final double toque;
+
   @override
   Widget build(BuildContext context) {
     final c = context.cores;
@@ -28,21 +36,21 @@ class LmBotaoRedondo extends StatelessWidget {
       tooltip: rotulo,
       onPressed: aoTocar,
       padding: EdgeInsets.zero,
-      constraints: const BoxConstraints.tightFor(width: LmTokens.a11yMinTouch, height: LmTokens.a11yMinTouch),
+      constraints: BoxConstraints.tightFor(width: toque, height: toque),
       style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
       icon: Stack(
         clipBehavior: Clip.none,
         children: [
           Container(
-            width: 34,
-            height: 34,
+            width: tamanho,
+            height: tamanho,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: c.superficie,
               shape: BoxShape.circle,
               border: Border.all(color: c.borda, width: c.larguraBorda),
             ),
-            child: LmIcone(icone, tamanho: 18, cor: c.texto),
+            child: LmIcone(icone, tamanho: tamanhoDoIcone, cor: c.texto),
           ),
           if (contador > 0)
             Positioned(

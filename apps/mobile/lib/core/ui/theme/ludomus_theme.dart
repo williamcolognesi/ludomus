@@ -113,13 +113,23 @@ abstract final class LudomusTheme {
       dividerColor: c.borda,
       textTheme: t,
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          backgroundColor: c.acao,
-          foregroundColor: c.sobreAcao,
-          minimumSize: const Size(0, 52),
-          shape: const StadiumBorder(),
-          textStyle: botaoPrincipal,
-        ),
+        style:
+            FilledButton.styleFrom(
+              backgroundColor: c.acao,
+              foregroundColor: c.sobreAcao,
+              minimumSize: const Size(0, 52),
+              shape: const StadiumBorder(),
+              textStyle: botaoPrincipal,
+              disabledBackgroundColor: c.altoContraste ? c.superficie : c.borda,
+              disabledForegroundColor: c.textoSuave,
+            ).copyWith(
+              // No alto contraste, apagado é só o contorno: fundo cheio é o botão que já dá para tocar.
+              side: WidgetStateProperty.resolveWith(
+                (estados) => c.altoContraste && estados.contains(WidgetState.disabled)
+                    ? BorderSide(color: c.borda, width: c.larguraBorda)
+                    : null,
+              ),
+            ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
@@ -127,7 +137,7 @@ abstract final class LudomusTheme {
           backgroundColor: c.superficie,
           minimumSize: const Size(0, 52),
           shape: const StadiumBorder(),
-          side: BorderSide(color: c.borda, width: c.larguraBorda + 0.5),
+          side: BorderSide(color: c.borda, width: c.larguraBorda),
           textStyle: botaoSecundario,
         ),
       ),
