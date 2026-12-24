@@ -90,7 +90,11 @@ a{color:#3d7a2e}a:hover{color:#2c5a21}
 <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="{{starFill}}" stroke="{{starStroke}}" stroke-width="1.5" stroke-linejoin="round" d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.9l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9z"/></svg>
 </div>
 </sc-if>
-<sc-if value="{{antesPend}}" hint-placeholder-val="{{ true }}"><div style="margin-top: 10px; font-size: 13px; font-weight: 800; color: #3d7a2e">Faça quando puder: ela vale a estrela do dia.</div></sc-if><sc-if value="{{antesFeita}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 10px; font-size: 13px; font-weight: 800; color: #3d7a2e">Uhuul! Você ganhou a estrela do dia!</div></sc-if>
+<sc-if value="{{antesPend}}" hint-placeholder-val="{{ true }}"><div style="margin-top: 10px; font-size: 13px; font-weight: 800; color: #3d7a2e">Faça quando puder: ela vale a estrela do dia.</div></sc-if><sc-if value="{{antesFeita}}" hint-placeholder-val="{{ false }}"><div role="img" aria-label="Estrela do dia: 1 de 1, ganhou" style="display: flex; align-items: center; gap: 6px; margin-top: 10px">
+<span style="font-size: 13px; font-weight: 800; color: #3d7a2e; flex: none; margin-right: 4px">Estrela do dia</span>
+<div style="width: 26px; height: 26px; flex: none; box-sizing: border-box; border-radius: 50%; background: #ffc93c; border: 2px solid #5b974a"></div>
+<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffc93c" stroke="#e0a816" stroke-width="1.5" stroke-linejoin="round" d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.9l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9z"/></svg>
+</div></sc-if>
 </div>
 
 <sc-if value="{{temChefe}}" hint-placeholder-val="{{ true }}">
@@ -461,7 +465,7 @@ class Component extends DCLogic {
       .concat(EVENTS.filter(e => e.per === per).map(e => ({ title: e.title, d: ICONS.school, note: e.when, bg: '#fff6dc', dot: '#f2a900', icColor: '#8a5d00', strike: 'none' })));
     const tl = { pers, now, choices, rest, noRest: rest.length === 0, nowAria: 'Atividade em destaque', listAria: 'Resto da ' + PER[per].toLowerCase() };
     const segs = Array.from({ length: meta }, (_, i) => i).map(i => ({ bg: i < count ? '#ffc93c' : (i < meta ? '#ffffff' : '#f2faee') }));
-    const msg = this.props.diaVazio ? 'Hoje tem só uma missão, sem pressa. Bora?' : got ? 'Uhuul! Você ganhou a estrela do dia!' : (falta === 1 ? 'Só mais 1 missão e a estrela é sua!' : 'Faltam ' + falta + ' missões para a estrela do dia.');
+    const msg = this.props.diaVazio ? (st.antesFeita ? 'Uhuul! Você ganhou a estrela do dia!' : 'Hoje tem só uma missão, sem pressa. Bora?') : got ? 'Uhuul! Você ganhou a estrela do dia!' : (falta === 1 ? 'Só mais 1 missão e a estrela é sua!' : 'Faltam ' + falta + ' missões para a estrela do dia.');
     const NEWS = [{"t": "Sua ideia virou missão!", "s": "“Ajudar a fazer o bolo” vai aparecer no sábado à tarde. Quem aprovou foi a Mãe.", "when": "hoje", "k": "ok", "link": "Ideias.dc.html", "linkTxt": "Minhas ideias"}, {"t": "Missão confirmada", "s": "Arrumar a cama · +10 moedas.", "when": "hoje", "k": "ok"}, {"t": "Pedido entregue", "s": "Escolher o desenho da noite. Aproveite!", "when": "hoje", "k": "loja", "link": "Loja.dc.html", "linkTxt": "Loja"}, {"t": "Missão para revisar", "s": "Recado da Mãe: “Faltou dobrar o cobertor.” Você não perdeu nada.", "when": "ontem", "k": "rev"}];
     const NK = { ok: ['#5bb34a', '#f2faee', 'M5 12.5l4.5 4.5L19 7.5'], loja: ['#f2a900', '#fff6dc', 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2'], volta: ['#3d7ccf', '#eef5fd', 'M4 12a8 8 0 1 0 3-6.2M4 4v4h4'], rev: ['#e08a2e', '#ffeede', 'M12 8v5M12 16.5v.5M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'] };
     const newsSeen = !!st.newsSeen;
