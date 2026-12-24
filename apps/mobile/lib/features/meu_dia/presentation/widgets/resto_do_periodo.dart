@@ -105,7 +105,7 @@ class _Item extends StatelessWidget {
                 LmIcone(iconeDaMissao(missao.icone), tamanho: 20, cor: feita ? c.primariaEscura : c.textoSuave),
                 Expanded(child: Text(missao.titulo, style: t.labelLarge)),
                 Text(switch (missao.status) {
-                  StatusMissao.aFazer => 'depois',
+                  StatusMissao.aFazer => missao.ficouDeAntes ? 'quando puder' : 'depois',
                   StatusMissao.devolvida => 'para revisar',
                   StatusMissao.esperandoGuardiao => 'enviada',
                   StatusMissao.feita => 'feita',

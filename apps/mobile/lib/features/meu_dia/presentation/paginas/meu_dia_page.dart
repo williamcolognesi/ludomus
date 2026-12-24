@@ -19,7 +19,7 @@ import '../widgets/periodos_tabs.dart';
 import '../widgets/resto_do_periodo.dart';
 
 /// Tela Meu dia: uma tela só, que muda conforme o estado do dia
-/// (normal, esperando ajuda, dia livre, chefe derrotado, semana de descanso).
+/// (normal, esperando ajuda, dia livre, só missão sem pressa, chefe derrotado, semana de descanso).
 class MeuDiaPage extends ConsumerStatefulWidget {
   const MeuDiaPage({super.key});
 
@@ -51,6 +51,16 @@ class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
       if (mounted) setState(() => _ocupado = false);
     }
   }
+
+  void _comecar(Dia dia, Missao m) {
+    if (dia.ajuda?.missaoId == m.id) {
+      _executar(ref.read(meuDiaProvider.notifier).retomar);
+    } else {
+      _emBreve('A missão passo a passo');
+    }
+  }
+
+  void _jaFiz(Missao m) => _executar(() => ref.read(meuDiaProvider.notifier).concluir(m.id));
 
   void _emBreve(String o) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$o chega em breve.')));
 
@@ -142,6 +152,22 @@ class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
       ];
     }
 
+    if (dia.soFicouDeAntes) {
+      return [
+        for (final (i, m) in dia.missoes.indexed) ...[
+          if (i > 0) const SizedBox(height: LmTokens.space5),
+          MissaoSemPressaCard(
+            missao: m,
+            faixa: dia.faixa,
+            ajuda: dia.ajuda?.missaoId == m.id ? dia.ajuda : null,
+            ocupado: _ocupado,
+            aoComecar: () => _comecar(dia, m),
+            aoJaFiz: () => _jaFiz(m),
+          ),
+        ],
+      ];
+    }
+
     // Fixa a aba na primeira vez: terminar a última missão da manhã não troca de aba sozinho.
     final abasEscolhidas = ref.read(abasEscolhidasProvider);
     final chave = (dia.jogadorId, DateUtils.dateOnly(dia.data));
@@ -183,10 +209,8 @@ class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
           periodo: periodo,
           ajuda: ajuda,
           ocupado: _ocupado,
-          aoComecar: ajuda == null
-              ? () => _emBreve('A missão passo a passo')
-              : () => _executar(ref.read(meuDiaProvider.notifier).retomar),
-          aoJaFiz: () => _executar(() => ref.read(meuDiaProvider.notifier).concluir(atual.id)),
+          aoComecar: () => _comecar(dia, atual),
+          aoJaFiz: () => _jaFiz(atual),
         ),
       if (resto.isNotEmpty) ...[
         const SizedBox(height: LmTokens.space5),

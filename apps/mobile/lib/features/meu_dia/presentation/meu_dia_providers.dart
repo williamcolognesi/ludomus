@@ -9,7 +9,10 @@ import '../domain/repositorios/meu_dia_repository.dart';
 
 /// Injeção da camada de dados. Quando a US-B03 sair, troque por
 /// `MeuDiaRepositorySupabase` aqui, sem mexer nas telas.
-final meuDiaRepositoryProvider = Provider<MeuDiaRepository>((ref) => MeuDiaRepositoryFake());
+/// Para ver o dia só com a missão que ficou de antes: `--dart-define=DIA_DE_EXEMPLO=quando_puder`.
+final meuDiaRepositoryProvider = Provider<MeuDiaRepository>(
+  (ref) => MeuDiaRepositoryFake(soFicouDeAntes: const String.fromEnvironment('DIA_DE_EXEMPLO') == 'quando_puder'),
+);
 
 final carregarDiaProvider = Provider((ref) => CarregarDia(ref.watch(meuDiaRepositoryProvider)));
 final concluirMissaoProvider = Provider((ref) => ConcluirMissao(ref.watch(meuDiaRepositoryProvider)));

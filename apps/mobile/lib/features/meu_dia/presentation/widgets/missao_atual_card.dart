@@ -92,10 +92,19 @@ class MissaoAtualCard extends StatelessWidget {
                           tipo: LmEtiquetaTipo.espera,
                         ),
                       ),
-                    Text(
-                      'Agora · ${textos.periodo(periodo)}${missao.contaParaChefe ? ' · conta para o chefe' : ''}',
-                      style: t.labelMedium?.copyWith(color: c.primariaEscura),
-                    ),
+                    if (missao.ficouDeAntes)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: LmTokens.space1),
+                        child: LmEtiqueta(
+                          texto: '${textos.quandoPuder}${missao.contaParaChefe ? ' · conta para o chefe' : ''}',
+                          tipo: LmEtiquetaTipo.espera,
+                        ),
+                      )
+                    else
+                      Text(
+                        'Agora · ${textos.periodo(periodo)}${missao.contaParaChefe ? ' · conta para o chefe' : ''}',
+                        style: t.labelMedium?.copyWith(color: c.primariaEscura),
+                      ),
                     Text(missao.titulo, style: t.titleMedium),
                     const SizedBox(height: LmTokens.spacePx2),
                     Text(textos.detalhes(missao), style: t.bodySmall),
@@ -114,44 +123,14 @@ class MissaoAtualCard extends StatelessWidget {
             Wrap(spacing: LmTokens.space3, runSpacing: LmTokens.space1, children: recompensas),
           ],
           const SizedBox(height: LmTokens.space5),
-          if (missao.etapas == 0)
-            FilledButton(
-              onPressed: ocupado ? null : aoJaFiz,
-              style: FilledButton.styleFrom(minimumSize: const Size(0, 46)),
-              child: Text(textos.terminar(missao.prova), textAlign: TextAlign.center),
-            )
-          else
-            Row(
-              children: [
-                Expanded(
-                  child: FilledButton(
-                    onPressed: ocupado ? null : aoComecar,
-                    style: FilledButton.styleFrom(minimumSize: const Size(0, 46)),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      spacing: LmTokens.space3,
-                      children: [
-                        const LmIcone(LmIcones.comecar, tamanho: 16),
-                        Flexible(
-                          child: Text(ajuda == null ? 'Começar' : textos.continuar, textAlign: TextAlign.center),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: LmTokens.space4),
-                OutlinedButton(
-                  onPressed: ocupado ? null : aoJaFiz,
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(0, 46),
-                    padding: const EdgeInsets.symmetric(horizontal: LmTokens.space7),
-                    side: BorderSide(color: c.borda, width: c.larguraBorda),
-                    textStyle: t.labelLarge?.apply(fontSizeFactor: LmTokens.fontSizeMd / LmTokens.fontSizeBase),
-                  ),
-                  child: Text('Já fiz', semanticsLabel: 'Já fiz: ${missao.titulo}'),
-                ),
-              ],
-            ),
+          _Acoes(
+            missao: missao,
+            faixa: faixa,
+            comAjuda: ajuda != null,
+            ocupado: ocupado,
+            aoComecar: aoComecar,
+            aoJaFiz: aoJaFiz,
+          ),
           if (ajuda != null) ...[
             const SizedBox(height: LmTokens.space4),
             Text(
@@ -159,6 +138,178 @@ class MissaoAtualCard extends StatelessWidget {
               style: t.bodyMedium
                   ?.apply(fontSizeFactor: LmTokens.fontSizeMd / LmTokens.fontSizeBase)
                   .copyWith(color: c.textoSuave),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// "Começar" e "Já fiz", ou o botão único das missões sem etapas.
+class _Acoes extends StatelessWidget {
+  const _Acoes({
+    required this.missao,
+    required this.faixa,
+    required this.comAjuda,
+    required this.ocupado,
+    required this.aoComecar,
+    required this.aoJaFiz,
+    this.altura = 46,
+  });
+
+  final Missao missao;
+  final Faixa faixa;
+  final bool comAjuda;
+  final bool ocupado;
+  final VoidCallback aoComecar;
+  final VoidCallback aoJaFiz;
+  final double altura;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.cores;
+    final t = Theme.of(context).textTheme;
+    final textos = TextosMeuDia(faixa);
+    if (missao.etapas == 0) {
+      return FilledButton(
+        onPressed: ocupado ? null : aoJaFiz,
+        style: FilledButton.styleFrom(minimumSize: Size(0, altura)),
+        child: Text(textos.terminar(missao.prova), textAlign: TextAlign.center),
+      );
+    }
+    return Row(
+      children: [
+        Expanded(
+          child: FilledButton(
+            onPressed: ocupado ? null : aoComecar,
+            style: FilledButton.styleFrom(minimumSize: Size(0, altura)),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: LmTokens.space3,
+              children: [
+                const LmIcone(LmIcones.comecar, tamanho: 16),
+                Flexible(child: Text(comAjuda ? textos.continuar : 'Começar', textAlign: TextAlign.center)),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: LmTokens.space4),
+        OutlinedButton(
+          onPressed: ocupado ? null : aoJaFiz,
+          style: OutlinedButton.styleFrom(
+            minimumSize: Size(0, altura),
+            padding: const EdgeInsets.symmetric(horizontal: LmTokens.space7),
+            side: BorderSide(color: c.borda, width: c.larguraBorda),
+            textStyle: t.labelLarge?.apply(fontSizeFactor: LmTokens.fontSizeMd / LmTokens.fontSizeBase),
+          ),
+          child: Text('Já fiz', semanticsLabel: 'Já fiz: ${missao.titulo}'),
+        ),
+      ],
+    );
+  }
+}
+
+/// A missão de uma vez só que ficou de antes, num dia sem nada marcado para hoje.
+/// Não tem abas nem prazo: fica aqui até a criança fazer.
+class MissaoSemPressaCard extends StatelessWidget {
+  const MissaoSemPressaCard({
+    super.key,
+    required this.missao,
+    required this.faixa,
+    required this.aoComecar,
+    required this.aoJaFiz,
+    this.ajuda,
+    this.ocupado = false,
+  });
+
+  final Missao missao;
+  final Faixa faixa;
+  final PedidoDeAjuda? ajuda;
+  final VoidCallback aoComecar;
+  final VoidCallback aoJaFiz;
+  final bool ocupado;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.cores;
+    final t = Theme.of(context).textTheme;
+    final textos = TextosMeuDia(faixa);
+    final ajuda = this.ajuda;
+    final apoio = t.bodyMedium
+        ?.apply(fontSizeFactor: LmTokens.fontSizeMd / LmTokens.fontSizeBase)
+        .copyWith(color: c.textoSuave);
+    return LmCard(
+      larguraDaBorda: 1,
+      raio: LmTokens.radius3xl,
+      padding: const EdgeInsets.symmetric(horizontal: LmTokens.spacePx16, vertical: LmTokens.space7),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: LmTokens.spacePx48,
+                height: LmTokens.spacePx48,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: c.primariaSuave,
+                  borderRadius: BorderRadius.circular(LmTokens.radiusLg),
+                  border: c.bordaDeContraste,
+                ),
+                child: LmIcone(iconeDaMissao(missao.icone), tamanho: 26, cor: c.primariaEscura),
+              ),
+              const SizedBox(width: LmTokens.space6),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    LmEtiqueta(
+                      texto: ajuda == null ? textos.quandoPuder : 'Esperando ajuda · parou na etapa ${ajuda.etapa}',
+                      tipo: LmEtiquetaTipo.espera,
+                    ),
+                    const SizedBox(height: LmTokens.space2),
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        missao.titulo,
+                        style: t.titleMedium
+                            ?.apply(fontSizeFactor: LmTokens.fontSizeXlPlus / LmTokens.fontSize2xl)
+                            .copyWith(height: 1.35),
+                      ),
+                    ),
+                    Text(textos.detalhesComRecompensa(missao), style: apoio),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (missao.pendente) ...[
+            const SizedBox(height: LmTokens.space5),
+            Text(ajuda == null ? textos.semPressaTexto : textos.enquantoEspera, style: apoio),
+            const SizedBox(height: LmTokens.space6),
+            _Acoes(
+              missao: missao,
+              faixa: faixa,
+              comAjuda: ajuda != null,
+              ocupado: ocupado,
+              aoComecar: aoComecar,
+              aoJaFiz: aoJaFiz,
+              altura: LmTokens.spacePx48,
+            ),
+          ] else ...[
+            const SizedBox(height: LmTokens.space6),
+            Semantics(
+              liveRegion: true,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: LmTokens.space6, vertical: LmTokens.space5),
+                decoration: BoxDecoration(
+                  color: c.primariaMaisSuave,
+                  borderRadius: BorderRadius.circular(LmTokens.radiusLg),
+                  border: c.bordaDeContraste,
+                ),
+                child: Text(textos.semPressaFeita(missao), style: t.labelLarge?.copyWith(color: c.primariaEscura)),
+              ),
             ),
           ],
         ],

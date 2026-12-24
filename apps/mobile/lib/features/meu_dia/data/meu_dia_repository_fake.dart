@@ -10,9 +10,10 @@ import '../domain/repositorios/meu_dia_repository.dart';
 /// Aqui as regras são uma imitação simples só para a tela reagir. As regras
 /// de verdade (estrela do dia, chefe, moedas) ficam no servidor.
 class MeuDiaRepositoryFake implements MeuDiaRepository {
-  MeuDiaRepositoryFake({this.atraso = const Duration(milliseconds: 300)}) {
-    _dias[lia] = _lia();
-    _dias[theo] = _theo();
+  /// [soFicouDeAntes] mostra o dia em que só há uma missão de uma vez só que ficou de antes.
+  MeuDiaRepositoryFake({this.atraso = const Duration(milliseconds: 300), bool soFicouDeAntes = false}) {
+    _dias[lia] = soFicouDeAntes ? _comUmaDeAntes(_lia()) : _lia();
+    _dias[theo] = soFicouDeAntes ? _comUmaDeAntes(_theo()) : _theo();
   }
 
   /// Os mesmos ids do `supabase/seed.sql`.
@@ -73,6 +74,23 @@ class MeuDiaRepositoryFake implements MeuDiaRepository {
     if (dia == null) throw StateError('O jogador "$jogadorId" não existe nos dados de exemplo.');
     return dia;
   }
+
+  static Dia _comUmaDeAntes(Dia dia) => dia.copyWith(
+        estrela: const EstrelaDoDia(feitas: 0, meta: 1, ganhou: false),
+        missoes: const [
+          Missao(
+            id: 'muda-de-feijao',
+            titulo: 'Plantar uma muda de feijão',
+            icone: IconeMissao.planta,
+            periodo: Periodo.tarde,
+            etapas: 0,
+            prova: Prova.foto,
+            xp: 15,
+            moedas: 10,
+            ficouDeAntes: true,
+          ),
+        ],
+      );
 
   static Dia _lia() => Dia(
         jogadorId: lia,
