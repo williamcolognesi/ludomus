@@ -160,6 +160,31 @@ void main() {
     expect(find.text('quando puder'), findsOneWidget);
   });
 
+  testWidgets('a que vale só hoje ganha a etiqueta e continua com o "Agora", nas duas idades', (tester) async {
+    for (final (faixa, id, periodo) in [
+      (Faixa.kid, MeuDiaRepositoryFake.lia, 'Manhã'),
+      (Faixa.teen, MeuDiaRepositoryFake.theo, 'Tarde'),
+    ]) {
+      final dia = (await tester.runAsync(
+        () => MeuDiaRepositoryFake(atraso: Duration.zero, comUmaSoHoje: true).carregarDia(id),
+      ))!;
+      expect(dia.estado, EstadoDoDia.normal);
+      final periodoDoDia = dia.periodoPendente!;
+      final missao = dia.doPeriodo(periodoDoDia).firstWhere((m) => m.pendente);
+      for (final prefs in [const Preferencias(), const Preferencias(tamanho: LmTamanhoLetra.maximo)]) {
+        await mostrar(
+          tester,
+          MissaoAtualCard(missao: missao, faixa: faixa, periodo: periodoDoDia, aoComecar: () {}, aoJaFiz: () {}),
+          faixa: faixa,
+          prefs: prefs,
+        );
+        expect(find.text('Só hoje'), findsOneWidget);
+        expect(find.text('Agora · $periodo'), findsOneWidget);
+        expect(find.text('Quando puder'), findsNothing);
+      }
+    }
+  });
+
   testWidgets('11+ vê o XP e o texto do jeito dele', (tester) async {
     final dia = await tester.runAsync(
       () => MeuDiaRepositoryFake(atraso: Duration.zero, soFicouDeAntes: true).carregarDia(MeuDiaRepositoryFake.theo),
