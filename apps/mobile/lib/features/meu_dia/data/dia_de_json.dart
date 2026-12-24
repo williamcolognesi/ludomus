@@ -1,0 +1,82 @@
+import '../../../core/sessao/faixa.dart';
+import '../domain/entidades/dia.dart';
+import '../domain/entidades/missao.dart';
+
+/// Lê a resposta da função `meu_dia()` do banco.
+Dia diaDeJson(Map<String, dynamic> j) {
+  final jogador = j['jogador'] as Map<String, dynamic>;
+  final estrela = j['estrela'] as Map<String, dynamic>;
+  return Dia(
+    jogadorId: jogador['id'] as String,
+    jogadorNome: jogador['nome'] as String,
+    faixa: Faixa.values.byName(jogador['versao'] as String),
+    data: DateTime.parse(j['data'] as String),
+    estrelas: j['estrelas'] as int,
+    moedas: j['moedas'] as int,
+    novidades: j['novidades'] as int,
+    estrela: EstrelaDoDia(
+      feitas: estrela['feitas'] as int,
+      meta: estrela['meta'] as int,
+      ganhou: estrela['ganhou'] as bool,
+    ),
+    chefe: switch (j['chefe']) {
+      final Map<String, dynamic> c => Chefe(
+        id: c['id'] as String,
+        nome: c['nome'] as String,
+        habilidade: c['habilidade'] as String,
+        missoes: c['missoes'] as int,
+        vida: c['vida'] as int,
+        vidaTotal: c['vida_total'] as int,
+      ),
+      _ => null,
+    },
+    missoes: [for (final m in j['missoes'] as List<dynamic>) _missao(m as Map<String, dynamic>)],
+  );
+}
+
+Missao _missao(Map<String, dynamic> j) => Missao(
+  id: j['id'] as String,
+  titulo: j['titulo'] as String,
+  icone: _icones[j['icone']] ?? IconeMissao.generico,
+  periodo: Periodo.values.byName(j['periodo'] as String),
+  etapas: (j['etapas'] as List<dynamic>).length,
+  minutos: j['minutos'] as int?,
+  prova: switch (j['confirmacao']) {
+    'foto' => Prova.foto,
+    'audio' => Prova.audio,
+    'frase' => Prova.frase,
+    // 'na_hora' e 'guardiao' não pedem nada ao jogador; o estado depois de feita vem do servidor.
+    _ => Prova.nenhuma,
+  },
+  moedas: j['moedas'] as int,
+  xp: j['xp'] as int,
+  status: switch (j['status']) {
+    'aguardando' => StatusMissao.esperandoGuardiao,
+    'devolvida' => StatusMissao.devolvida,
+    'concluida' => StatusMissao.feita,
+    _ => StatusMissao.aFazer,
+  },
+  contaParaChefe: j['conta_para_chefe'] as bool,
+  ficouDeAntes: j['ficou_de_antes'] as bool,
+  soHoje: j['so_neste_dia'] as bool,
+  recado: switch (j['recado']) {
+    {'texto': final String texto, 'papel': final papel} => Recado(texto: texto, papel: papel as String?),
+    _ => null,
+  },
+  dica: j['dica'] as String?,
+);
+
+/// Os nomes que o painel grava, iguais aos do protótipo.
+const _icones = {
+  'bed': IconeMissao.cama,
+  'tooth': IconeMissao.dentes,
+  'book': IconeMissao.livro,
+  'box': IconeMissao.brinquedos,
+  'plant': IconeMissao.planta,
+  'bag': IconeMissao.mochila,
+  'calc': IconeMissao.conta,
+  'run': IconeMissao.corrida,
+  'bike': IconeMissao.bicicleta,
+  'gym': IconeMissao.treino,
+  'puzzle': IconeMissao.quebraCabeca,
+};

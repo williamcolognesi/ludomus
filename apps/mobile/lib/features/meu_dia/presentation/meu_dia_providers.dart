@@ -1,23 +1,41 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/env.dart';
+import '../../../core/erros/falha.dart';
+import '../../../core/sessao/cofre.dart';
 import '../../../core/sessao/sessao_jogador.dart';
+import '../../../core/supabase/chamada_do_jogador.dart';
+import '../data/memoria_do_chefe_cofre.dart';
 import '../data/meu_dia_repository_fake.dart';
+import '../data/meu_dia_repository_supabase.dart';
 import '../domain/casos_de_uso/casos_de_uso_meu_dia.dart';
 import '../domain/entidades/dia.dart';
 import '../domain/entidades/missao.dart';
+import '../domain/repositorios/memoria_do_chefe.dart';
 import '../domain/repositorios/meu_dia_repository.dart';
 
-/// Injeção da camada de dados. Quando a US-B03 sair, troque por
-/// `MeuDiaRepositorySupabase` aqui, sem mexer nas telas.
-/// Para ver os outros dias de exemplo: `--dart-define=DIA_DE_EXEMPLO=quando_puder` ou `so_hoje`.
+/// Injeção da camada de dados: o banco, ou os dados de exemplo quando o app roda sem Supabase.
+/// Para ver os outros dias de exemplo: `--dart-define=DIA_DE_EXEMPLO=quando_puder`, `so_hoje`, `revisar` ou `dica`.
 final meuDiaRepositoryProvider = Provider<MeuDiaRepository>(
-  (ref) => MeuDiaRepositoryFake(
-    soFicouDeAntes: const String.fromEnvironment('DIA_DE_EXEMPLO') == 'quando_puder',
-    comUmaSoHoje: const String.fromEnvironment('DIA_DE_EXEMPLO') == 'so_hoje',
-  ),
+  (ref) => Env.temSupabase
+      ? MeuDiaRepositorySupabase(ref.watch(chamarComoJogadorProvider))
+      : MeuDiaRepositoryFake(
+          soFicouDeAntes: _diaDeExemplo == 'quando_puder',
+          comUmaSoHoje: _diaDeExemplo == 'so_hoje',
+          paraRevisar: _diaDeExemplo == 'revisar',
+          comDica: _diaDeExemplo == 'dica',
+        ),
 );
 
-final carregarDiaProvider = Provider((ref) => CarregarDia(ref.watch(meuDiaRepositoryProvider)));
+const _diaDeExemplo = String.fromEnvironment('DIA_DE_EXEMPLO');
+
+final memoriaDoChefeProvider = Provider<MemoriaDoChefe>((ref) => MemoriaDoChefeCofre(ref.watch(cofreProvider)));
+
+final carregarDiaProvider = Provider(
+  (ref) => CarregarDia(ref.watch(meuDiaRepositoryProvider), ref.watch(memoriaDoChefeProvider)),
+);
 final concluirMissaoProvider = Provider((ref) => ConcluirMissao(ref.watch(meuDiaRepositoryProvider)));
 final pedirAjudaProvider = Provider((ref) => PedirAjuda(ref.watch(meuDiaRepositoryProvider)));
 final retomarMissaoProvider = Provider((ref) => RetomarMissao(ref.watch(meuDiaRepositoryProvider)));
@@ -29,22 +47,28 @@ final abasEscolhidasProvider = Provider((ref) => <(String, DateTime), Periodo>{}
 /// Estado da tela Meu dia do jogador ativo.
 class MeuDiaNotifier extends AsyncNotifier<Dia> {
   @override
-  Future<Dia> build() {
+  Future<Dia> build() async {
     // Só o id: mudar as preferências não recarrega o dia.
     final jogadorId = ref.watch(sessaoJogadorProvider.select((j) => j?.id));
     if (jogadorId == null) throw StateError('Nenhum jogador entrou no app.');
-    return ref.watch(carregarDiaProvider).call(jogadorId);
+    try {
+      return await ref.watch(carregarDiaProvider).call(jogadorId);
+    } on Falha catch (f) {
+      if (f.acabouASessao && ref.mounted && _jogadorId == jogadorId) _sair();
+      rethrow;
+    }
   }
+
+  /// O servidor encerrou a sessão: volta para "Quem vai jogar?".
+  void _sair() => unawaited(ref.read(sessaoJogadorProvider.notifier).sair());
 
   String? get _jogadorId => ref.read(sessaoJogadorProvider)?.id;
 
-  Future<void> concluir(String missaoId) => _acao(
-        (id) => ref.read(concluirMissaoProvider).call(jogadorId: id, missaoId: missaoId),
-      );
+  Future<void> concluir(Missao missao, {String? frase}) =>
+      _acao((id) => ref.read(concluirMissaoProvider).call(jogadorId: id, missao: missao, frase: frase));
 
-  Future<void> pedirAjuda(String missaoId, {int etapa = 1}) => _acao(
-        (id) => ref.read(pedirAjudaProvider).call(jogadorId: id, missaoId: missaoId, etapa: etapa),
-      );
+  Future<void> pedirAjuda(String missaoId, {int etapa = 1}) =>
+      _acao((id) => ref.read(pedirAjudaProvider).call(jogadorId: id, missaoId: missaoId, etapa: etapa));
 
   Future<void> retomar() => _acao((id) => ref.read(retomarMissaoProvider).call(jogadorId: id));
 
@@ -59,10 +83,17 @@ class MeuDiaNotifier extends AsyncNotifier<Dia> {
       // Enquanto esperava, o jogador pode ter saído ou outro ter entrado.
       if (ref.mounted && _jogadorId == id) state = AsyncData(dia);
     } catch (e) {
-      if (ref.mounted && _jogadorId == id) state = anterior;
+      if (ref.mounted && _jogadorId == id) {
+        state = anterior;
+        if (e is Falha && e.acabouASessao) _sair();
+      }
       rethrow;
     }
   }
 }
 
-final meuDiaProvider = AsyncNotifierProvider<MeuDiaNotifier, Dia>(MeuDiaNotifier.new);
+final meuDiaProvider = AsyncNotifierProvider<MeuDiaNotifier, Dia>(
+  MeuDiaNotifier.new,
+  // A tela já tem "Tentar de novo".
+  retry: (_, _) => null,
+);

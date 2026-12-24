@@ -29,6 +29,12 @@ enum LmIcones {
   brinquedos,
   planta,
   mochila,
+  conta,
+  corrida,
+  bicicleta,
+  treino,
+  quebraCabeca,
+  dica,
   casa,
   voltar,
 }

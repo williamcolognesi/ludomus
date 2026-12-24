@@ -34,14 +34,34 @@ class Chefe {
     required this.habilidade,
     required this.vida,
     required this.vidaTotal,
+    this.id = '',
+    this.missoes = 0,
+    this.missoesNovas = 0,
   });
 
+  final String id;
   final String nome;
   final String habilidade;
   final int vida;
   final int vidaTotal;
 
+  /// Missões da habilidade dele nesta semana.
+  final int missoes;
+
+  /// Missões que entraram desde a última vez que o jogador viu o chefe: ele ficou mais forte.
+  final int missoesNovas;
+
   bool get derrotado => vida <= 0;
+
+  Chefe comMissoesNovas(int novas) => Chefe(
+    id: id,
+    nome: nome,
+    habilidade: habilidade,
+    vida: vida,
+    vidaTotal: vidaTotal,
+    missoes: missoes,
+    missoesNovas: novas,
+  );
 
   HumorDoChefe get humor {
     if (derrotado) return HumorDoChefe.derrotado;
@@ -134,19 +154,18 @@ class Dia {
     Chefe? chefe,
     PedidoDeAjuda? ajuda,
     bool limparAjuda = false,
-  }) =>
-      Dia(
-        jogadorId: jogadorId,
-        jogadorNome: jogadorNome,
-        faixa: faixa,
-        data: data,
-        estrelas: estrelas ?? this.estrelas,
-        moedas: moedas ?? this.moedas,
-        novidades: novidades,
-        estrela: estrela ?? this.estrela,
-        missoes: missoes ?? this.missoes,
-        nivel: nivel,
-        chefe: chefe ?? this.chefe,
-        ajuda: limparAjuda ? null : (ajuda ?? this.ajuda),
-      );
+  }) => Dia(
+    jogadorId: jogadorId,
+    jogadorNome: jogadorNome,
+    faixa: faixa,
+    data: data,
+    estrelas: estrelas ?? this.estrelas,
+    moedas: moedas ?? this.moedas,
+    novidades: novidades,
+    estrela: estrela ?? this.estrela,
+    missoes: missoes ?? this.missoes,
+    nivel: nivel,
+    chefe: chefe ?? this.chefe,
+    ajuda: limparAjuda ? null : (ajuda ?? this.ajuda),
+  );
 }

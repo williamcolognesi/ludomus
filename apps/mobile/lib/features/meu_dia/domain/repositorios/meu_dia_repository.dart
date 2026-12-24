@@ -1,4 +1,5 @@
 import '../entidades/dia.dart';
+import '../entidades/missao.dart';
 
 /// Contrato da camada de dados. O domínio não sabe se vem do Supabase ou de
 /// dados de exemplo: quem decide é a injeção no `meu_dia_providers.dart`.
@@ -8,7 +9,15 @@ import '../entidades/dia.dart';
 abstract interface class MeuDiaRepository {
   Future<Dia> carregarDia(String jogadorId);
 
-  Future<Dia> concluirMissao({required String jogadorId, required String missaoId});
+  Future<Dia> concluirMissao({
+    required String jogadorId,
+    required String missaoId,
+    Prova prova = Prova.nenhuma,
+    String? frase,
+  });
+
+  /// O jogador viu este chefe. Se ele for trocado hoje, Novidades conta.
+  Future<void> marcarChefeVisto(String chefeId);
 
   Future<Dia> pedirAjuda({required String jogadorId, required String missaoId, required int etapa});
 

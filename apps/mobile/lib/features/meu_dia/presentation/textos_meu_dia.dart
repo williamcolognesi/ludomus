@@ -47,6 +47,10 @@ class TextosMeuDia {
 
   String nomeDoChefe(Chefe c) => c.derrotado ? '${c.nome} derrotado${_teen ? '.' : '!'}' : c.nome;
 
+  /// Uma vez, quando entram missões da habilidade e a vida sobe.
+  String chefeMaisForte(Chefe c) =>
+      '+${c.missoesNovas} ${c.missoesNovas == 1 ? 'missão' : 'missões'} de ${c.habilidade}: o chefe ficou mais forte!';
+
   String get descanso => _teen
       ? 'Com 3 missões de uma habilidade, o chefe aparece. Moedas, XP e estrela do dia continuam valendo.'
       : 'Quando uma habilidade tiver 3 missões, o chefe aparece. '
@@ -115,6 +119,17 @@ class TextosMeuDia {
     Prova.audio => 'Terminei e mandar áudio',
     Prova.frase => 'Terminei e mandar frase',
   };
+  String get paraRevisar => 'Para revisar';
+  String get nadaFoiTirado => _teen ? 'Nada foi tirado. Refaz quando der.' : 'Nada foi tirado. Refaça quando puder.';
+  String deQuemEhORecado(Recado r) => switch (r.papel) {
+    'mae' => 'Recado da Mãe',
+    'pai' => 'Recado do Pai',
+    _ => 'Recado do Guardião',
+  };
+
+  String get pedidoDaFrase => _teen ? 'Conta em uma frase como foi.' : 'Conta pra gente como foi.';
+  String get exemploDaFrase => _teen ? 'Ex.: descobri que...' : 'Escreva aqui';
+
   String get enquantoEspera => _teen
       ? 'O Guardião já foi avisado. Dá pra seguir com outra missão enquanto isso.'
       : 'Seu Guardião já sabe. Enquanto isso, você pode fazer outra missão.';
