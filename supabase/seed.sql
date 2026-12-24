@@ -186,3 +186,60 @@ begin
   end if;
 end;
 $$;
+
+-- ---------------------------------------------------------------------------
+-- Loja, ideias e combinados (US-B05), com os valores das telas do protótipo.
+-- Sem pedido de exemplo: moedas só vêm de missão, e a troca precisa de saldo de verdade.
+-- ---------------------------------------------------------------------------
+insert into public.recompensas (guilda_id, jogador_id, titulo, categoria, preco, limite, criado_por)
+select 'b0000000-0000-4000-8000-000000000001', r.jogador, r.titulo, r.categoria::public.categoria_recompensa, r.preco,
+       r.limite::public.limite_trocas, 'a0000000-0000-4000-8000-000000000001'
+from (values
+  ('c0000000-0000-4000-8000-000000000001'::uuid, 'Escolher o desenho da noite', 'diversao', 60, 'sem_limite'),
+  ('c0000000-0000-4000-8000-000000000001', 'Sorvete no fim de semana', 'comida', 120, 'semana'),
+  ('c0000000-0000-4000-8000-000000000001', 'Ajudar a fazer a pizza do jantar', 'comida', 150, 'semana'),
+  ('c0000000-0000-4000-8000-000000000001', 'Passeio no parque com a família', 'passeio', 200, 'semana'),
+  ('c0000000-0000-4000-8000-000000000001', 'Noite do pijama com cabana na sala', 'diversao', 300, 'mes'),
+  ('c0000000-0000-4000-8000-000000000001', 'Ir ao cinema', 'passeio', 400, 'mes'),
+  ('c0000000-0000-4000-8000-000000000002', 'Escolher o filme da sexta', 'tela', 60, 'sem_limite'),
+  ('c0000000-0000-4000-8000-000000000002', '30 min a mais de videogame', 'tela', 100, 'semana'),
+  ('c0000000-0000-4000-8000-000000000002', 'Dormir mais tarde no sábado', 'amigos', 120, 'semana'),
+  ('c0000000-0000-4000-8000-000000000002', 'Lanche fora com a família', 'passeio', 180, 'semana'),
+  ('c0000000-0000-4000-8000-000000000002', 'Chamar um amigo pra dormir', 'amigos', 250, 'mes'),
+  ('c0000000-0000-4000-8000-000000000002', 'Ingresso de cinema', 'passeio', 400, 'mes')
+) as r (jogador, titulo, categoria, preco, limite);
+
+insert into public.sugestoes (guilda_id, jogador_id, titulo, habilidade, quando, criado_em) values
+  ('b0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000001', 'Regar as plantas', 'cuidado',
+   'hoje', now() - interval '1 day');
+insert into public.sugestoes (guilda_id, jogador_id, titulo, habilidade, quando, status, recado, criado_em,
+                              respondido_em, respondido_por) values
+  ('b0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000001', 'Lavar o carro com o pai',
+   'organizacao', 'semana', 'para_depois', 'Adorei a ideia! Vamos fazer juntos num dia sem chuva.',
+   now() - interval '4 days', now() - interval '3 days', 'a0000000-0000-4000-8000-000000000002');
+
+insert into public.combinados (guilda_id, jogador_id, titulo, consequencia, status, criterios_em, vale_desde,
+                               criado_por, criado_em, pausado_em, pausado_por, conversa_em)
+select 'b0000000-0000-4000-8000-000000000001', c.jogador, c.titulo, c.consequencia, c.status::public.status_combinado,
+       now() - c.idade, (public.hoje_sp() - c.idade)::date, c.autor, now() - c.idade,
+       case when c.status = 'pausado' then now() end,
+       case when c.status = 'pausado' then 'a0000000-0000-4000-8000-000000000001'::uuid end,
+       case when c.conversa then now() end
+from (values
+  ('c0000000-0000-4000-8000-000000000001'::uuid, 'Brinquedos guardados antes do jantar',
+   'A gente guarda junto depois do jantar, antes da história.', 'valendo', interval '6 days',
+   'a0000000-0000-4000-8000-000000000001'::uuid, false),
+  ('c0000000-0000-4000-8000-000000000001', 'Tablet até as 19h',
+   'No dia seguinte, a gente coloca juntos um alarme para 18h45.', 'valendo', interval '5 days',
+   'a0000000-0000-4000-8000-000000000001', false),
+  ('c0000000-0000-4000-8000-000000000002', 'Lição antes do videogame',
+   'O videogame começa depois que a lição do dia estiver pronta, mesmo que mais tarde.', 'valendo', interval '4 days',
+   'a0000000-0000-4000-8000-000000000002', true),
+  ('c0000000-0000-4000-8000-000000000002', 'Louça do jantar lavada até as 21h',
+   'Lava antes de dormir. Se ficar apertado, pede ajuda e a gente divide.', 'pausado', interval '2 days',
+   'a0000000-0000-4000-8000-000000000001', false)
+) as c (jogador, titulo, consequencia, status, idade, autor, conversa);
+insert into public.combinados (guilda_id, jogador_id, titulo, consequencia, status, criado_por) values
+  ('b0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000001', 'Lição de casa feita até as 17h',
+   'Fazemos juntos depois do banho, e no dia seguinte a gente revê o horário.', 'rascunho',
+   'a0000000-0000-4000-8000-000000000001');
