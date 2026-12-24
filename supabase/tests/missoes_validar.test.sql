@@ -112,7 +112,7 @@ select ok(pg_temp.lancamentos('03') = 0 and public.saldo_moedas('c0000000-0000-4
   'devolver não lança nem tira nada');
 select results_eq($$select jogador_id, tipo::text, texto from public.novidades where referencia_id = pg_temp.id('03')$$,
   $$values ('c0000000-0000-4000-8000-000000000001'::uuid, 'missao_para_revisar',
-            'O Guardião pediu para revisar: Guardar brinquedos')$$,
+            'Mãe Ana pediu para revisar: Guardar brinquedos')$$,
   'devolver avisa a Lia no sino');
 select throws_ok($$select public.devolver_missao(pg_temp.id('01'), 'Ops')$$, 'P0001', 'missao_nao_aguardando',
   'missão concluída não pode ser devolvida');

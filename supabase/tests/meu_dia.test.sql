@@ -1,7 +1,7 @@
 -- US-B03 · Leitura única do Meu dia.
 -- Depende do seed (Guilda Souza, Ana a0..01 é a mãe, Carlos a0..02 é o pai, Lia c0..01, Theo c0..02).
 begin;
-select plan(29);
+select plan(30);
 
 insert into public.aparelhos (id, guilda_id, nome, uso, token_hash) values
   ('f1000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', 'Teste Lia', 'jogadores', 'teste-lia'),
@@ -70,6 +70,7 @@ select is(public.meu_dia() -> 'estrela', '{"feitas": 0, "meta": 3, "ganhou": fal
 select is(pg_temp.m('M5') -> 'ficou_de_antes', 'true'::jsonb, 'quando puder');
 select is(pg_temp.m('M7') -> 'so_neste_dia', 'true'::jsonb, 'só hoje');
 select is(pg_temp.m('M3') -> 'etapas', '["Um", "Dois"]'::jsonb, 'com as etapas');
+select is(public.meu_dia() -> 'nivel', '{"numero": 1, "titulo": "Aprendiz", "xp": 0, "xp_do_proximo": 100}'::jsonb, 'com o nível');
 select is(public.meu_dia() #>> '{chefe,codigo}', 'cogumelo', 'com o chefe');
 select is(public.meu_dia() #>> '{chefe,habilidade}', 'Cuidado', 'habilidade com o nome da faixa');
 select is(pg_temp.m('M3') -> 'conta_para_chefe', 'true'::jsonb, 'conta para o chefe');
@@ -93,7 +94,7 @@ select is((public.meu_dia() ->> 'moedas')::int, public.saldo_moedas('c0000000-00
 select pg_temp.entra('ana');
 select public.devolver_missao(pg_temp.id(3), 'Faltou esticar o lençol');
 select pg_temp.entra('lia');
-select is(pg_temp.m('M3') -> 'recado', '{"papel": "mae", "texto": "Faltou esticar o lençol"}'::jsonb, 'recado e quem mandou');
+select is(pg_temp.m('M3') -> 'recado', '{"de": "Mãe Ana", "texto": "Faltou esticar o lençol"}'::jsonb, 'recado e quem mandou');
 select is(pg_temp.m('M3') -> 'dica', 'null'::jsonb, 'com o recado à mostra, sem dica repetida');
 select is((public.meu_dia() ->> 'novidades')::int, 1, 'novidade não vista no sino');
 select public.marcar_novidades_vistas(array(select id from public.minhas_novidades()));

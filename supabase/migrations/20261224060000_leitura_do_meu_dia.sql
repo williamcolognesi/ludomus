@@ -5,7 +5,7 @@
 -- Missões: as de hoje, em qualquer estado, e as de uma vez só que ficaram de antes e ainda estão por fazer ou
 -- foram feitas hoje. As que encerraram ("não feita", ou devolvida de ontem) não aparecem para a criança.
 --
--- recado  da missão devolvida ("Para revisar"), com o papel de quem devolveu
+-- recado  da missão devolvida ("Para revisar"), com quem devolveu ("Mãe Ana"; nulo se saiu da guilda)
 -- dica    "Dica do Guardião": o recado da devolução mais recente da missão que se repete, se não houve
 --         aprovação depois dela. Calculada, não é um campo guardado (US-B13)
 
@@ -43,6 +43,7 @@ as $$
     'estrelas',  public.saldo_estrelas(j.id),
     'moedas',    public.saldo_moedas(j.id),
     'novidades', (select count(*) from public.minhas_novidades() n where n.vista_em is null),
+    'nivel',     (select to_jsonb(v) from public.nivel_do_heroi(j.id) v),
     'estrela',   (select jsonb_build_object('feitas', e.feitas, 'meta', e.meta, 'ganhou', e.ganhou)
                     from public.estrela_do_dia(j.id, h.hoje) e),
     'chefe',     (select jsonb_build_object('id', c.id, 'codigo', c.chefe, 'nome', c.nome,
@@ -55,13 +56,12 @@ as $$
       select jsonb_agg(jsonb_build_object(
                'id', o.id, 'titulo', o.titulo, 'icone', o.icone, 'periodo', o.periodo, 'horario', o.horario,
                'confirmacao', o.confirmacao, 'status', o.status, 'xp', o.xp, 'moedas', o.moedas,
-               'etapas', m.etapas, 'minutos', m.minutos,
+               'etapas', m.etapas, 'minutos', m.minutos, 'pedido', m.pedido,
                'conta_para_chefe', public.conta_para_chefe(o),
                'ficou_de_antes', o.data < h.hoje, 'so_neste_dia', o.so_neste_dia,
                'recado', case when o.status = 'devolvida' then jsonb_build_object(
                  'texto', o.recado_devolucao,
-                 'papel', (select g.papel from public.guardioes_guildas g
-                            where g.guilda_id = o.guilda_id and g.usuario_id = o.devolvido_por)) end,
+                 'de', public.guardiao_para_o_jogador(o.guilda_id, o.devolvido_por)) end,
                'dica', case when o.status = 'pendente' and not o.uma_vez
                             then public._dica_do_guardiao(o.missao_id, o.jogador_id) end)
              order by o.periodo, o.horario nulls last, o.data, m.criado_em, m.id, o.id)
