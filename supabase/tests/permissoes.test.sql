@@ -2,7 +2,7 @@
 -- No remoto, tabela, sequência e função novas não ficam abertas para anon, authenticated nem service_role.
 -- A service_role (Edge Functions e Cron) precisa de acesso explícito a todas as tabelas.
 begin;
-select plan(6);
+select plan(7);
 
 -- Objetos criados aqui só existem dentro desta transação.
 create table public._t_permissao (id int);
@@ -37,6 +37,12 @@ select is(
       and has_table_privilege('anon', c.oid, 'SELECT')),
   0::bigint,
   'nenhuma tabela ou view de public é legível por anon');
+
+select is(
+  (select string_agg(p.proname, ', ' order by p.proname) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'EXECUTE')),
+  null,
+  'nenhuma função de public pode ser chamada sem login');
 
 select * from finish();
 rollback;
