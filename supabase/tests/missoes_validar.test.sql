@@ -52,6 +52,8 @@ $$;
 select pg_temp.oc('01', public.hoje_sp(),     'aguardando');
 select pg_temp.oc('02', public.hoje_sp() + 1, 'pendente');
 select pg_temp.oc('03', public.hoje_sp() - 1, 'aguardando');
+-- Sem prazo (de uma vez só), para poder ser refeita no dia seguinte.
+update public.missoes_dia set uma_vez = true where id = pg_temp.id('03');
 
 set local role authenticated;
 

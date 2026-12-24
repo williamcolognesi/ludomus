@@ -120,7 +120,7 @@ begin
   from public.jogadores j where j.guilda_id = 'b0000000-0000-4000-8000-000000000001';
 
   for o in
-    select md.id, md.jogador_id, md.confirmacao
+    select md.id, md.jogador_id, md.confirmacao, md.data
       from public.missoes_dia md
      where md.data < public.hoje_sp()
         or (md.data = public.hoje_sp() and md.periodo in ('manha', 'tarde'))
@@ -129,7 +129,8 @@ begin
     select s.id into v_sessao from public.sessoes_jogador s where s.jogador_id = o.jogador_id;
     perform set_config('request.jwt.claims',
       json_build_object('role', 'authenticated', 'sessao_id', v_sessao)::text, true);
-    perform public.concluir_missao(o.id, case when o.confirmacao = 'frase' then 'Li 10 páginas do meu livro' end);
+    perform public.concluir_missao(o.id, case when o.confirmacao = 'frase' then 'Li 10 páginas do meu livro' end,
+      case when o.data < public.hoje_sp() then (o.data + time '20:00') at time zone 'America/Sao_Paulo' end);
   end loop;
 
   delete from public.aparelhos where token_hash like 'seed-%';
