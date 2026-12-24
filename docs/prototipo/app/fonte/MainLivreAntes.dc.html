@@ -445,7 +445,7 @@ class Component extends DCLogic {
     const helpI = this.props.ajudaPedida ? base.findIndex(t => t.title === 'Arrumar a cama') : -1;
     const revEst = this.props.missaoEstado || '';
     const revI = revEst ? base.findIndex(t => t.title === 'Arrumar a cama') : -1;
-    const REC = { de: 'Recado da Mãe', r: '“Faltou esticar o lençol. Tenta de novo?”', d: 'Estica o lençol antes de pôr o travesseiro.', nada: 'Nada foi tirado. Refaça quando puder.' };
+    const REC = { de: 'Recado · Mãe Ana', r: '“Faltou esticar o lençol. Tenta de novo?”', d: 'Estica o lençol antes de pôr o travesseiro.', nada: 'Nada foi tirado. Refaça quando puder.' };
     const per = st.per || (helpI >= 0 ? base[helpI].per : revI >= 0 ? base[revI].per : (showIdx0 >= 0 ? base[showIdx0].per : firstPending));
     const pers = Object.keys(PER).map(p => { const all = base.filter(t => t.per === p).length; const dn = base.filter((t, i) => t.per === p && done[i]).length; const on = p === per; return { label: PER[p], d: PERD[p], cnt: dn + '/' + all, on, bg: on ? '#ffffff' : 'transparent', sh: on ? '0 1px 3px rgba(0,0,0,.12)' : 'none', pick: () => this.setState({ per: p }) }; });
     const idx = base.map((t, i) => i).filter(i => base[i].per === per);
@@ -466,7 +466,7 @@ class Component extends DCLogic {
     const tl = { pers, now, choices, rest, noRest: rest.length === 0, nowAria: 'Atividade em destaque', listAria: 'Resto da ' + PER[per].toLowerCase() };
     const segs = Array.from({ length: meta }, (_, i) => i).map(i => ({ bg: i < count ? '#ffc93c' : (i < meta ? '#ffffff' : '#f2faee') }));
     const msg = this.props.diaVazio ? (st.antesFeita ? 'Uhuul! Você ganhou a estrela do dia!' : 'Hoje tem só uma missão, sem pressa. Bora?') : got ? 'Uhuul! Você ganhou a estrela do dia!' : (falta === 1 ? 'Só mais 1 missão e a estrela é sua!' : 'Faltam ' + falta + ' missões para a estrela do dia.');
-    const NEWS = [{"t": "Sua ideia virou missão!", "s": "“Ajudar a fazer o bolo” vai aparecer no sábado à tarde. Quem aprovou foi a Mãe.", "when": "hoje", "k": "ok", "link": "Ideias.dc.html", "linkTxt": "Minhas ideias"}, {"t": "Missão confirmada", "s": "Arrumar a cama · +10 moedas.", "when": "hoje", "k": "ok"}, {"t": "Pedido entregue", "s": "Escolher o desenho da noite. Aproveite!", "when": "hoje", "k": "loja", "link": "Loja.dc.html", "linkTxt": "Loja"}, {"t": "Missão para revisar", "s": "Recado da Mãe: “Faltou dobrar o cobertor.” Você não perdeu nada.", "when": "ontem", "k": "rev"}];
+    const NEWS = [{"t": "Sua ideia virou missão!", "s": "“Ajudar a fazer o bolo” vai aparecer no sábado à tarde. Quem aprovou: Mãe Ana.", "when": "hoje", "k": "ok", "link": "Ideias.dc.html", "linkTxt": "Minhas ideias"}, {"t": "Missão confirmada", "s": "Arrumar a cama · +10 moedas.", "when": "hoje", "k": "ok"}, {"t": "Pedido entregue", "s": "Escolher o desenho da noite. Aproveite!", "when": "hoje", "k": "loja", "link": "Loja.dc.html", "linkTxt": "Loja"}, {"t": "Missão para revisar", "s": "Mãe Ana: “Faltou dobrar o cobertor.” Você não perdeu nada.", "when": "ontem", "k": "rev"}];
     const NK = { ok: ['#5bb34a', '#f2faee', 'M5 12.5l4.5 4.5L19 7.5'], loja: ['#f2a900', '#fff6dc', 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2'], volta: ['#3d7ccf', '#eef5fd', 'M4 12a8 8 0 1 0 3-6.2M4 4v4h4'], rev: ['#e08a2e', '#ffeede', 'M12 8v5M12 16.5v.5M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'] };
     const newsSeen = !!st.newsSeen;
     const newsOpen = st.newsOpen ?? !!this.props.novidades;

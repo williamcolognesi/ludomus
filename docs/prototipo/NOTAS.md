@@ -56,7 +56,8 @@ Guilda = a família no app. Guardião = quem cuida dos jogadores. Jogador = cria
 Pontos
 • Estrela do dia: 75% das missões do dia, arredondando, mínimo 1. Regra fixa. Conta quando a missão é feita ou enviada, sem esperar o Guardião. Missão de uma vez só entra no total só no dia marcado; depois é extra (feita, ajuda; não feita, não pesa). Dia em que só há missões de uma vez só que ficaram de antes (uma ou mais): não é dia livre; o Meu dia mostra com “Quando puder”, meta 1; a primeira feita dá a estrela; nenhuma feita, o dia fica neutro. Estrelas compram acessórios do herói.
 • Moedas e XP: entram quando a missão é aprovada; moedas compram recompensas da loja.
-• XP: pela dificuldade (10, 15, 20, 25), nunca diminui.
+• XP: pela dificuldade (10, 15, 20, 25), nunca diminui. Subir do nível n para o n+1 custa 100 × n XP.
+• Para o jogador, o Guardião é relação + primeiro nome (“Mãe Ana”, “Avó Rosa”); com Outro, só o nome.
 • Autonomia: missão dominada continua dando XP e para de dar moedas.
 • Nunca punir: nada é tirado; dia sem estrela fica neutro; sem ranking; sem sequência que zera.
 

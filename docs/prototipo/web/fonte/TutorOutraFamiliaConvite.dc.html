@@ -52,7 +52,7 @@ a{color:#5a44b8}a:hover{color:#43328f}
 <div style="font-size: 12px; font-weight: 900; letter-spacing: .06em; color: #5a44b8">CONVITE PARA VOCÊ</div>
 <div style="margin-top: 4px; font-size: 18px; font-weight: 900">Guilda Ribeiro</div>
 <p style="margin: 2px 0 0; font-size: 14px; font-weight: 700; color: #4d4866">Paula Ribeiro convidou você para acompanhar a Nina (6 a 8 anos).</p>
-<p style="margin: 8px 0 0; font-size: 14px; font-weight: 700; color: #4d4866">Você entra como <b style="color: #22202e">Tia ou tio</b> · vale até 22 de dezembro</p>
+<p style="margin: 8px 0 0; font-size: 14px; font-weight: 700; color: #4d4866">Você entra como <b style="color: #22202e">Tia</b> · vale até 22 de dezembro</p>
 <a href="Painel.dc.html" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; padding: 0 22px; border-radius: 999px; font: inherit; font-size: 16px; font-weight: 900; cursor: pointer; text-decoration: none; box-sizing: border-box; width: 100%; margin-top: 14px; border: none; background: #6a52c4; color: #fff">Aceitar e abrir a Guilda Ribeiro</a>
 <button onClick="{{recusar}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; padding: 0 22px; border-radius: 999px; font: inherit; font-size: 16px; font-weight: 900; cursor: pointer; text-decoration: none; box-sizing: border-box; width: 100%; height: 44px; margin-top: 8px; border: 1px solid #dcd8e8; background: #fff; color: #22202e; font-size: 15px">Recusar</button>
 </article>
@@ -72,8 +72,8 @@ class Component extends DCLogic {
   renderVals() {
     const st = this.state || {};
     const vpill = (on) => ({ bg: on ? '#6a52c4' : '#ffffff', color: on ? '#ffffff' : '#22202e', border: on ? '#6a52c4' : '#dcd8e8' });
-    const modo = st.modo || this.props.modo || 'nova'; const nome = st.nome ?? 'Guilda Costa'; const pap = st.pap ?? 'Tia ou tio'; const rec = !!st.rec;
-    const papeis = ['Mãe', 'Pai', 'Avó ou avô', 'Tia ou tio', 'Professor(a)', 'Outro'].map(l => ({ label: l, on: pap === l, ...vpill(pap === l), pick: () => this.setState({ pap: l }) }));
+    const modo = st.modo || this.props.modo || 'nova'; const nome = st.nome ?? 'Guilda Costa'; const pap = st.pap ?? 'Tia'; const rec = !!st.rec;
+    const papeis = ['Mãe', 'Pai', 'Avó', 'Avô', 'Tia', 'Tio', 'Professora', 'Professor', 'Outro'].map(l => ({ label: l, on: pap === l, ...vpill(pap === l), pick: () => this.setState({ pap: l }) }));
     const cant = !nome.trim();
     const card = (on) => ({ bd: on ? '#6a52c4' : '#e7e4f0', bg: on ? '#f1eefc' : '#fff' });
     return { nova: modo === 'nova', conv: modo === 'conv', novaBd: card(modo === 'nova').bd, novaBg: card(modo === 'nova').bg, convBd: card(modo === 'conv').bd, convBg: card(modo === 'conv').bg,
