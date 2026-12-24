@@ -2,7 +2,7 @@
 -- Aprovar duas vezes conta uma vez e mantém quem aprovou primeiro; devolver não tira nada.
 -- Depende do seed (Guilda Souza, Ana a0..01, Carlos a0..02, Lia c0..01).
 begin;
-select plan(23);
+select plan(27);
 
 -- Sessões da Lia e do Theo (US-B07): o passe leva só o sessao_id, sem sub.
 insert into public.aparelhos (id, guilda_id, nome, uso, token_hash) values
@@ -74,6 +74,11 @@ select results_eq($$select aprovado_por, ja_estava_aprovada from public.aprovar_
   'Carlos aprova de novo: não dá erro e mostra que Ana aprovou');
 select is(pg_temp.lancamentos('01'), 2, 'aprovar duas vezes conta uma vez');
 select is(public.saldo_moedas('c0000000-0000-4000-8000-000000000001'), 6, 'o saldo não muda');
+select is((select count(*)::int from public.novidades where referencia_id = pg_temp.id('01')), 1,
+  'aprovar avisa no sino uma vez só, mesmo aprovando duas vezes');
+select results_eq($$select jogador_id, tipo::text, texto from public.novidades where referencia_id = pg_temp.id('01')$$,
+  $$values ('c0000000-0000-4000-8000-000000000001'::uuid, 'missao_confirmada', 'Missão confirmada: Guardar brinquedos')$$,
+  'o aviso de aprovação vai para a Lia, com o nome da missão');
 
 select throws_ok($$select * from public.aprovar_missao(pg_temp.id('02'))$$, 'P0001', 'missao_nao_aguardando',
   'missão pendente não pode ser aprovada');
@@ -103,6 +108,10 @@ select results_eq($$select status::text, devolvido_por, recado_devolucao from pu
   'devolvida: com quem devolveu e o recado');
 select ok(pg_temp.lancamentos('03') = 0 and public.saldo_moedas('c0000000-0000-4000-8000-000000000001') = 6,
   'devolver não lança nem tira nada');
+select results_eq($$select jogador_id, tipo::text, texto from public.novidades where referencia_id = pg_temp.id('03')$$,
+  $$values ('c0000000-0000-4000-8000-000000000001'::uuid, 'missao_para_revisar',
+            'O Guardião pediu para revisar: Guardar brinquedos')$$,
+  'devolver avisa a Lia no sino');
 select throws_ok($$select public.devolver_missao(pg_temp.id('01'), 'Ops')$$, 'P0001', 'missao_nao_aguardando',
   'missão concluída não pode ser devolvida');
 
@@ -128,6 +137,8 @@ select throws_ok($$select public.devolver_missao(pg_temp.id('04'), 'Refaz')$$, '
   'missão removida não pode ser devolvida');
 select is((select status::text from public.missoes_dia where id = pg_temp.id('04')), 'aguardando',
   'a ocorrência continua esperando');
+select is_empty($$select 1 from public.novidades where referencia_id = pg_temp.id('04') and tipo = 'missao_para_revisar'$$,
+  'devolver recusado não manda aviso');
 select results_eq($$select ja_estava_aprovada from public.aprovar_missao(pg_temp.id('04'))$$, $$values (false)$$,
   'missão removida que estava esperando ainda pode ser aprovada');
 

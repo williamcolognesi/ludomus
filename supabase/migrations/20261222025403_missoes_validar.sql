@@ -3,6 +3,8 @@
 -- aprovar_missao   aguardando → concluída, com quem e quando, e lança XP e moedas.
 --                  Aprovar de novo não dá erro e não conta outra vez: devolve quem aprovou primeiro.
 -- devolver_missao  aguardando → devolvida, com recado obrigatório. Não tira nada.
+--                  As duas avisam o jogador no sino (US-B13, _criar_novidade) na mesma transação,
+--                  só quando o estado muda: aprovar de novo não manda outro aviso.
 --                  Missão removida não é devolvida: o jogador não conseguiria refazer (só pode ser aprovada).
 --
 -- Erros (chave na mensagem, texto no HINT):
@@ -47,6 +49,7 @@ begin
   returning md.aprovado_por, md.aprovado_em into o.aprovado_por, o.aprovado_em;
 
   perform public._lancar_pontos(o.id, v_uid);
+  perform public._criar_novidade(o.jogador_id, 'missao_confirmada', 'Missão confirmada: ' || o.titulo, o.id);
 
   return query select o.aprovado_por, o.aprovado_em, false;
 end;
@@ -85,6 +88,9 @@ begin
   update public.missoes_dia
      set status = 'devolvida', devolvido_por = v_uid, devolvido_em = now(), recado_devolucao = v_recado
    where id = o.id;
+
+  perform public._criar_novidade(o.jogador_id, 'missao_para_revisar',
+                                 'O Guardião pediu para revisar: ' || o.titulo, o.id);
 end;
 $$;
 

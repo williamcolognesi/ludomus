@@ -3,6 +3,9 @@
 begin;
 select plan(24);
 
+-- Começa com o sino vazio: o seed das missões aprova e devolve pelas funções da US-B03, que já avisam no sino.
+delete from public.novidades;
+
 -- Preparação (como postgres): outra guilda e as sessões da Lia e do Theo (passe só com sessao_id)
 insert into auth.users (id, aud, role, email, raw_user_meta_data) values
   ('e0000000-0000-4000-8000-000000000041', 'authenticated', 'authenticated', 'bruno41@martins.example', '{"nome":"Bruno"}');
