@@ -229,7 +229,7 @@ O backend guarda as regras do jogo e a segurança: os dois apps só chamam funç
 
 **US-B04 · Chefe da semana e baú** Como jogador, quero que só as missões da habilidade do chefe tirem vida dele, para entender o que preciso treinar.
 
-- Rodízio dos 4 chefes; só missões da habilidade certa contam, e tiram vida quando são feitas ou enviadas, sem esperar a aprovação (devolvida não devolve a vida ao chefe; refazer não tira vida de novo). O rodízio pula a habilidade com menos de 3 missões na semana; se nenhuma tiver 3, é semana de descanso, sem chefe. Vida definida na segunda: 80% das missões da habilidade planejadas na semana, arredondando para cima, mínimo 3 e máximo 10. Missão removida no meio da semana baixa a vida na mesma proporção; missão acrescentada não aumenta.
+- Rodízio dos 4 chefes; só missões da habilidade certa contam, e tiram vida quando são feitas ou enviadas, sem esperar a aprovação (devolvida não devolve a vida ao chefe; refazer não tira vida de novo). O rodízio pula a habilidade com menos de 3 missões na semana; se nenhuma tiver 3, é semana de descanso, sem chefe. Vida: 80% das missões da habilidade na semana, arredondando para cima, mínimo 3 e máximo 10, recalculada sempre que entra ou sai uma missão dessa habilidade (missão nova aumenta, removida diminui). O dano já feito continua; se uma remoção deixar a vida igual ou menor que o dano, o chefe é derrotado e dá o baú; derrotado não volta. Sem chefe (primeiro cadastro no meio da semana ou semana de descanso), ele aparece assim que uma habilidade tiver 3 ou mais missões no resto da semana, na ordem do rodízio. O domingo só fecha a semana: manda o chefe embora e prepara o da semana seguinte.
 - Derrotou: baú fixo de 5 estrelas, sem sorteio (ECA Digital). Não derrotou até domingo: o chefe vai embora sem tirar nada.
 
 **US-B05 · Loja, sugestões e combinados** Como Guardião, quero cadastrar recompensas, receber pedidos e sugestões, para combinar tudo pelo app.
@@ -245,7 +245,7 @@ O backend guarda as regras do jogo e a segurança: os dois apps só chamam funç
 - Só o Guardião aprova, sem aprovação automática. A missão esperando continua esperando até ele responder; a estrela do dia e o chefe já contaram no envio, e moedas e XP entram quando ele aprovar. Lembretes ao Guardião na sexta e no domingo de manhã. A prova tem prazo: depois de 7 dias sem resposta, a foto ou o áudio é apagado e a missão continua esperando, com o aviso “A prova expirou” no Validar; o Guardião ainda pode aprovar ou devolver. Rotina diária no Supabase Cron chama uma Edge Function que faz os lembretes, apaga as provas vencidas e apaga pela API do Storage os arquivos que sobraram por erro (aprovados cujo apagamento falhou, uploads abandonados). Nunca apagar só o registro na tabela: o arquivo precisa sair do Storage.
 - Duas rotinas no Supabase Cron, sempre no horário de Brasília:
   - **Diária às 7h:** avisos da agenda escolar do dia (alerta para os Guardiões e lembrete para o jogador, nunca entre 21h e 7h), lembretes de missões esperando (sexta e domingo de manhã), provas esperando há mais de 7 dias apagadas, limpeza de arquivos que sobraram no Storage e, se a equipe quiser, exclusão de itens da agenda com mais de 30 dias.
-  - **Semanal no domingo às 23h59:** fechamento da semana (fecha estrela e chefe e define o chefe e a vida da semana seguinte). Não aprova nada.
+  - **Semanal no domingo às 23h59:** fechamento da semana (fecha estrela e chefe, manda o chefe embora e define o chefe e a vida da semana seguinte; durante a semana, o chefe e a vida são recalculados pela própria função que salva a missão, sem rotina). Não aprova nada.
 - As duas rotinas precisam poder rodar de novo sem duplicar nada (idempotentes): guardar o que já foi feito em cada dia ou semana.
 
 **US-B07 · Login do jogador e conexão de aparelho** Como Guardião, quero conectar o celular do jogador por QR code, para a criança entrar sem e-mail nem senha.
@@ -334,7 +334,7 @@ O app do jogador é o coração do Ludomus: cada tela existe em duas versões, a
 
 **US-J05 · Chefe da semana e baú** Como jogador, quero ver o chefe perdendo vida, para ter um objetivo na semana.
 
-- Card do chefe com a habilidade que conta e a vida da semana (ex.: “Vida 6 · 6 missões de Cuidado esta semana”); semana de descanso mostra “O chefe volta segunda”; a missão que conta mostra “conta para o chefe”.
+- Card do chefe com a habilidade que conta e a vida da semana (ex.: “Vida 5 · 6 missões de Cuidado esta semana”); semana de descanso mostra “Sem chefe por enquanto” e que o chefe aparece quando uma habilidade tiver 3 missões; a missão que conta mostra “conta para o chefe”. Quando entra missão nova da habilidade e a vida sobe, o card mostra uma vez “+2 missões de Cuidado: o chefe ficou mais forte!”.
 - Derrotado: tela de vitória e baú com 5 estrelas.
 - Telas: Chefes da semana, Baú do chefe, Chefe derrotado.
 
@@ -504,7 +504,7 @@ Dev 5 faz as telas que o Guardião usa toda semana: planejar missões, confirmar
 - Filtro **Ativas** e **Concluídas**. A missão de uma vez só fica em Ativas enquanto espera (com o selo “Aguardando” quando foi enviada) ou foi devolvida. Concluída (aprovada ou, sem confirmação, quando o jogador termina), ela passa para Concluídas com a data e quem aprovou; não dá para remover, porque faz parte do histórico. “Usar de novo” copia a missão para o formulário de Nova missão.
 - Missão **Só uma vez** tem o campo **Data**, que já vem com hoje e aceita até 3 meses à frente. Antes da data, o jogador não vê nada e a lista mostra o selo “Começa em 10 de jan”. Opção **Vale só neste dia**, desligada por padrão: desligada, a partir da data a missão fica no Meu dia até ser feita (“Quando puder” nos dias seguintes); ligada, aparece só na data com a etiqueta “Só hoje” e, se não for feita, encerra no fim do dia como “não feita”, só no histórico do Guardião.
 
-* Aviso do chefe da semana: “O chefe desta semana é o Sofá Gigante (Vigor). Há 2 missões de Vigor; com 3 ou mais o jogador consegue enfrentá-lo.” Só informa, nada é obrigatório.
+* Aviso do chefe da semana: “O chefe desta semana é o Sofá Gigante (Cuidado): vida 5 · 6 missões de Cuidado.” Na semana de descanso: “Semana de descanso: nenhuma habilidade tem 3 missões. Com 3 ou mais de uma habilidade, o chefe aparece.” Só informa, nada é obrigatório.
 
 **US-D03 · Validar** Como Guardião, quero aprovar missões uma a uma ou em lote, para dar retorno rápido.
 
@@ -579,9 +579,9 @@ Esta tabela reúne todas as regras do Ludomus num lugar só. A coluna Frente diz
 
 | Regra | Onde vale | Frente | História |
 | --- | --- | --- | --- |
-| 4 chefes em rodízio; só missões da habilidade do chefe tiram vida, quando são feitas ou enviadas (sem esperar a aprovação; devolvida não devolve a vida). Vida = 80% das missões dessa habilidade na semana, arredondando para cima, mínimo 3, máximo 10, definida na segunda. Missão removida baixa a vida na mesma proporção; acrescentada não aumenta | App | Dev 1, Dev 2 | US-B04, US-J05 |
+| 4 chefes em rodízio; só missões da habilidade do chefe tiram vida, quando são feitas ou enviadas (sem esperar a aprovação; devolvida não devolve a vida). Vida = 80% das missões dessa habilidade na semana, arredondando para cima, mínimo 3, máximo 10, recalculada quando entra ou sai missão da habilidade (nova aumenta, removida diminui). O dano feito continua; se a vida ficar igual ou menor que o dano, o chefe é derrotado; derrotado não volta | App | Dev 1, Dev 2 | US-B04, US-J05 |
 | Habilidade de cada chefe (até 10 / 11+): Cogumelo do Depois = Cuidado / Ordem; Monstro da Bagunça = Organização / Ordem; Sofá Gigante = Cuidado / Vigor; Nuvem da Distração = Estudos / Intelecto | App | Dev 1 | US-B04 |
-| O rodízio pula a habilidade com menos de 3 missões na semana; nenhuma com 3 = semana de descanso, sem chefe. Chefe não derrotado até domingo só vai embora, sem tirar nada | App | Dev 1 | US-B04 |
+| O rodízio pula a habilidade com menos de 3 missões na semana; nenhuma com 3 = semana de descanso, sem chefe. Sem chefe (primeiro cadastro no meio da semana ou descanso), ele aparece assim que uma habilidade chegar a 3 missões no resto da semana. Chefe não derrotado até domingo só vai embora, sem tirar nada | App | Dev 1 | US-B04 |
 | Baú do chefe sempre com 5 estrelas: sem sorteio e nunca vendido (ECA Digital, Lei 15.211/2025) | App | Dev 1, Dev 2 | US-B04, US-J05 |
 | Itens raros do herói liberados por nível e comprados com estrelas: óculos (nível 7, 25), brinco (8, 30), chapéu de cogumelo (9, 35), espada (10, 40), dentinho de morcego (11, 45), gravata-borboleta (12, 50, só no Faísca) | App | Dev 2 | US-J06 |
 | Troca na loja pede confirmação, vira pedido “Aguardando o Guardião” e o botão trava depois do toque | App | Dev 1, Dev 2 | US-B05, US-J07 |

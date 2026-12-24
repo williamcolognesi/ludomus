@@ -136,7 +136,7 @@ a{color:#5a44b8}a:hover{color:#43328f}
 class Component extends DCLogic {
   renderVals() {
     const card = (mode, name, skill, hp, max, freeSkill) => mode === 'descanso'
-      ? { bg: '#f0eef5', label: 'Semana de descanso', big: '🌙 Sem chefe', hasBar: false, sub: 'Nenhuma habilidade teve 3 missões ou mais. O chefe volta segunda.', rest: true, hp: 0, max: 1, pct: '0%' }
+      ? { bg: '#f0eef5', label: 'Semana de descanso', big: '🌙 Sem chefe', hasBar: false, sub: 'Nenhuma habilidade tem 3 missões. Com 3 ou mais de uma habilidade, o chefe aparece.', rest: true, hp: 0, max: 1, pct: '0%' }
       : mode === 'derrotado'
       ? { bg: '#e8f5e1', label: 'Chefe da semana', big: 'Derrotado!', hasBar: false, sub: name + ' · baú com 5 estrelas aberto', rest: false, hp: 0, max: max, pct: '0%' }
       : { bg: '#fff6dc', label: 'Chefe da semana', big: hp + '/' + max + ' de vida', hasBar: true, sub: name + ' · só missões de ' + skill, rest: false, hp, max, pct: Math.round(hp / max * 100) + '%' };
