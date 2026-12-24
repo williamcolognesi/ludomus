@@ -48,8 +48,9 @@ class TextosMeuDia {
   String nomeDoChefe(Chefe c) => c.derrotado ? '${c.nome} derrotado${_teen ? '.' : '!'}' : c.nome;
 
   String get descanso => _teen
-      ? 'Poucas missões de cada habilidade esta semana. Moedas, XP e estrela do dia continuam valendo.'
-      : 'Nenhuma habilidade tem missões suficientes esta semana. Suas missões continuam dando moedas e a estrela do dia.';
+      ? 'Com 3 missões de uma habilidade, o chefe aparece. Moedas, XP e estrela do dia continuam valendo.'
+      : 'Quando uma habilidade tiver 3 missões, o chefe aparece. '
+            'Suas missões continuam dando moedas e a estrela do dia.';
 
   String tudoFeito(Periodo p) => _teen
       ? '${periodo(p)} concluída. Mandou bem.'
