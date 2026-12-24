@@ -31,7 +31,7 @@ a{color:#3d7a2e}a:hover{color:#2c5a21}
 <sc-for list="{{reqs}}" as="r" hint-placeholder-count="1">
 <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-top: 8px">
 <div style="min-width: 0"><div style="font-size: 14px; font-weight: 700">{{r.title}}</div>
-<sc-if value="{{r.hasNote}}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; font-weight: 600; color: #6f6760; line-height: 1.35; margin-top: 2px">Recado: “{{r.note}}” As moedas voltaram.</div></sc-if><sc-if value="{{r.canCancel}}" hint-placeholder-val="{{ false }}"><button onClick="{{r.askCancel}}" aria-label="Cancelar o pedido {{r.title}}" style="margin: 0; padding: 4px 0; border: none; background: none; font: inherit; font-size: 13px; font-weight: 800; color: #a3361f; text-decoration: underline; cursor: pointer">Cancelar pedido</button></sc-if></div>
+<sc-if value="{{r.hasNote}}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; font-weight: 600; color: #6f6760; line-height: 1.35; margin-top: 2px">Recado: “{{r.note}}” As moedas voltaram.</div></sc-if><sc-if value="{{r.canCancel}}" hint-placeholder-val="{{ false }}"><button onClick="{{r.askCancel}}" aria-label="Cancelar o pedido {{r.title}}" style="margin: 0; padding: 4px 0; border: none; background: none; font: inherit; font-size: 13px; font-weight: 800; color: #a12f2a; text-decoration: underline; cursor: pointer">Cancelar pedido</button></sc-if></div>
 <span style="flex: none; font-size: 12px; font-weight: 800; color: {{r.color}}; background: {{r.bg}}; border-radius: 999px; padding: 2px 9px">{{r.status}}</span>
 </div>
 </sc-for>
@@ -58,7 +58,7 @@ a{color:#3d7a2e}a:hover{color:#2c5a21}
 <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="#f2a900" stroke="#b97800" stroke-width="1.4"/><circle cx="12" cy="11.4" r="7.4" fill="#ffd23f" stroke="#d99400" stroke-width="1.2"/><rect x="10.5" y="7.4" width="3" height="8" rx="1.5" fill="#e09a00"/></svg>{{it.cost}}
 <sc-if value="{{it.short}}" hint-placeholder-val="{{ false }}"><span style="font-weight: 700; color: #6f6760">· faltam {{it.missing}}</span></sc-if>
 </div>
-<sc-if value="{{it.short}}" hint-placeholder-val="{{ false }}"><div role="progressbar" aria-label="Moedas juntadas para {{it.title}}" aria-valuenow="{{balance}}" aria-valuemin="0" aria-valuemax="{{it.cost}}" style="margin-top: 5px; height: 5px; border-radius: 999px; background: #f1ebe0; overflow: hidden"><div style="width: {{it.pct}}; height: 100%; background: #ffc93c; border-radius: 999px"></div></div></sc-if>
+<sc-if value="{{it.short}}" hint-placeholder-val="{{ false }}"><div role="progressbar" aria-label="Moedas juntadas para {{it.title}}" aria-valuenow="{{balance}}" aria-valuemin="0" aria-valuemax="{{it.cost}}" style="margin-top: 5px; height: 5px; border-radius: 999px; background: #efe7da; overflow: hidden"><div style="width: {{it.pct}}; height: 100%; background: #ffc93c; border-radius: 999px"></div></div></sc-if>
 </div>
 <button onClick="{{it.ask}}" disabled="{{it.off}}" aria-label="{{it.aria}}" style="flex: none; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid {{it.btnBorder}}; background: {{it.btnBg}}; color: {{it.btnColor}}; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer">{{it.btn}}</button>
 </div>
@@ -66,13 +66,13 @@ a{color:#3d7a2e}a:hover{color:#2c5a21}
 </div>
 
 <nav style="position: absolute; left: 0; right: 0; bottom: 0; height: 76px; background: #fff; border-top: 1px solid #efe7da; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0 8px 6px; box-sizing: border-box">
-<a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #7d756d; text-decoration: none; font-size: 12px; font-weight: 700">
+<a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #6f6760; text-decoration: none; font-size: 12px; font-weight: 700">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>Hoje</a>
-<a href="Pet.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #7d756d; text-decoration: none; font-size: 12px; font-weight: 700">
+<a href="Pet.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #6f6760; text-decoration: none; font-size: 12px; font-weight: 700">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Herói</a>
 <a href="#" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #3d7a2e; text-decoration: none; font-size: 12px; font-weight: 800">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>Loja</a>
-<a href="Conquistas.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #7d756d; text-decoration: none; font-size: 12px; font-weight: 700">
+<a href="Conquistas.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #6f6760; text-decoration: none; font-size: 12px; font-weight: 700">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg>Conquistas</a>
 </nav>
 
@@ -86,7 +86,7 @@ a{color:#3d7a2e}a:hover{color:#2c5a21}
 <p style="margin: 8px 0 0; font-size: 14px; font-weight: 600; color: #6f6760; line-height: 1.45">Vão sair {{sel.cost}} das suas {{balance}} moedas. Seu Guardião recebe o pedido e combina com você quando vai ser.</p>
 <div style="display: flex; gap: 8px; margin-top: 18px">
 <button onClick="{{cancel}}" style="flex: 1; height: 48px; border-radius: 999px; border: 1px solid #efe7da; background: #fff; color: #2f2a26; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer">Agora não</button>
-<button onClick="{{confirm}}" style="flex: 1.4; height: 48px; border-radius: 999px; border: none; background: #5bb34a; color: #fff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer">Confirmar troca</button>
+<button onClick="{{confirm}}" style="flex: 1.4; height: 48px; border-radius: 999px; border: none; background: #38842a; color: #fff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer">Confirmar troca</button>
 </div>
 </div>
 </div>
@@ -101,7 +101,7 @@ a{color:#3d7a2e}a:hover{color:#2c5a21}
 <p style="margin: 8px 0 0; font-size: 14px; font-weight: 600; color: #6f6760; line-height: 1.45">{{cancelSel.title}}. As {{cancelSel.cost}} moedas voltam para você agora. Dá para cancelar enquanto o Guardião não entregou.</p>
 <div style="display: flex; gap: 8px; margin-top: 18px">
 <button onClick="{{closeCancel}}" style="flex: 1; height: 48px; border-radius: 999px; border: 1px solid #efe7da; background: #fff; color: #2f2a26; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer">Voltar</button>
-<button onClick="{{doCancel}}" style="flex: 1.4; height: 48px; border-radius: 999px; border: none; background: #b8432a; color: #fff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer">Cancelar pedido</button>
+<button onClick="{{doCancel}}" style="flex: 1.4; height: 48px; border-radius: 999px; border: none; background: #b3403a; color: #fff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer">Cancelar pedido</button>
 </div>
 </div>
 </div>
@@ -114,7 +114,7 @@ class Component extends DCLogic {
   renderVals() {
     const CATS = {
       diversao: { label: 'Diversão', tint: '#ece8fb', ink: '#5a44b8', d: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM10 8.5v7l6-3.5z' },
-      comida: { label: 'Comidinhas', tint: '#fff1e3', ink: '#b5641c', d: 'M7 10a5 5 0 0 1 10 0zM8 10l4 11 4-11' },
+      comida: { label: 'Comidinhas', tint: '#ffeede', ink: '#a24f12', d: 'M7 10a5 5 0 0 1 10 0zM8 10l4 11 4-11' },
       passeio: { label: 'Passeios', tint: '#e8f5e1', ink: '#3d7a2e', d: 'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z' }
     };
     const REWARDS = [
@@ -146,12 +146,12 @@ class Component extends DCLogic {
         off: short || pending,
         btn: pending ? 'Pedido' : 'Trocar',
         aria: pending ? r.title + ': pedido enviado' : (short ? r.title + ': faltam ' + (r.cost - balance) + ' moedas' : 'Trocar ' + r.cost + ' moedas por ' + r.title),
-        btnBg: short || pending ? '#f3efe8' : '#5bb34a', btnColor: short || pending ? '#8a8178' : '#ffffff', btnBorder: short || pending ? '#e6dfd4' : '#5bb34a',
+        btnBg: short || pending ? '#f6f2ea' : '#38842a', btnColor: short || pending ? '#8a8178' : '#ffffff', btnBorder: short || pending ? '#efe7da' : '#38842a',
         ask: () => { if (!short && !pending) this.setState({ sel: r.id }); }
       };
     });
     const cats = [['todas', 'Todas']].concat(Object.keys(CATS).map(k => [k, CATS[k].label])).map(([id, label]) => ({
-      label, on: id === filter, bg: id === filter ? '#2f2a26' : '#ffffff', color: id === filter ? '#ffffff' : '#2f2a26', border: id === filter ? '#2f2a26' : '#e6dfd4',
+      label, on: id === filter, bg: id === filter ? '#2f2a26' : '#ffffff', color: id === filter ? '#ffffff' : '#2f2a26', border: id === filter ? '#2f2a26' : '#efe7da',
       pick: () => this.setState({ filter: id })
     }));
     const reqs = reqs0.map(r => { const open = !r.done && !r.refused; return { title: r.title, canCancel: open, askCancel: () => this.setState({ cancelId: r.id }), note: r.refused ? (r.note || '') : '', hasNote: !!r.refused, status: r.refused ? 'Recusado hoje' : (r.done ? 'Entregue hoje' : 'Aguardando'), color: r.refused ? '#1f5fa8' : (r.done ? '#3d7a2e' : '#8a5d00'), bg: r.refused ? '#e3efff' : (r.done ? '#e8f5e1' : '#fff1c2') }; });

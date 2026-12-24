@@ -12,7 +12,7 @@ Para quem viu a v1: o que mudou e por quê. As regras atuais estão na nota Regr
 • Nomes dos chefes: Cogumelo do Depois e Sofá Gigante no lugar de rótulos de caráter.
 • Itens raros: de prêmio do baú para acessórios por nível, comprados com estrelas.
 • Meu diário: pontinhos por missão, sem marcar dia ruim.
-• Moedas: revisar não tira nada; ajuste só para corrigir engano do Guardião.
+• Moedas: revisar não tira nada; só as trocas na loja tiram moedas do saldo.
 • Autonomia: missão dominada para de dar moedas e vira selo.
 • Combinados da guilda: consequências lógicas com os 4 critérios da Disciplina Positiva.
 • Vocabulário de jogo (16 e 17 de dez): família → guilda, responsável → Guardião, tarefa → missão; Meus dias → Meu diário; Nossos combinados → Combinados da guilda; Tarefa guiada → Missão passo a passo.
@@ -34,7 +34,7 @@ Por que escolhemos
 • Fácil de falar para uma criança de 6 anos, sem encontros de consoantes difíceis. Funciona também para os 11+.
 • O tom é leve e acolhedor, combina com a regra de nunca punir.
 • O slogan resume a proposta pedagógica: “jogue junto” são a guilda e os Guardiões acompanhando; “cresça do seu jeito” é a autonomia, a missão que vira “Já sei fazer sozinho” e deixa de dar moedas, e o respeito ao ritmo de cada um (faixas de idade, preferências de acessibilidade, ordem das missões).
-• O dragão não precisa estar no nome: o Faísca e a Brasa são os mascotes do Ludomus.
+• O dragão não precisa estar no nome: o Faísca e o Brasa são os mascotes do Ludomus.
 • Trocamos “cresça sozinho” por “cresça do seu jeito” para não soar como “fique sozinho” num app de família.
 
 Outra opção considerada: Draknis (drak, de drakōn/draco = dragão, + ignis = fogo). Ficou de fora porque fala só do herói, o “kn” é difícil para os pequenos e o som é mais sério.
@@ -54,16 +54,16 @@ Vocabulário
 Guilda = a família no app. Guardião = quem cuida dos jogadores. Jogador = criança ou adolescente de 6 a 18 anos. Missão = tarefa da rotina. Faixas: até 10 anos (Faísca) e 11+ (Brasa).
 
 Pontos
-• Estrela do dia: 75% das missões do dia, arredondando, mínimo 1. Regra fixa. Conta quando a missão é feita ou enviada, sem esperar o Guardião. Estrelas compram acessórios do herói.
+• Estrela do dia: 75% das missões do dia, arredondando, mínimo 1. Regra fixa. Conta quando a missão é feita ou enviada, sem esperar o Guardião. Missão de uma vez só entra no total só no dia marcado; depois é extra (feita, ajuda; não feita, não pesa). Dia em que só há uma missão de uma vez só que ficou de antes: não é dia livre; o Meu dia mostra a missão com “Quando puder”, meta 1; feita, dá a estrela; não feita, o dia fica neutro. Estrelas compram acessórios do herói.
 • Moedas e XP: entram quando a missão é aprovada; moedas compram recompensas da loja.
 • XP: pela dificuldade (10, 15, 20, 25), nunca diminui.
 • Autonomia: missão dominada continua dando XP e para de dar moedas.
 • Nunca punir: nada é tirado; dia sem estrela fica neutro; sem ranking; sem sequência que zera.
 
 Missões
-• Estados: pendente → feita (conta na hora) ou aguardando → aprovada ou devolvida com recado. Não feita = “para depois”.
+• Estados: pendente → feita (conta na hora) ou aguardando → aprovada ou devolvida com recado. Não feita: a que se repete encerra no fim do dia como “não feita”, só no histórico do Guardião (sem X, nada é tirado) e volta no dia seguinte; a de uma vez só fica “para depois”, sem prazo, até ser feita ou até o Guardião remover (ex.: plantar uma muda).
 • Devolvida: volta como “Para revisar” com o recado; nada é tirado. Missão que se repete só pode ser refeita no próprio dia; depois fica “devolvida” no histórico e o recado vira “Dica do Guardião” na próxima vez. Devolvida no dia seguinte não volta ao Meu dia.
-• Desfazer aprovação (até o fim do dia seguinte): estorna só as moedas; XP, estrela e chefe não mudam.
+• Aprovar é definitivo: o “Desfazer” aparece só por 5 segundos no aviso, antes de chegar ao jogador. Sem estorno nem ajuste.
 • Comprovação: só marcar, foto, frase ou áudio. Foto e áudio vão sem localização, só o Guardião vê, e são apagados ao aprovar ou devolver.
 • Sem aprovação automática: só o Guardião aprova. O que espera continua esperando; estrela e chefe já contaram no envio, moedas e XP entram na aprovação. Lembretes ao Guardião na sexta e no domingo de manhã. Depois de 7 dias sem resposta, a foto ou o áudio é apagado (“A prova expirou”), mas a missão continua valendo e ainda pode ser aprovada; a criança não vê nada diferente.
 • Editar ou apagar vale só daqui para frente; com dois Guardiões, vale a última edição salva e fica no histórico. O “dia” segue sempre o horário de Brasília e a hora do servidor (datas guardadas em UTC).
@@ -84,7 +84,7 @@ Aparelhos e acesso
 • Jogador entra com senha de figuras (até 10) ou PIN de 4 números (11+), só num aparelho conectado.
 • Área do Guardião: o botão fica no mesmo lugar em todo celular, inclusive no do jogador. Abre com o PIN de 6 números do Guardião, que é da conta (criado uma vez, vale em qualquer celular da guilda). Mostra só a guilda do aparelho; só Guardiões dessa guilda entram.
 • Tipos de celular: “Só meu” (notificações dos Guardiões e biometria), “Também das crianças” (sem notificações nem biometria), do jogador (sem notificações; a área só troca o jogador ou desconecta — validar e alertas ficam no celular do Guardião ou na web).
-• Área do Guardião no app espelha o Validar: aba Confirmar com missões (Ver abre foto, Aprovar ou Devolver com recado) e pedidos da loja (Entregue ou Recusar com recado); resolvidos saem da fila com aviso “Desfazer”; o histórico do que já foi validado fica só na web. Aba Alertas com “Precisa de você” e “Para saber”. Sugestões de missão, alertas anteriores e histórico ficam na web.
+• Área do Guardião no app espelha o Validar: aba Confirmar com missões (Ver abre foto, Aprovar ou Devolver com recado) e pedidos da loja (Entregue ou Recusar com recado); resolvidos saem da fila com aviso “Desfazer” por 5 segundos; o histórico do que já foi validado fica só na web. Aba Alertas com “Precisa de você” e “Para saber”. Sugestões de missão, alertas anteriores e histórico ficam na web.
 • Sair: Fechar (tranca a área), Sair da minha conta neste celular, Desconectar da guilda. QR vale 10 minutos; QR de outra guilda pede o PIN de um Guardião da guilda atual.
 • Sem internet: a missão fica guardada e vai sozinha; falha no envio não perde nada.
 • Missão passo a passo: a seta de voltar pergunta antes de sair e avisa que a missão fica guardada na etapa em que parou. Sem lista de etapas embaixo: a barra do topo e o card já mostram onde está.
@@ -111,7 +111,7 @@ Entrada: Boas-vindas → Criar conta (aceite LGPD, código no e-mail) → Sua gu
 
 Principais regras do painel
 • Jogador: só nome e faixa de idade; consentimento do responsável legal ao cadastrar; conectar aparelho por QR code ou código.
-• Validar: a fila mostra só o que espera; aprovado ou devolvido sai da fila e vai para “Validadas hoje” (fechado), com Elogiar e Desfazer. Desfazer vale até o fim do dia seguinte; depois, “Corrigir engano” em Acompanhamento › Histórico de moedas vira ajuste em cinza no extrato, com motivo (sem mexer em estrela, chefe ou XP; saldo nunca negativo). Em lote; aprovação dupla conta uma vez; missão esperando há mais de 7 dias mostra “A prova expirou” (ainda dá para aprovar ou devolver).
+• Validar: a fila mostra só o que espera; aprovado ou devolvido sai da fila e vai para “Validadas hoje” (fechado), com Elogiar. O “Desfazer” fica só 5 segundos no aviso; depois, a aprovação é definitiva. Em lote; aprovação dupla conta uma vez; missão esperando há mais de 7 dias mostra “A prova expirou” (ainda dá para aprovar ou devolver).
 • Alertas: “Precisa de você” (ajuda sem resposta, Quero conversar), “Para saber” (escola, pedido cancelado; somem ao marcar lido ou quando a data passa) e “Anteriores” fechado, últimos 7 dias. Missões e pedidos esperando não viram alerta: ficam no Validar e na Visão geral. Sem “Resumo de hoje” nem “Como receber” (pedido de ajuda sempre avisa; notificação depende do celular “Só meu”).
 • Agenda escolar: próximos dias com Editar e Remover; “Já passaram” (fechado, últimos 30 dias) com “Usar de novo”. Mudar a data de uma prova move as missões de estudo.
 • Visão geral: cartão do chefe com vida (3 a 10), derrotado ou semana de descanso.

@@ -25,7 +25,7 @@ body{margin:0}
 <span style="flex: 1"><span style="display: block; font-size: 17px; font-weight: 900">Guilda Souza</span><span style="display: block; font-size: 14px; font-weight: 700; color: #66627a">Lia e Theo</span></span>
 <span style="width: 22px; height: 22px; flex: none; border-radius: 50%; border: {{r1}} solid #6a52c4; box-sizing: border-box"></span></button>
 <button role="radio" aria-checked="{{o2}}" onClick="{{p2}}" style="width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; background: {{b2}}; border: 2px solid {{c2}}; border-radius: 18px; padding: 14px; font: inherit; color: #22202e; cursor: pointer">
-<span style="width: 44px; height: 44px; flex: none; border-radius: 14px; background: #3f8f2f; display: grid; place-items: center; font-size: 18px; font-weight: 900; color: #fff">M</span>
+<span style="width: 44px; height: 44px; flex: none; border-radius: 14px; background: #38842a; display: grid; place-items: center; font-size: 18px; font-weight: 900; color: #fff">M</span>
 <span style="flex: 1"><span style="display: block; font-size: 17px; font-weight: 900">Guilda Martins</span><span style="display: block; font-size: 14px; font-weight: 700; color: #66627a">Davi</span></span>
 <span style="width: 22px; height: 22px; flex: none; border-radius: 50%; border: {{r2}} solid #6a52c4; box-sizing: border-box"></span></button>
 </div>
@@ -37,7 +37,7 @@ body{margin:0}
 class Component extends DCLogic {
   renderVals() {
     const st = this.state || {}; const g = st.g || 1;
-    const v = i => ({ ['o' + i]: g === i, ['p' + i]: () => this.setState({ g: i }), ['b' + i]: g === i ? '#f5f2fe' : '#fff', ['c' + i]: g === i ? '#6a52c4' : '#e7e4f0', ['r' + i]: g === i ? '7px' : '2px' });
+    const v = i => ({ ['o' + i]: g === i, ['p' + i]: () => this.setState({ g: i }), ['b' + i]: g === i ? '#f3f0fd' : '#fff', ['c' + i]: g === i ? '#6a52c4' : '#e7e4f0', ['r' + i]: g === i ? '7px' : '2px' });
     return { ...v(1), ...v(2) };
   }
 }

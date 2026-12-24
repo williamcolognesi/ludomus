@@ -10,6 +10,7 @@
 | MainAjuda | Meu dia · esperando ajuda |
 | TeenAjuda | Meu dia 11+ · esperando ajuda |
 | MainVazio | Meu dia · dia livre |
+| MainLivreAntes | Meu dia · só a missão de uma vez só, sem pressa |
 | TeenVazio | Meu dia 11+ · dia livre |
 | MainNovidades | Meu dia · novidades (abre uma vez, depois no sino) |
 | TeenNovidades | Meu dia 11+ · novidades |
@@ -17,6 +18,7 @@
 | TeenRevisar | Meu dia 11+ · missão para revisar |
 | MainDica | Meu dia · Dica do Guardião (devolvida ontem) |
 | TeenDica | Meu dia 11+ · Dica do Guardião |
+| TeenEscuro | Meu dia 11+ · tema escuro (Theo, sem alto contraste) |
 | Pet | Herói · até 10 anos |
 | PetTeen | Herói · 11 anos ou mais |
 | MainSugerir | Sugerir missão · até 10 anos |
@@ -85,7 +87,7 @@
 | ExtratoNovo | Jogador novo · Minhas moedas · até 10 anos |
 | ExtratoTeenNovo | Jogador novo · Minhas moedas · 11+ |
 | Tour | Primeiro acesso: tour do Faísca · até 10 anos |
-| TourTeen | Primeiro acesso: tour da Brasa · 11 anos ou mais |
+| TourTeen | Primeiro acesso: tour do Brasa · 11 anos ou mais |
 | MissaoFeita | Missão feita (conta na hora) · até 10 anos |
 | MissaoFeitaConfirmar | Missão feita (precisa confirmar) · até 10 anos |
 | MissaoFeitaTeen | Missão feita (conta na hora) · 11 anos ou mais |

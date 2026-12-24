@@ -9,6 +9,8 @@ export async function assinarPasse(sessaoId: string, expiraEm: string) {
   if (!texto) throw new Error('LUDOMUS_CHAVE_PASSE não configurada');
   const jwk = JSON.parse(texto) as JWK;
   if (!jwk.alg) throw new Error('LUDOMUS_CHAVE_PASSE sem alg');
+  // O CLI gera key_ops [sign, verify], e o Deno recusa verify em chave privada.
+  delete jwk.key_ops;
 
   const expira = Math.floor(new Date(expiraEm).getTime() / 1000);
   const passe = await new SignJWT({ role: 'authenticated', sessao_id: sessaoId })

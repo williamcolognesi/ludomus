@@ -39,8 +39,8 @@ a{color:#5a44b8}a:hover{color:#43328f}
 </div>
 <div style="display: flex; gap: 10px; margin-top: 18px">
 <button onClick="{{clear}}" style="flex: 1; height: 54px; border-radius: 999px; border: 1px solid #efe7da; background: #fff; color: #2f2a26; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer">Apagar</button>
-<sc-if value="{{ready}}" hint-placeholder-val="{{ false }}"><a href="Main.dc.html" style="flex: 1.5; height: 54px; border-radius: 999px; background: #5bb34a; color: #fff; text-decoration: none; font-size: 17px; font-weight: 900; display: grid; place-items: center">Entrar</a></sc-if>
-<sc-if value="{{notReady}}" hint-placeholder-val="{{ true }}"><span aria-disabled="true" style="flex: 1.5; height: 54px; border-radius: 999px; background: #e3ddd2; color: #6f6760; font-size: 17px; font-weight: 900; display: grid; place-items: center">Entrar</span></sc-if>
+<sc-if value="{{ready}}" hint-placeholder-val="{{ false }}"><a href="Main.dc.html" style="flex: 1.5; height: 54px; border-radius: 999px; background: #38842a; color: #fff; text-decoration: none; font-size: 17px; font-weight: 900; display: grid; place-items: center">Entrar</a></sc-if>
+<sc-if value="{{notReady}}" hint-placeholder-val="{{ true }}"><span aria-disabled="true" style="flex: 1.5; height: 54px; border-radius: 999px; background: #efe7da; color: #6f6760; font-size: 17px; font-weight: 900; display: grid; place-items: center">Entrar</span></sc-if>
 </div>
 <p style="margin: 16px 0 0; text-align: center; font-size: 14px; font-weight: 700; color: #6f6760">Esqueceu? Chame seu Guardião para trocar.</p>
 </div>
@@ -51,12 +51,12 @@ class Component extends DCLogic {
     const F = [
       { name: 'Estrela', c: '#ffc93c', d: 'M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.9l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9z' },
       { name: 'Coração', c: '#ff7fae', d: 'M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.2a4.2 4.2 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z' },
-      { name: 'Lua', c: '#b39cf0', d: 'M15 3a9 9 0 1 0 6 15 7.2 7.2 0 0 1-6-15z' },
+      { name: 'Lua', c: '#9b80ec', d: 'M15 3a9 9 0 1 0 6 15 7.2 7.2 0 0 1-6-15z' },
       { name: 'Sol', c: '#ffb23e', d: 'M12 5.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13z' },
       { name: 'Flor', c: '#ff8f6b', d: 'M12 3a3 3 0 0 1 3 3.2 3 3 0 1 1 1.8 5.3 3 3 0 1 1-1.9 5.4 3 3 0 1 1-5.8 0 3 3 0 1 1-1.9-5.4A3 3 0 1 1 9 6.2 3 3 0 0 1 12 3z' },
       { name: 'Peixe', c: '#7fb7e8', d: 'M3 12c3-5 9-6 13-3l5-3v12l-5-3c-4 3-10 2-13-3z' },
-      { name: 'Folha', c: '#7fcf68', d: 'M5 19C5 9 11 4 20 4c0 9-5 15-15 15z' },
-      { name: 'Nuvem', c: '#cfe3f7', d: 'M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1 0 9z' },
+      { name: 'Folha', c: '#7bd468', d: 'M5 19C5 9 11 4 20 4c0 9-5 15-15 15z' },
+      { name: 'Nuvem', c: '#e3efff', d: 'M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1 0 9z' },
       { name: 'Bola', c: '#7fe0c4', d: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18z' }
     ];
     const st = this.state || {};

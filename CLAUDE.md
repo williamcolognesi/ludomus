@@ -52,14 +52,16 @@ docs/                 documento da equipe (.md e .pdf), protótipo de telas (doc
 ## Regras de arquitetura
 
 1. **Regras do jogo ficam no banco.** Funções SQL chamadas por RPC (ou Edge Functions quando mais complexas):
-   concluir missão, aprovar, devolver com recado, desfazer aprovação, pedir ajuda, estrela do dia, chefe e baú,
-   extrato, autonomia, combinados, troca e cancelamento na loja, corrigir engano.
+   concluir missão, aprovar, devolver com recado, pedir ajuda, estrela do dia, chefe e baú,
+   extrato, autonomia, combinados, troca e cancelamento na loja.
    App e web **nunca calculam pontos**; no cliente ficam só validação de formulário, estado da tela e preferências visuais.
 2. **Clean Architecture por módulo** nos dois clientes: presentation → domain ← data.
    O domínio não conhece Flutter, Next.js nem Supabase; a camada de dados implementa as interfaces do domínio.
 3. **Feature-first:** um módulo não importa outro diretamente; o que é comum vai para `core` ou para os componentes.
 4. **Componentes antes das telas**, todos a partir dos tokens de `packages/design-tokens`. Uma tela com vários estados é
    um componente só com estados, nunca uma cópia por estado.
+   **Contraste:** texto sobre cor usa `cores.acao` + `cores.sobreAcao` (4,5:1 ou mais); `primaria` do Faísca (#5bb34a) é só para barras, ícones e bordas. Temas escuro e alto contraste, as 3 fontes e os 4 tamanhos de letra vêm de `LudomusTheme.para(faixa, prefs: ...)`.
+   **Sem valor fixo:** toda cor, tamanho de letra, raio e espaço vem de `LmTokens` ou de `context.cores`, nunca um valor fixo. Heróis, moeda, estrela e baú são arquivos SVG, não montados com tokens.
 5. Flutter: Riverpod para estado e injeção, modelos com `freezed`. Next.js: Server Components para leitura,
    TanStack Query no cliente, tipos gerados com `supabase gen types`.
 
@@ -68,10 +70,10 @@ docs/                 documento da equipe (.md e .pdf), protótipo de telas (doc
 - **Tudo por migration** (`npx supabase migration new <nome>`). Nunca criar nada só pelo painel.
 - **RLS em toda tabela desde a migration que a cria.** Toda tabela de jogo tem `guilda_id`; só lê quem tem vínculo com a guilda.
 - Datas como `timestamptz`; funções e rotinas convertem para `America/Sao_Paulo`.
-- Extrato de moedas é feito de lançamentos, nunca um saldo solto. Lançamento negativo só em: troca na loja,
-  desfazer aprovação (até o fim do dia seguinte) e ajuste por engano com motivo. O saldo nunca fica negativo.
+- Extrato de moedas é feito de lançamentos, nunca um saldo solto. Lançamento negativo só na troca na loja
+  (não existe estorno nem ajuste). O saldo nunca fica negativo.
 - Rotinas do Cron sempre idempotentes (rodar de novo não duplica nada).
-- Fotos e áudios de prova em bucket privado por guilda, link assinado, apagados do Storage na validação.
+- Fotos e áudios de prova em bucket privado por guilda, link assinado, apagados do Storage na validação ou depois de 7 dias sem resposta.
 - **Segredos:** a chave de serviço (service_role / secret) só no servidor e nas Edge Functions. Nunca no Flutter,
   no Next.js, no repositório ou em logs. Arquivos `.env*` ficam no `.gitignore`.
 
@@ -79,13 +81,15 @@ docs/                 documento da equipe (.md e .pdf), protótipo de telas (doc
 
 - Estrela do dia: 75% das missões do dia, arredondando, mínimo 1.
 - XP pela dificuldade (fácil 10, média 15, difícil 20, desafio 25); XP nunca diminui.
-- Desfazer aprovação e corrigir engano estornam só moedas: XP, estrela do dia e chefe não mudam, e aprovar de novo a mesma missão não soma XP outra vez.
+- Aprovar é definitivo: o "Desfazer" aparece só por 5 segundos no aviso da tela, antes de a aprovação ir para o banco. Não existe estorno nem ajuste de moedas; o único lançamento negativo é a troca na loja.
 - Aprovar duas vezes a mesma missão conta uma vez só; o histórico mostra quem aprovou.
 - Missão com autonomia dá XP e não dá moedas.
 - Chefe da semana: só missões da habilidade do chefe tiram vida; prêmio fixo e anunciado, sem sorteio.
-- Estrela do dia e vida do chefe contam quando a missão é feita ou enviada (no dia em que a criança fez), sem esperar a aprovação; devolver não tira e refazer não conta de novo. Moedas e XP entram só na aprovação (nas de só marcar, na hora).
+- Estrela do dia e vida do chefe contam quando a missão é feita ou enviada (no dia em que a criança fez), sem esperar a aprovação; devolver não tira e refazer não conta de novo. Moedas e XP entram só na aprovação (nas de só marcar, na hora). Missão de uma vez só entra no total da estrela só no dia em que foi marcada; nos dias seguintes é extra (feita, conta como feita; não feita, não muda o total). Dia em que só há uma missão de uma vez só que ficou de antes: não é dia livre; o Meu dia mostra a missão com "Quando puder", meta 1; feita, dá a estrela; não feita, o dia fica neutro.
 - Pedir ajuda não muda estado nem pontos.
-- Missão devolvida volta como "Para revisar" com o recado. Se a missão se repete, só pode ser refeita no próprio dia; depois encerra como "devolvida" (nunca "não feita"), sem tirar nada, e o recado vira "Dica do Guardião" na próxima vez. Devolvida no dia seguinte: não volta ao Meu dia, o recado chega em Novidades e a dica já aparece se a mesma missão estiver hoje. Nunca duas missões iguais no mesmo dia. Missão de uma vez só fica até o fechamento de domingo.
+- Missão que se repete e não foi feita encerra no fim do dia como "não feita", só no histórico do Guardião (sem X, nada é tirado) e volta no dia seguinte. Missão de uma vez só não tem prazo: fica no Meu dia, de uma semana para a outra, até ser feita ou até o Guardião remover; concluída, vai para "Concluídas" em Missões (não se remove; tem "Usar de novo").
+- Os períodos (manhã, tarde, noite) só organizam o dia: ficam todos abertos e o jogador pode adiantar missões.
+- Missão devolvida volta como "Para revisar" com o recado. Se a missão se repete, só pode ser refeita no próprio dia; depois encerra como "devolvida" (nunca "não feita"), sem tirar nada, e o recado vira "Dica do Guardião" na próxima vez. Devolvida no dia seguinte: não volta ao Meu dia, o recado chega em Novidades e a dica já aparece se a mesma missão estiver hoje. Nunca duas missões iguais no mesmo dia. Missão de uma vez só devolvida fica no Meu dia até ser refeita, sem prazo.
 - Sem aprovação automática: só o Guardião aprova. Missão esperando continua esperando até o Guardião responder. A foto ou o áudio da prova é apagado ao aprovar, ao devolver ou depois de 7 dias sem resposta; a missão continua valendo ("A prova expirou" só no painel) e a criança não vê nada diferente.
 
 ## Fluxo de trabalho local

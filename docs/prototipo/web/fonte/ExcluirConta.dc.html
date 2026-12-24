@@ -50,7 +50,7 @@ a{color:#5a44b8}a:hover{color:#43328f}
 class Component extends DCLogic {
   renderVals() {
     const st = this.state || {}; const ok = !!st.ok; const pw = st.pw ?? '';
-    return { ok, toggle: () => this.setState({ ok: !ok }), cant: !ok || !(pw.length >= 1), bg: (ok && pw.length >= 1) ? '#a12f2a' : '#d9b3b0', go: () => { if (ok && pw.length >= 1) this.setState({ feito: true }); }, feito: !!st.feito, form: !st.feito, pw, onPw: (e) => this.setState({ pw: e.target.value }) };
+    return { ok, toggle: () => this.setState({ ok: !ok }), cant: !ok || !(pw.length >= 1), bg: (ok && pw.length >= 1) ? '#a12f2a' : '#e8a39d', go: () => { if (ok && pw.length >= 1) this.setState({ feito: true }); }, feito: !!st.feito, form: !st.feito, pw, onPw: (e) => this.setState({ pw: e.target.value }) };
   }
 }
 </script>

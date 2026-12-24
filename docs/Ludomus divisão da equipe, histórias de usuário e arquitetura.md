@@ -25,7 +25,7 @@ Dec 16, 2026 · @Queity
 | Confirmação e semana | US-D03, US-D08, US-E06, US-B03, US-B13 | Validar, Acompanhamento, Área do Guardião | pgTAP da aprovação; Playwright: concluir → aprovar |
 | Moedas e loja | US-J07, US-D07, US-B05 | Loja, Minhas moedas, Loja de recompensas | pgTAP do extrato; Playwright: trocar |
 | Progresso, habilidades e conquistas | US-J06, US-J08 | Herói, Conquistas | pgTAP de XP e níveis |
-| Acessibilidade | US-W08, US-E07 | Acessibilidade, Meu dia acessível | jest-axe; VoiceOver e TalkBack |
+| Acessibilidade | US-W08, US-E07, US-B14 | Acessibilidade, Meu dia acessível | jest-axe; VoiceOver e TalkBack |
 | Agenda, alertas e vários Guardiões | US-D05, US-D04, US-B08, US-W07 | Agenda escolar, Alertas, Guardiões | Playwright; Realtime entre dois navegadores |
 | Diferenciais: chefe, autonomia, combinados, foco e ajuda | US-B04, US-D06, US-J09, US-J10 | Chefes, Combinados, Modo foco, Preciso de ajuda | pgTAP do chefe e da autonomia |
 | Privacidade (LGPD) | US-B06, US-B09, US-B12, US-W09 | Excluir jogador, Excluir conta, Minha conta | pgTAP: arquivo apagado na validação |
@@ -81,10 +81,10 @@ Baseada no documento de arquitetura da equipe (18 de dez), ajustada às regras d
 
 ### Decisão central: regras do jogo no backend
 
-- As regras ficam no Supabase, em funções SQL chamadas por RPC, ou em Edge Functions quando forem mais complexas: concluir missão, aprovar, devolver com recado, pedir ajuda, estrela do dia, chefe e baú, extrato, autonomia, combinados, troca e cancelamento na loja, desfazer e corrigir engano.
+- As regras ficam no Supabase, em funções SQL chamadas por RPC, ou em Edge Functions quando forem mais complexas: concluir missão, aprovar, devolver com recado, pedir ajuda, estrela do dia, chefe e baú, extrato, autonomia, combinados, troca e cancelamento na loja.
 - App e web não calculam pontos. No cliente ficam só validação de formulário, estado da tela e preferências visuais.
 - Por quê: uma fonte da verdade para app e web, e o jogador não consegue se dar moedas mexendo no app.
-- Extrato é feito de lançamentos, nunca de um saldo solto. Nada é tirado do jogador como castigo: só existem lançamentos negativos na troca da loja, no desfazer de uma aprovação (até o fim do dia seguinte) e no ajuste por engano com motivo; o saldo nunca fica negativo.
+- Extrato é feito de lançamentos, nunca de um saldo solto. Nada é tirado do jogador: o único lançamento negativo é a troca na loja, e o saldo nunca fica negativo.
 - Rotinas no Supabase Cron, sempre no horário de Brasília e idempotentes: diária às 7h (avisos da agenda, lembretes, provas vencidas e limpeza de arquivos) e semanal no domingo às 23h59 (fechamento da semana).
 
 ### Clean Architecture nos clientes
@@ -141,9 +141,12 @@ ludomus/
 
 ### Componentização
 
-- Tokens de design num JSON único em packages/design-tokens (cores, fontes, espaçamentos e os temas claro, escuro, alto contraste e fonte para dislexia), que gera o ThemeData do Flutter e as variáveis CSS do Next.js, por exemplo com Style Dictionary.
+- Tokens de design num JSON único em packages/design-tokens (cores com nome de uso, fontes — Nunito, Atkinson Hyperlegible para leitura facilitada e Lexend para dislexia —, os 4 tamanhos de letra, espaçamentos e os temas claro, escuro e alto contraste claro e escuro), que gera o ThemeData do Flutter e as variáveis CSS do Next.js, por exemplo com Style Dictionary.
+- Contraste: texto sobre cor sempre com 4,5:1 ou mais. Botão e etiqueta com texto usam a cor de ação (`action` nos tokens: verde #38842a no Faísca, roxo #6a52c4 no Brasa, vermelho #b3403a); o verde #5bb34a e o vermelho #e05a3a ficam para barras, ícones e fundos sem texto.
+- Nas telas, toda cor, tamanho de letra, raio e espaço vem dos tokens, nunca de um valor fixo. Heróis, moeda, estrela e baú são arquivos SVG (como no protótipo), não montados com tokens.
 - Biblioteca de componentes em cada app, feita antes das telas: card de missão, barra da estrela do dia, card do chefe, card vazio, folha de baixo, confirmação, sino de Novidades, etiqueta de status, item da loja, linha do extrato e teclado de PIN.
 - Uma tela, vários estados: o Meu dia é um componente só com estados (normal, esperando ajuda, dia livre, chefe derrotado, semana de descanso), e não uma cópia por estado como no protótipo. As versões até 10 e 11+ usam os mesmos componentes, com tema e textos diferentes.
+- Textos montados com o nome do jogador usam “de” + nome, sem artigo e sem “dela/dele”, porque o sistema não guarda o gênero (“Celular de Lia”, “Lia entra com a senha de figuras”).
 
 ### Autenticação e segurança
 
@@ -155,7 +158,7 @@ ludomus/
 
 ### Testes e entrega
 
-- Regras: pgTAP no banco, cobrindo estrela do dia, chefe, extrato e autonomia (ex.: nenhuma função gera lançamento negativo fora da troca, do desfazer ou do ajuste com motivo).
+- Regras: pgTAP no banco, cobrindo estrela do dia, chefe, extrato e autonomia (ex.: nenhuma função gera lançamento negativo fora da troca na loja).
 - Flutter: testes unitários dos casos de uso, de widget e golden dos componentes, e 2 ou 3 fluxos com integration\_test.
 - Next.js: Vitest, Testing Library com jest-axe e Playwright no fluxo criar missão → concluir → aprovar → trocar.
 - Manual: leitura de tela com VoiceOver e TalkBack.
@@ -165,7 +168,7 @@ ludomus/
 
 - Flutter: Semantics em todo elemento de toque, textScaler respeitando a escala de letra do sistema, temas de alto contraste e escuro vindos dos tokens e animações que desligam com o movimento reduzido.
 - Next.js: atributos ARIA, CSS com as variáveis dos tokens e prefers-reduced-motion.
-- Preferências salvas por jogador no Supabase, valendo em qualquer aparelho.
+- Preferências salvas por jogador no Supabase (US-B14), valendo em qualquer aparelho.
 
 ### Padrões da equipe
 
@@ -217,12 +220,12 @@ O backend guarda as regras do jogo e a segurança: os dois apps só chamam funç
 
 **US-B03 · Missões e regras do jogo em funções** Como jogador, quero que estrelas, moedas e XP sejam calculados do mesmo jeito no app e no painel, para nunca ver números diferentes.
 
-- Funções (RPC) para: marcar feita, enviar prova, aprovar, devolver com recado e desfazer aprovação (estorna só as moedas e registra no histórico).
+- Funções (RPC) para: marcar feita, enviar prova, aprovar e devolver com recado. Aprovar é definitivo: o “Desfazer” existe só nos 5 segundos do aviso na tela, antes de a aprovação ir para o banco, e não há estorno.
 - Estrela do dia: 75% das missões do dia, arredondando, mínimo 1. Conta quando a missão é feita ou enviada, no dia em que a criança fez, sem esperar a aprovação; devolver não tira e refazer não conta de novo.
 - XP pela dificuldade (fácil 10, média 15, difícil 20, desafio 25) e nunca diminui.
 - Aprovar duas vezes a mesma missão conta uma vez só; o histórico mostra quem aprovou.
 - Missão com “autonomia” dá XP e deixa de dar moedas.
-- Função `pode_refazer`, usada pelo app e pelo painel: a missão devolvida pode ser refeita se for das que se repetem e o dia dela for hoje, ou se for de uma vez só e a semana ainda não fechou (fechamento de domingo). Fora disso, está encerrada como “devolvida”.
+- Função `pode_refazer`, usada pelo app e pelo painel: a missão devolvida pode ser refeita se for das que se repetem e o dia dela for hoje, ou se for de uma vez só (ela não tem prazo). Fora disso, está encerrada como “devolvida”.
 
 **US-B04 · Chefe da semana e baú** Como jogador, quero que só as missões da habilidade do chefe tirem vida dele, para entender o que preciso treinar.
 
@@ -286,7 +289,15 @@ O backend guarda as regras do jogo e a segurança: os dois apps só chamam funç
 - As funções de aprovar e devolver da US-B03 gravam a novidade na mesma transação, para não existir devolução sem aviso.
 - RLS: o jogador lê só as dele (`meu_jogador_id()`, da US-B07); o Guardião lê as dos jogadores da guilda. Ninguém faz UPDATE direto: o app marca como vista pela função `marcar_novidades_vistas(ids)`, que só muda `vista_em` e só nas do próprio jogador.
 - O sino mostra os últimos 7 dias e qualquer novidade ainda não vista, filtrando na própria consulta (como os alertas da US-B08). Sem rotina de limpeza: o texto repete o que já está no histórico da missão, e as novidades saem junto quando o jogador ou a conta é excluído (US-B09, on delete cascade).
-- Dica do Guardião: não é um campo guardado, é calculada. É o recado da devolução mais recente daquela missão que se repete, se não houver aprovação depois dela. Aparece na próxima vez que a missão vier; se o Guardião desfizer a aprovação, a dica volta sozinha.
+- Dica do Guardião: não é um campo guardado, é calculada. É o recado da devolução mais recente daquela missão que se repete, se não houver aprovação depois dela. Aparece na próxima vez que a missão vier.
+
+**US-B14 · Preferências do jogador** Como Guardião, quero que as preferências de acessibilidade de cada jogador fiquem salvas, para o app abrir do jeito certo em qualquer aparelho.
+
+- Tabela `preferencias_jogador`: uma linha por jogador, com `guilda_id`. Campos: tamanho da letra (`padrao`, `grande`, `maior`, `maximo`), tipo de letra (`padrao`, `leituraFacil`, `dislexia`), tema (`claro`, `escuro`), alto contraste, modo simples, menos movimento e sons.
+- RLS: o Guardião da guilda lê e altera; o jogador só lê as dele, pela sessão do jogador da US-B07. Jogador sem linha salva usa o padrão (claro, sem alto contraste, letra padrão, tamanho padrão, movimento e sons ligados).
+- Valem em qualquer aparelho em que o jogador entrar. A mudança feita no painel chega ao app quando ele abre ou volta do segundo plano, sem tempo real.
+- Antes de entrar, o castelo e o “Quem vai jogar” usam sempre o tema padrão, porque ainda não se sabe quem vai jogar. Escolhido o jogador, a senha de figuras ou o PIN já abrem com as preferências dele: a lista de jogadores do aparelho traz as preferências junto.
+- Teste pgTAP: Guardião de outra guilda não lê nem altera; o jogador não altera; jogador sem linha recebe o padrão.
 
 ## Dev 2 · App do jogador (Flutter)
 
@@ -294,7 +305,7 @@ O app do jogador é o coração do Ludomus: cada tela existe em duas versões, a
 
 **US-J01 · Meu dia** Como jogador, quero ver a missão de agora em destaque, para saber o que fazer sem me perder.
 
-- Linha do tempo em manhã, tarde e noite; abre no primeiro período com missão pendente.
+- Linha do tempo em manhã, tarde e noite; abre no primeiro período com missão pendente. Os períodos só organizam o dia: ficam todos abertos, e o jogador pode adiantar uma missão de outro período (de manhã, fazer a da tarde).
 - Uma missão em destaque com ícone grande; o resto do período numa lista curta, junto com a agenda escolar.
 - Até 10: só a missão, as bolinhas até a estrela do dia, o herói, o chefe pequeno e o saldo; o resto aparece ao toque.
 - Botão Mais com Sugerir missão, Minhas ideias, Combinados da guilda e Meu diário.
@@ -329,7 +340,7 @@ O app do jogador é o coração do Ludomus: cada tela existe em duas versões, a
 
 **US-J06 · Herói** Como jogador, quero personalizar meu dragão com estrelas, para ele ficar do meu jeito.
 
-- Acessórios comprados com estrelas; os raros liberam por nível (7 a 10) e custam 25 a 40 estrelas.
+- Acessórios comprados com estrelas; os raros liberam por nível (7 a 12) e custam 25 a 50 estrelas.
 - Troca de visual Fofo ou Radical a qualquer momento.
 - Telas: Herói e Herói Raros.
 
@@ -337,7 +348,7 @@ O app do jogador é o coração do Ludomus: cada tela existe em duas versões, a
 
 - Sem saldo: botão desativado e quanto falta, com barrinha.
 - Toda troca pede confirmação e vira pedido “Aguardando o Guardião”; o botão trava depois do toque.
-- Extrato com ganhos, trocas e ajustes. Trocas mostram o valor que saiu (ex.: −120); ajustes do Guardião aparecem em cinza, sem sinal de menos, porque corrigem um engano e não são castigo. Mostra uma semana por vez (segunda a domingo), abrindo em “Esta semana”, com setas até 3 semanas atrás; “Ganhou” e “Trocou” são da semana mostrada e o saldo é sempre o total. O que tem mais de 4 semanas só aparece no Acompanhamento da web.
+- Extrato com ganhos e trocas. Trocas mostram o valor que saiu (ex.: −120). Mostra uma semana por vez (segunda a domingo), abrindo em “Esta semana”, com setas até 3 semanas atrás; “Ganhou” e “Trocou” são da semana mostrada e o saldo é sempre o total. O que tem mais de 4 semanas só aparece no Acompanhamento da web.
 - “Seus pedidos” na Loja mostra sempre os que estão esperando, com “Cancelar pedido”. Entregues e recusados aparecem só no dia em que foram resolvidos (o recusado traz o recado do Guardião e avisa que as moedas voltaram) e saem no dia seguinte; o histórico fica em Minhas moedas. Sem nenhum pedido, o card some e fica só o link Minhas moedas.
 - Telas: Loja, Confirmar troca, Minhas moedas.
 
@@ -354,8 +365,8 @@ O app do jogador é o coração do Ludomus: cada tela existe em duas versões, a
 - Modo foco: tela sem distrações e relógio grande.
 - Sair no meio: a seta de voltar pergunta antes e avisa que a missão fica guardada na etapa em que parou. A tela não repete a lista de etapas; a barra do topo e o card mostram onde está.
 - Depois de pedir ajuda, a missão aparece no Meu dia com “Esperando ajuda · parou na etapa 2” e o botão “Continuar quando quiser”; o jogador pode fazer outras missões enquanto espera.
-- Dia sem missões: o Meu dia mostra “Hoje é dia livre!” com o botão Sugerir uma missão, e a estrela do dia não aparece.
-- Telas: Meu dia esperando ajuda e Meu dia livre, nas duas idades.
+- Dia sem missões: o Meu dia mostra “Hoje é dia livre!” com o botão Sugerir uma missão, e a estrela do dia não aparece. Se só houver uma missão de uma vez só que ficou de antes, não é dia livre (o Guardião deu uma missão, para fazer quando puder): o Meu dia mostra a missão com a etiqueta “Quando puder” e o recado “Faça quando puder: ela vale a estrela do dia”. Feita, dá a estrela (meta 1) com a comemoração de sempre; não feita, o dia fica neutro e ela continua lá. No painel, o dia aparece como 0/1 ou 1/1.
+- Telas: Meu dia esperando ajuda e Meu dia livre, nas duas idades, e Meu dia só com a missão de uma vez só, sem pressa (até 10 anos).
 - Preciso de ajuda: escolhe o motivo e pode gravar um recado; nada é descontado.
 
 **US-J10 · Eu escolho e Combinados** Como jogador, quero escolher algumas missões e ver os combinados da guilda, para ter autonomia.
@@ -387,7 +398,7 @@ Dev 3 faz tudo o que acontece antes de jogar, além da área do adulto no celula
 
 **US-E04 · Conectar o celular do jogador** Como Guardião, quero ler o QR code do painel com o celular da criança, para ele virar o celular dela.
 
-- Sou o Guardião › Ler QR code › “Pronto! Este celular agora é da Lia”.
+- Sou o Guardião › Ler QR code › “Pronto! Este celular agora é de Lia”.
 - Depois disso a Área do Guardião não aparece nesse aparelho.
   - O QR vale 10 minutos e uma vez só. Aparelho sem guilda conecta direto.
   - QR de outra guilda: aviso “Este QR code é de outra guilda” com o antes e o depois, PIN de um Guardião da guilda atual, missões guardadas enviadas antes e aviso aos Guardiões dela. QR da mesma guilda num celular da família também pede o PIN.
@@ -405,12 +416,13 @@ Dev 3 faz tudo o que acontece antes de jogar, além da área do adulto no celula
 - Fila de confirmação, uma a uma ou em lote, com foto e áudio.
 - Mostra só a guilda do aparelho, sem filtro nem etiqueta de guilda. As outras guildas do Guardião ficam no painel web e nos aparelhos delas; pedido de ajuda de outra guilda chega como notificação no celular.
 - Telas: Área do Guardião (alertas e confirmar).
-- Segue as mesmas regras do Validar e dos Alertas da web. Aba **Confirmar**: missões (Ver abre a foto grande com Aprovar e Devolver com recado obrigatório; seleção em lote) e **pedidos da loja** (Entregue ou Recusar com recado; as moedas voltam). O que foi resolvido sai da fila com aviso “Desfazer”; no app não há “Validadas hoje”, o histórico fica só na web. Aba **Alertas**: “Precisa de você” (ajuda, Quero conversar com “Já conversamos”) e “Para saber” (com “Lido”). Ficam só na web: histórico de validadas, sugestões de missão, alertas anteriores, criar missões e recompensas.
+- Segue as mesmas regras do Validar e dos Alertas da web. Aba **Confirmar**: missões (Ver abre a foto grande com Aprovar e Devolver com recado obrigatório; seleção em lote, com as mesmas regras do Validar) e **pedidos da loja** (Entregue ou Recusar com recado; as moedas voltam). O que foi resolvido sai da fila com o aviso “Desfazer” por 5 segundos; no app não há “Validadas hoje”, o histórico fica só na web. Aba **Alertas**: “Precisa de você” (ajuda, Quero conversar com “Já conversamos”) e “Para saber” (com “Lido”). Ficam só na web: histórico de validadas, sugestões de missão, alertas anteriores, criar missões e recompensas.
 
 **US-E07 · Preferências aplicadas e primeiro acesso** Como jogador, quero que o app respeite minhas preferências, para usar do jeito que me ajuda.
 
 - Tamanho da letra, letra para dislexia, tema escuro, contraste alto, modo simples, menos movimento e sem som, vindos do painel.
-- Tour de 3 passos com o Faísca (até 10) ou tela única com a Brasa (11+), que dá para pular.
+- Tour de 3 passos com o Faísca (até 10) ou tela única com o Brasa (11+), que dá para pular.
+- Depende da US-B14 (preferências salvas no banco). As telas antes de entrar usam o tema padrão; a partir da senha do jogador, as preferências dele.
 
 ## Dev 4 · Web: conta, guilda e jogadores
 
@@ -432,6 +444,7 @@ Dev 4 monta a base do painel e cuida de quem entra, de qual guilda está aberta 
 
 - Entrar com e-mail e senha ou Google; esqueci a senha.
 - Criar conta: dados e aceite da LGPD, depois código no e-mail.
+- Senha da conta: 8 caracteres ou mais, com pelo menos uma letra e um número (a mesma regra configurada no Supabase Auth); a tela mostra as regras enquanto a pessoa digita.
 - São 3 passos: dados e aceite, código no e-mail e a guilda. A relação com os jogadores (Mãe, Pai, Avó ou avô, Tia ou tio, Professor(a), Outro) é perguntada só no passo da guilda, porque muda de uma guilda para outra; a mesma lista vale ao convidar um Guardião e ao entrar em outra guilda.
 - Faixa de idade aparece sempre como faixa (6 a 8, 9 a 10, 11 a 13, 14 a 18 anos) no painel; “até 10” e “11+” são só os nomes das duas versões do app.
 
@@ -464,6 +477,7 @@ Dev 4 monta a base do painel e cuida de quem entra, de qual guilda está aberta 
 **US-W08 · Acessibilidade do jogador** Como Guardião, quero ajustar o app de cada jogador, para respeitar as necessidades dele.
 
 - Tamanho da letra, tipo de letra, tema, contraste, modo simples, movimento e sons, com prévia ao vivo.
+- Depende da US-B14: o painel grava na tabela de preferências, e o app aplica quando o jogador abre ou volta para ele.
 
 **US-W09 · Privacidade: excluir e sair** Como Guardião, quero excluir dados e sair da guilda com segurança, para exercer meus direitos.
 
@@ -487,14 +501,16 @@ Dev 5 faz as telas que o Guardião usa toda semana: planejar missões, confirmar
 - Em Mais opções: habilidade, dificuldade (define o XP), moedas, autonomia, etapas e tempo estimado.
 - Tipo Eu escolho (3 opções) e opção de deixar o jogador mudar a ordem do período.
 - Prévia de como o jogador vai ver. Editar ou apagar vale só daqui para frente; com dois Guardiões editando, vale a última edição e o histórico mostra quem mudou.
+- Filtro **Ativas** e **Concluídas**. A missão de uma vez só fica em Ativas enquanto espera (com o selo “Aguardando” quando foi enviada) ou foi devolvida. Concluída (aprovada ou, sem confirmação, quando o jogador termina), ela passa para Concluídas com a data e quem aprovou; não dá para remover, porque faz parte do histórico. “Usar de novo” copia a missão para o formulário de Nova missão.
 
 * Aviso do chefe da semana: “O chefe desta semana é o Sofá Gigante (Vigor). Há 2 missões de Vigor; com 3 ou mais o jogador consegue enfrentá-lo.” Só informa, nada é obrigatório.
 
 **US-D03 · Validar** Como Guardião, quero aprovar missões uma a uma ou em lote, para dar retorno rápido.
 
 - Ver foto, ouvir áudio ou ler a frase; aprovar com recado de parabéns opcional ou devolver com recado.
-- Desfazer aprovação; se outro Guardião já confirmou, o card mostra quem e quando. Missão esperando mostra há quantos dias espera; depois de 7 dias sem resposta, o card mostra “A prova expirou” (a foto ou o áudio foi apagado) e ainda dá para aprovar ou devolver.
-- A fila mostra só o que espera. Aprovada ou devolvida, a missão sai da fila (aviso “Desfazer” na hora) e vai para **Validadas hoje**, que vem fechado, com Elogiar e Desfazer; inclui as aprovadas por outro Guardião. Link “Ver histórico completo” para Acompanhamento. Pedidos da loja e sugestões seguem a mesma regra.
+- Se outro Guardião já confirmou, o card mostra quem e quando. Missão esperando mostra há quantos dias espera; depois de 7 dias sem resposta, o card mostra “A prova expirou. Para proteger a privacidade do jogador, fotos e áudios são apagados depois de 7 dias sem resposta” e ainda dá para aprovar ou devolver.
+- A fila mostra só o que espera. Aprovada ou devolvida, a missão sai da fila (aviso “Desfazer” por 5 segundos; depois, é definitivo) e vai para **Validadas hoje**, que vem fechado, com Elogiar; inclui as aprovadas por outro Guardião. Link “Ver histórico completo” para Acompanhamento. Pedidos da loja e sugestões seguem a mesma regra.
+- Aprovar em lote: o botão mostra de quem são (“Aprovar selecionadas (Lia 2, Theo 1)”); um só aviso “Desfazer · 5 s” desfaz o lote inteiro, e depois disso todas ficam definitivas. Missão com a prova expirada fica fora da seleção e é vista uma a uma.
 - Visão geral: o cartão do chefe de cada jogador mostra vida (x de 3 a 10, com barra) e a habilidade, “Derrotado!” ou “Semana de descanso” com link para Missões.
 - Sugestões: aprovar definindo dificuldade, moedas, dia e período, ou Fica para outra vez.
 - Pedidos da loja: marcar como entregue ou recusar com recado obrigatório (as moedas voltam). É o único lugar do painel com essas ações: a tela Loja fica só com o catálogo e não mostra pedidos. Pedido entregue, recusado ou cancelado pelo jogador vai para “Resolvidos hoje” (fechado); os dias anteriores ficam em Acompanhamento › Histórico de moedas.
@@ -529,8 +545,8 @@ Dev 5 faz as telas que o Guardião usa toda semana: planejar missões, confirmar
 
 **US-D08 · Acompanhamento** Como Guardião, quero ver a semana de cada jogador, para conversar sobre o progresso.
 
-- Tabela por dia (feitas/total, aguardando, para depois), filtro por jogador e troca de semana.
-- Histórico de moedas com filtro (ganhos, trocas, estornos) e quem fez.
+- Tabela por dia (feitas/total, aguardando, não feitas), filtro por jogador e troca de semana. “Não feita” é a missão que se repete e encerrou sem ser feita, em cinza e sem X; a de uma vez só não entra aí: continua pendente, para depois, até ser feita. A Visão geral usa os mesmos nomes.
+- Histórico de moedas com filtro (ganhos e trocas) e quem fez.
 - A semana sempre vai de segunda a domingo (a mesma do chefe e do fechamento). A coluna de hoje aparece como “Hoje, seg 14”; dias que ainda não chegaram mostram “—”. As setas trocam para as semanas anteriores.
 - O histórico de moedas segue a mesma semana escolhida nas setas (título “Histórico de moedas · 14 a 20 de dez”). Os filtros de jogador e de tipo continuam valendo dentro da semana.
 
@@ -543,15 +559,14 @@ Esta tabela reúne todas as regras do Ludomus num lugar só. A coluna Frente diz
 | Regra | Onde vale | Frente | História |
 | --- | --- | --- | --- |
 | Estados da missão: pendente → feita (conta na hora) ou aguardando confirmação → aprovada ou devolvida com recado | App e web | Dev 1, Dev 2, Dev 5 | US-B03, US-J02, US-D03 |
-| Missão não feita no dia fica “para depois”, sem perder nada e sem X | App | Dev 1, Dev 2 | US-B03, US-J01 |
-| Estrela do dia: 75% das missões do dia, arredondando, mínimo 1 (2 → 2; 3 → 2; 4 → 3; 5 → 4; 6 → 5). Regra fixa: o Guardião não muda. O contador para na meta (ex.: 3/3); missões além dela seguem dando XP e moedas, mas não dão segunda estrela. A missão conta para a estrela quando é feita ou enviada, no dia em que a criança fez, sem esperar a aprovação; devolver não tira a estrela e refazer não conta de novo | App | Dev 1, Dev 2 | US-B03, US-J01 |
+| Missão que se repete e não foi feita encerra no fim do dia como “não feita”, só no histórico do Guardião: a criança não vê X nem perde nada, e no dia seguinte ela vem de novo. Missão de uma vez só fica “para depois” e não tem prazo: continua no Meu dia, de uma semana para a outra, até ser feita ou até o Guardião remover em Missões (ex.: plantar uma muda). Depois de concluída, sai das ativas e vai para Concluídas, com “Usar de novo” | App | Dev 1, Dev 2 | US-B03, US-J01 |
+| Estrela do dia: 75% das missões do dia, arredondando, mínimo 1 (2 → 2; 3 → 2; 4 → 3; 5 → 4; 6 → 5). Regra fixa: o Guardião não muda. O contador para na meta (ex.: 3/3); missões além dela seguem dando XP e moedas, mas não dão segunda estrela. A missão conta para a estrela quando é feita ou enviada, no dia em que a criança fez, sem esperar a aprovação; devolver não tira a estrela e refazer não conta de novo. A missão de uma vez só entra no total só no dia em que foi marcada; nos dias seguintes é extra: feita, conta como feita e ajuda a chegar na meta; não feita, não muda o total (ex.: 4 missões hoje e a muda de feijão de ontem → meta 3 sobre 4). Dia em que só há uma missão de uma vez só que ficou de antes: não é dia livre; meta 1, e feita dá a estrela | App | Dev 1, Dev 2 | US-B03, US-J01 |
 | XP pela dificuldade (fácil 10, média 15, difícil 20, desafio 25), soma na habilidade e nunca diminui | App e web | Dev 1 | US-B03 |
 | Estrelas compram acessórios do herói; moedas compram recompensas da loja | App | Dev 2 | US-J06, US-J07 |
 | Moedas e XP só entram quando a missão é aprovada (nas de só marcar, na hora); devolver não tira nada. Estrela do dia e chefe contam já no envio | App e web | Dev 1 | US-B03 |
-| Missão devolvida volta ao Meu dia com a etiqueta “Para revisar” e o recado à mostra, e pode ser refeita quantas vezes for preciso. Missão que se repete só pode ser refeita no próprio dia: se o dia acabar, ela encerra como “devolvida” (nunca “não feita”, porque a criança fez), sem moedas e sem tirar nada, e o recado aparece como “Dica do Guardião” na próxima vez que a missão vier (nunca duas iguais no mesmo dia). Isso vale também quando o Guardião devolve no dia seguinte: a missão de ontem não volta ao Meu dia e fica só no histórico como “devolvida”; o recado chega na hora em Novidades (“O Guardião pediu para revisar: Arrumar a cama”) e, se a mesma missão estiver no dia de hoje, a Dica do Guardião já aparece nela; se não estiver, fica guardada para a próxima vez. Missão de uma vez só fica no Meu dia até ser refeita ou até o fechamento de domingo, quando encerra sem tirar nada. A estrela do dia e o chefe já contaram quando a missão foi enviada: devolver não tira, e refazer não conta de novo | App e web | Dev 1, Dev 2 | US-B03, US-J01 |
-| Desfazer aprovação estorna só as moedas (XP, estrela do dia e chefe não mudam, e aprovar de novo não soma XP outra vez), devolve a missão para a fila e fica no histórico com quem fez. Vale até o fim do dia seguinte; depois, “Corrigir engano” em Acompanhamento › Histórico de moedas gera um ajuste em cinza no extrato, com motivo obrigatório (aprovei por engano, aprovada duas vezes, era de outro jogador); não mexe em XP, estrela nem chefe, e o saldo nunca fica negativo | Web | Dev 1, Dev 5 | US-B03, US-D03 |
+| Missão devolvida volta ao Meu dia com a etiqueta “Para revisar” e o recado à mostra, e pode ser refeita quantas vezes for preciso. Missão que se repete só pode ser refeita no próprio dia: se o dia acabar, ela encerra como “devolvida” (nunca “não feita”, porque a criança fez), sem moedas e sem tirar nada, e o recado aparece como “Dica do Guardião” na próxima vez que a missão vier (nunca duas iguais no mesmo dia). Isso vale também quando o Guardião devolve no dia seguinte: a missão de ontem não volta ao Meu dia e fica só no histórico como “devolvida”; o recado chega na hora em Novidades (“O Guardião pediu para revisar: Arrumar a cama”) e, se a mesma missão estiver no dia de hoje, a Dica do Guardião já aparece nela; se não estiver, fica guardada para a próxima vez. Missão de uma vez só fica no Meu dia até ser refeita, sem prazo, ou até o Guardião remover em Missões. A estrela do dia e o chefe já contaram quando a missão foi enviada: devolver não tira, e refazer não conta de novo | App e web | Dev 1, Dev 2 | US-B03, US-J01 |
+| Aprovar é definitivo. Ao aprovar ou devolver, o aviso “Desfazer” fica 5 segundos na tela e só depois a ação vai para o banco; desfeita ali, nada chegou ao jogador. Depois disso não há estorno nem ajuste: moedas que entraram não saem. Aprovar duas vezes a mesma missão (dois Guardiões ao mesmo tempo) conta uma vez só | Web | Dev 1, Dev 5 | US-B03, US-D03 |
 | Dois Guardiões aprovando a mesma missão: vale a primeira, os pontos contam uma vez e o card mostra quem aprovou | Web e celular | Dev 1 | US-B03 |
-| Ajuste de moedas só para corrigir engano do Guardião: em cinza, sem sinal de menos e com o motivo escrito | App | Dev 1, Dev 2 | US-J07 |
 | Autonomia: a missão continua dando XP, para de dar moedas e o jogador ganha o selo “Já sei fazer sozinho”; dá para desfazer sem tirar nada | Web e app | Dev 1, Dev 5 | US-B03, US-D02 |
 | Comprovação escolhida por missão: só marcar, foto, frase ou áudio (áudio sugerido para menores de 8) | Web e app | Dev 5, Dev 2 | US-D02, US-J03 |
 | Pedir ajuda não muda o estado da missão nem os pontos | App | Dev 2 | US-J09 |
@@ -567,7 +582,7 @@ Esta tabela reúne todas as regras do Ludomus num lugar só. A coluna Frente diz
 | Habilidade de cada chefe (até 10 / 11+): Cogumelo do Depois = Cuidado / Ordem; Monstro da Bagunça = Organização / Ordem; Sofá Gigante = Cuidado / Vigor; Nuvem da Distração = Estudos / Intelecto | App | Dev 1 | US-B04 |
 | O rodízio pula a habilidade com menos de 3 missões na semana; nenhuma com 3 = semana de descanso, sem chefe. Chefe não derrotado até domingo só vai embora, sem tirar nada | App | Dev 1 | US-B04 |
 | Baú do chefe sempre com 5 estrelas: sem sorteio e nunca vendido (ECA Digital, Lei 15.211/2025) | App | Dev 1, Dev 2 | US-B04, US-J05 |
-| Itens raros do herói liberados por nível e comprados com estrelas: óculos (nível 7, 25), brinco (8, 30), chapéu de cogumelo (9, 35), espada (10, 40) | App | Dev 2 | US-J06 |
+| Itens raros do herói liberados por nível e comprados com estrelas: óculos (nível 7, 25), brinco (8, 30), chapéu de cogumelo (9, 35), espada (10, 40), dentinho de morcego (11, 45), gravata-borboleta (12, 50, só no Faísca) | App | Dev 2 | US-J06 |
 | Troca na loja pede confirmação, vira pedido “Aguardando o Guardião” e o botão trava depois do toque | App | Dev 1, Dev 2 | US-B05, US-J07 |
 | Limite de trocas por recompensa: sem limite, 1 por semana ou 1 por mês | Web | Dev 1, Dev 5 | US-B05, US-D07 |
 | O Guardião pode recusar um pedido da loja com recado, só pelo Validar; as moedas voltam na hora e o extrato mostra “pedido recusado, moedas devolvidas” | Web e app | Dev 1, Dev 5, Dev 2 | US-B05, US-D03, US-J07 |
@@ -580,7 +595,7 @@ Esta tabela reúne todas as regras do Ludomus num lugar só. A coluna Frente diz
 | Nunca punir: nada tira moedas, estrelas ou XP; dia sem estrela fica neutro | Tudo | Todas | Definição de pronto |
 | Sem ranking e sem sequência de dias que zera | Tudo | Todas | Definição de pronto |
 | Sugestão de missão só vira missão depois de aprovada; o Guardião define XP, moedas, dia e período; a resposta chega ao jogador em Novidades | App e web | Dev 1, Dev 2, Dev 5 | US-B05, US-J08, US-D03 |
-| Eu escolho: 1 entre 3 opções, ou mudar a ordem do período; o link só aparece no período liberado e some quando a primeira missão do período é feita | App e web | Dev 2, Dev 5 | US-J10, US-D02 |
+| Eu escolho: 1 entre 3 opções, ou mudar a ordem do período; o link aparece no período aberto na tela e some quando a primeira missão do período é feita | App e web | Dev 2, Dev 5 | US-J10, US-D02 |
 | Combinado só salva depois dos 4 critérios (relacionado, respeitoso, razoável, útil) e vai para o jogador ver antes | Web | Dev 5 | US-D06 |
 | “Quero conversar” num combinado vira alerta para o Guardião | App e web | Dev 2, Dev 5 | US-J10, US-D04 |
 | “Levar para a reunião de família” salva o combinado como rascunho, sem valer e sem os 4 critérios; o “Quero conversar” do jogador entra na mesma lista | Web e app | Dev 5, Dev 2 | US-D06, US-J10 |

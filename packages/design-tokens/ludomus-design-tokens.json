@@ -1,8 +1,31 @@
 {
-  "$description": "Ludomus · tokens de design extraídos do protótipo (dez/2026). Base para packages/design-tokens. Tema 'kid' = Faísca (até 10 anos), 'teen' = Brasa (11+), 'web' = Painel do Guardião.",
+  "$description": "Ludomus · tokens de design extraídos do protótipo (dez/2026). Base para packages/design-tokens. Tema 'kid' = Faísca (até 10 anos), 'teen' = Brasa (11+), 'web' = Painel do Guardião. 'theme' traz os temas escuro e de alto contraste; 'font.families' e 'font.scale' trazem as fontes e os tamanhos de letra da Acessibilidade.",
+  "a11y": {
+    "minContrast": 4.5,
+    "minContrastLarge": 3,
+    "minTouch": 44,
+    "$note": "Texto sobre cor sempre com 4,5:1 (WCAG 2.2 AA); 3:1 só para ícones, bordas e texto grande (24px, ou 18,66px em negrito). Botão com texto usa 'action', nunca 'primary' do Faísca."
+  },
   "font": {
     "family": "Nunito",
     "fallback": "sans-serif",
+    "families": {
+      "padrao": "Nunito",
+      "leituraFacil": "Atkinson Hyperlegible",
+      "dislexia": "Lexend",
+      "$note": "Opções de 'Tipo de letra' na Acessibilidade: Padrão, Leitura facilitada e Para dislexia."
+    },
+    "dislexia": {
+      "letterSpacingEm": 0.04,
+      "wordSpacingEm": 0.12
+    },
+    "scale": {
+      "padrao": 1,
+      "grande": 1.15,
+      "maior": 1.3,
+      "maximo": 1.5,
+      "$note": "Os 4 tamanhos de letra da Acessibilidade. Multiplicam font.size e somam com a escala de letra do sistema (textScaler)."
+    },
     "weight": {
       "regular": 600,
       "bold": 700,
@@ -10,6 +33,7 @@
       "black": 900
     },
     "size": {
+      "2xs": 10,
       "xs": 11,
       "sm": 12,
       "md": 13,
@@ -20,19 +44,31 @@
       "3xl": 20,
       "4xl": 22,
       "5xl": 26,
-      "display": 30
+      "display": 30,
+      "xlPlus": 17,
+      "3xlPlus": 21,
+      "6xl": 24,
+      "7xl": 28,
+      "8xl": 36,
+      "hero": 52,
+      "giant": 64
     },
-    "$note": "Tamanhos em px lógicos (dp no Flutter). No app, títulos e botões usam 800; no painel, títulos usam 900."
+    "$note": "Tamanhos em px lógicos (dp no Flutter). No app, títulos e botões usam 800; no painel, títulos usam 900. Tamanhos novos: 2xs 10 (selos), xlPlus 17 (títulos de card e botões grandes), 3xlPlus 21, 6xl 24, 7xl 28 e 8xl 36 (títulos de tela), hero 52 e giant 64 (números de comemoração)."
   },
   "radius": {
     "sm": 5,
     "md": 10,
+    "field": 12,
     "lg": 14,
     "xl": 16,
+    "card": 18,
     "2xl": 20,
     "3xl": 22,
+    "panel": 24,
     "sheet": 28,
-    "pill": 999
+    "hero": 30,
+    "pill": 999,
+    "$note": "field 12 (campos, chips e botões pequenos), card 18 (cards de lista), panel 24 (cards grandes), hero 30 (aviso de comemoração ao concluir missão). O cartão do herói no Meu dia usa sheet (28)."
   },
   "space": {
     "1": 3,
@@ -43,7 +79,18 @@
     "6": 12,
     "7": 14,
     "8": 20,
-    "9": 24
+    "9": 24,
+    "px1": 1,
+    "px2": 2,
+    "px5": 5,
+    "px16": 16,
+    "px18": 18,
+    "px22": 22,
+    "px28": 28,
+    "px32": 32,
+    "px40": 40,
+    "px48": 48,
+    "$note": "As chaves 1 a 9 são a escala original. As chaves pxN completam os valores usados no protótipo (N em px)."
   },
   "size": {
     "appFrame": {
@@ -58,6 +105,22 @@
       "max": 260
     }
   },
+  "opacity": {
+    "pressed": 0.85,
+    "muted": 0.8,
+    "disabled": 0.55
+  },
+  "shadow": {
+    "heroRing": 10,
+    "focusRing": 4,
+    "$note": "Anel em volta do herói (heroRing) e de foco (focusRing), em px, na cor primarySoft da faixa; no escuro, na cor da borda."
+  },
+  "motion": {
+    "popMs": 350,
+    "bobMs": 2400,
+    "bobRepeat": 2,
+    "$note": "pop = comemoração ao concluir (ease-out); bob = herói flutuando (ease-in-out), que balança bobRepeat vezes (cerca de 5 s) e para: movimento com mais de 5 s precisaria de um jeito de pausar (WCAG 2.2.2). Com movimento reduzido, nenhuma animação roda."
+  },
   "color": {
     "kid": {
       "background": "#fbf8f3",
@@ -70,7 +133,20 @@
       "primarySoft": "#e8f5e1",
       "primarySofter": "#f2faee",
       "accent": "#9be07f",
-      "onPrimary": "#ffffff"
+      "onPrimary": "#ffffff",
+      "action": "#38842a",
+      "onAction": "#ffffff",
+      "dot": "#cfc6b8",
+      "bossLife": "#d4631f",
+      "bossSoft": "#ffeede",
+      "heroShadow": "#d3ecc6",
+      "tabsBackground": "#f6f2ea",
+      "starDotBorder": "#5b974a",
+      "textSecondary": "#5a6a52",
+      "eventText": "#4d6b8f",
+      "disabled": "#b8afa3",
+      "disabledText": "#8a8178",
+      "$note": "primary (#5bb34a) é para barras, ícones e fundos sem texto: branco sobre ele dá 2,6:1. Botão e etiqueta com texto branco usam action (4,7:1). Chefe da semana: bossLife na barra de vida e bossSoft no fundo (o mesmo tom de status.orangeSoft). bossLife e starDotBorder têm 3:1 com o fundo (WCAG para barras e contornos); o laranja #ff9a5a fica só no desenho do chefe."
     },
     "teen": {
       "background": "#f6f5fa",
@@ -85,7 +161,16 @@
       "accent": "#9b80ec",
       "mint": "#7fe0c4",
       "mintSoft": "#c9f1ec",
-      "onPrimary": "#ffffff"
+      "onPrimary": "#ffffff",
+      "action": "#6a52c4",
+      "onAction": "#ffffff",
+      "bossLife": "#1f8f86",
+      "bossSoft": "#dff4f1",
+      "bossText": "#1f6b65",
+      "heroShadow": "#ddd6f7",
+      "tabsBackground": "#f5f4f9",
+      "textSecondary": "#5d5878",
+      "$note": "bossLife (#1f8f86) tem 3,4:1 com bossSoft, o mínimo de 3:1 para barras; o verde-água #2fa39a fica só no desenho do chefe."
     },
     "web": {
       "background": "#f6f5fa",
@@ -99,33 +184,235 @@
       "primaryDark": "#5a44b8",
       "primarySoft": "#ece8fb",
       "accent": "#9b80ec",
+      "action": "#6a52c4",
+      "onAction": "#ffffff",
       "playerKid": "#5bb34a",
+      "playerKidAction": "#38842a",
       "playerKidSoft": "#e8f5e1",
       "playerKidText": "#3d7a2e",
       "playerTeen": "#6a52c4",
-      "$note": "No painel, roxo é a cor de ação; verde e roxo claro identificam o jogador (Faísca ou Brasa).",
-      "primaryStrong": "#43328f"
+      "primaryStrong": "#43328f",
+      "accentSoft": "#c9bcff",
+      "$note": "No painel, roxo é a cor de ação; verde e roxo claro identificam o jogador (Faísca ou Brasa). Marca do Faísca com texto branco usa playerKidAction."
+    },
+    "neutral": {
+      "disabled": "#c9c4d6",
+      "disabledText": "#7a7590",
+      "field": "#fbfafc",
+      "borderStrong": "#dcd8e8",
+      "borderSoft": "#efedf5",
+      "selectedSoft": "#f3f0fd",
+      "$note": "Cinzas do painel e dos formulários. disabledText fica abaixo de 4,5:1 de propósito: texto desabilitado é exceção na WCAG."
     },
     "reward": {
       "star": "#ffd23f",
       "coin": "#ffc93c",
       "coinDark": "#f2a900",
+      "coinStroke": "#e0a816",
       "goldText": "#8a5d00",
       "goldSoft": "#fff1c9",
-      "goldSofter": "#fff6dc"
+      "goldSofter": "#fff6dc",
+      "goldBorder": "#f0d58a"
     },
     "status": {
       "danger": "#e05a3a",
+      "dangerAction": "#b3403a",
+      "dangerStrong": "#a12f2a",
       "dangerText": "#8f2c26",
       "dangerSoft": "#fde8e6",
+      "success": "#3d7a2e",
+      "successText": "#2c5a21",
+      "successSoft": "#e8f5e1",
+      "warningSoft": "#fff4cf",
+      "warningSoftAlt": "#fff1c2",
+      "warningText": "#6b4a00",
+      "warningStrong": "#4d3a00",
+      "orange": "#e08a2e",
+      "orangeSoft": "#ffeede",
+      "orangeText": "#a24f12",
       "info": "#1f5fa8",
       "infoSoft": "#e3efff",
-      "$note": "info = pedido recusado na loja (azul, sem tom de erro)."
+      "infoText": "#2c6aa0",
+      "infoSoftAlt": "#e3f2fd",
+      "infoIcon": "#3d7ccf",
+      "infoIconSoft": "#eef5fd",
+      "infoTextAlt": "#3d6fb0",
+      "dangerBorder": "#f3d6d6",
+      "dangerBorderStrong": "#e8a39d",
+      "$note": "info = pedido recusado na loja e missão para revisar (azul, sem tom de erro). danger (#e05a3a) é só para ícones, bolinhas e marcas sem texto (branco sobre ele dá 3,7:1). Contador com número, como o do sino de Novidades, e botão ou etiqueta com texto branco usam dangerAction (#b3403a, 5,7:1)."
+    },
+    "achievement": {
+      "blue": "#7fb7e8",
+      "orange": "#ff8a5c",
+      "purple": "#b48ae8",
+      "red": "#e05a5a",
+      "pink": "#f07aa0",
+      "pinkText": "#b23a62",
+      "$note": "Cores das medalhas e das habilidades em Conquistas. São enfeite: o nome da medalha vai sempre em texto comum."
+    },
+    "avatar": {
+      "blue": "#9fd8ff",
+      "pink": "#ffc2d3",
+      "green": "#c8efb9",
+      "yellow": "#ffe0a8",
+      "$note": "Fundo dos avatares dos Guardiões (inicial em texto comum por cima)."
+    },
+    "illustration": {
+      "coral": "#ff8f6b",
+      "pink": "#ff7fae",
+      "pinkLight": "#ff9fc4",
+      "lilac": "#c99cf0",
+      "caramel": "#d9a066",
+      "red": "#ff6b6b",
+      "silver": "#c9d3df",
+      "orange": "#ffb23e",
+      "$note": "Acessórios do herói (Pet) e figuras da senha. Fazem parte do desenho, como o contorno dos dragões: não mudam com o tema."
     },
     "hero": {
       "faiscaOutline": "#4a3328",
       "brasaOutline": "#262626",
       "$note": "Contorno dos dragões; as ilustrações completas estão nos PNGs/HTML."
+    }
+  },
+  "theme": {
+    "$description": "Temas da Acessibilidade, vindos da tela Preferências do protótipo. Cada tema troca as cores base; recompensa (estrela, moeda) e contorno dos heróis não mudam. borderWidth em px.",
+    "$note": "Os fundos suaves (goldSoft, warningSoft, dangerSoft, successSoft, infoSoft) e os textos de cada tipo trocam junto com o tema: nunca use os de color.reward e color.status num tema escuro ou de alto contraste. No alto contraste, o fundo suave é igual à superfície, então avisos e etiquetas se separam pela borda (borderWidth 2), não pela cor. Chefe, sombra do herói e faixa das abas também trocam: no escuro a sombra usa a cor da borda e a faixa usa o fundo da página; no alto contraste o fundo do chefe é a superfície e a sombra some (fica da cor do fundo).",
+    "dark": {
+      "kid": {
+        "background": "#1c1a26",
+        "surface": "#2a2736",
+        "border": "#3a3648",
+        "text": "#f3f1fa",
+        "textMuted": "#bdb8d0",
+        "action": "#7bd468",
+        "onAction": "#141220",
+        "accentText": "#8fe07c",
+        "dangerText": "#ff9b8f",
+        "warningText": "#ffd66b",
+        "goldSoft": "#3d3420",
+        "goldText": "#ffd66b",
+        "warningSoft": "#3d3420",
+        "dangerSoft": "#452a2c",
+        "successSoft": "#24382a",
+        "successText": "#8fe07c",
+        "infoSoft": "#22344a",
+        "infoText": "#9cc8f5",
+        "bossSoft": "#3d2c20",
+        "heroShadow": "#3a3648",
+        "tabsBackground": "#1c1a26",
+        "textSecondary": "#bdb8d0",
+        "eventText": "#9cc8f5",
+        "disabled": "#4a4560",
+        "disabledText": "#8f8aa3",
+        "goldBorder": "#6b5a2a",
+        "dangerBorder": "#6b3a3e",
+        "bossLife": "#ff9a5a",
+        "starDotBorder": "#8f8aa3",
+        "borderWidth": 1
+      },
+      "teen": {
+        "background": "#1c1a26",
+        "surface": "#2a2736",
+        "border": "#3a3648",
+        "text": "#f3f1fa",
+        "textMuted": "#bdb8d0",
+        "action": "#a996ff",
+        "onAction": "#141220",
+        "accentText": "#bcaeff",
+        "dangerText": "#ff9b8f",
+        "warningText": "#ffd66b",
+        "goldSoft": "#3d3420",
+        "goldText": "#ffd66b",
+        "warningSoft": "#3d3420",
+        "dangerSoft": "#452a2c",
+        "successSoft": "#24382a",
+        "successText": "#8fe07c",
+        "infoSoft": "#22344a",
+        "infoText": "#9cc8f5",
+        "bossSoft": "#1f3a38",
+        "bossText": "#7fe0c4",
+        "heroShadow": "#3a3648",
+        "tabsBackground": "#1c1a26",
+        "textSecondary": "#bdb8d0",
+        "eventText": "#9cc8f5",
+        "disabled": "#4a4560",
+        "disabledText": "#8f8aa3",
+        "goldBorder": "#6b5a2a",
+        "dangerBorder": "#6b3a3e",
+        "bossLife": "#2fa39a",
+        "starDotBorder": "#8f8aa3",
+        "borderWidth": 1
+      }
+    },
+    "highContrastLight": {
+      "all": {
+        "background": "#ffffff",
+        "surface": "#ffffff",
+        "border": "#000000",
+        "text": "#000000",
+        "textMuted": "#111111",
+        "action": "#000000",
+        "onAction": "#ffffff",
+        "accentText": "#000000",
+        "dangerText": "#8f2c26",
+        "warningText": "#4d3a00",
+        "goldSoft": "#ffffff",
+        "goldText": "#4d3a00",
+        "warningSoft": "#ffffff",
+        "dangerSoft": "#ffffff",
+        "successSoft": "#ffffff",
+        "successText": "#2c5a21",
+        "infoSoft": "#ffffff",
+        "infoText": "#1f5fa8",
+        "bossSoft": "#ffffff",
+        "bossText": "#000000",
+        "heroShadow": "#ffffff",
+        "tabsBackground": "#ffffff",
+        "textSecondary": "#000000",
+        "eventText": "#1f5fa8",
+        "disabled": "#111111",
+        "disabledText": "#111111",
+        "goldBorder": "#000000",
+        "dangerBorder": "#000000",
+        "bossLife": "#000000",
+        "starDotBorder": "#000000",
+        "borderWidth": 2
+      }
+    },
+    "highContrastDark": {
+      "all": {
+        "background": "#000000",
+        "surface": "#000000",
+        "border": "#ffffff",
+        "text": "#ffffff",
+        "textMuted": "#ffffff",
+        "action": "#ffd400",
+        "onAction": "#000000",
+        "accentText": "#ffd400",
+        "dangerText": "#ff9b8f",
+        "warningText": "#ffd400",
+        "goldSoft": "#000000",
+        "goldText": "#ffd400",
+        "warningSoft": "#000000",
+        "dangerSoft": "#000000",
+        "successSoft": "#000000",
+        "successText": "#ffffff",
+        "infoSoft": "#000000",
+        "infoText": "#9cc8f5",
+        "bossSoft": "#000000",
+        "bossText": "#ffffff",
+        "heroShadow": "#000000",
+        "tabsBackground": "#000000",
+        "textSecondary": "#ffffff",
+        "eventText": "#9cc8f5",
+        "disabled": "#888888",
+        "disabledText": "#ffffff",
+        "goldBorder": "#ffffff",
+        "dangerBorder": "#ffffff",
+        "bossLife": "#ffd400",
+        "starDotBorder": "#ffffff",
+        "borderWidth": 2
+      }
     }
   }
 }
