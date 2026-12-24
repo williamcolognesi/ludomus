@@ -1,7 +1,7 @@
 -- US-B08 · Alertas do Guardião e pedido de ajuda: quem vê, os três grupos, a resposta que chega ao jogador e o recado de voz.
 -- Depende do seed (Guilda Souza, Ana a0..01, Carlos a0..02, Lia c0..01, Theo c0..02).
 begin;
-select plan(78);
+select plan(96);
 
 insert into public.aparelhos (id, guilda_id, nome, uso, token_hash) values
   ('f1000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', 'Teste Lia',  'jogadores', 'teste-lia'),
@@ -158,6 +158,8 @@ reset role;
 update public.pedidos_ajuda set recado_enviado_em = now() - interval '8 days' where ocorrencia_id = pg_temp.id(6);
 update storage.objects set created_at = now() - interval '8 days' where name = pg_temp.voz(6);
 select is(pg_temp.lixo(), 1, 'depois de 7 dias sem resposta, a limpeza leva o recado');
+select is((select (x -> 'ajuda' ->> 'recado_expirou') || coalesce(x -> 'ajuda' ->> 'recado', '') from jsonb_array_elements(pg_temp.grupo('precisa')) x where x ->> 'titulo' like '%M6'),
+  'true', 'o pedido continua, com "O recado de voz expirou"');
 update public.pedidos_ajuda set recado_enviado_em = now() where ocorrencia_id = pg_temp.id(6);
 select is(pg_temp.lixo(), 0, 'dentro do prazo, não');
 set local role authenticated;
@@ -165,6 +167,28 @@ select lives_ok($$ select public.responder_ajuda(pg_temp.pedido(6), 'Olha na gav
 select is((select count(*)::int from storage.objects), 0, 'e o recado já não abre');
 reset role;
 select is(pg_temp.lixo(), 1, 'o arquivo vai para a limpeza');
+
+-- ---------------------------------------------------------------------------
+-- "Já resolvemos", sem resposta
+-- ---------------------------------------------------------------------------
+select pg_temp.oc(7, 1);
+delete from public.novidades;
+set local role authenticated;
+select pg_temp.entra('lia');
+select public.pedir_ajuda(pg_temp.id(7), 'outra');
+select throws_ok($$ select public.resolver_ajuda(pg_temp.pedido(7)) $$, 'P0001', 'nao_autenticado', 'o jogador não resolve');
+select pg_temp.entra('fora');
+select throws_ok($$ select public.resolver_ajuda(pg_temp.pedido(7)) $$, 'P0001', 'ajuda_nao_encontrada', 'nem outra guilda');
+select pg_temp.entra('ana');
+select lives_ok($$ select public.resolver_ajuda(pg_temp.pedido(7)) $$, 'a Ana marca como resolvido');
+select pg_temp.entra('carlos');
+select lives_ok($$ select public.resolver_ajuda(pg_temp.pedido(7)) $$, 'o Carlos também toca, sem erro');
+select throws_ok($$ select public.responder_ajuda(pg_temp.pedido(7), 'Oi') $$, 'P0001', 'ajuda_respondida', 'e já não dá para responder');
+select is((select x ->> 'resolvido_por' from jsonb_array_elements(pg_temp.grupo('anteriores')) x where x ->> 'titulo' like '%M7'), 'Mãe Ana', 'fica quem resolveu primeiro');
+select pg_temp.entra('lia');
+select is(pg_temp.ajuda(7) ->> 'esperando', 'false', 'a Lia deixa de ver "Esperando ajuda"');
+select is((select count(*)::int from public.novidades), 0, 'sem novidade: ninguém respondeu nada');
+reset role;
 
 -- ---------------------------------------------------------------------------
 -- Combinado, loja, prazo e missão removida
@@ -210,6 +234,33 @@ delete from public.missoes_dia where id = pg_temp.id(2);
 select is((select count(*)::int from public.alertas where titulo like 'Theo pediu%'), 0, 'missão que sai leva o alerta junto');
 select is((select string_agg(tablename::text, ' ' order by tablename) from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public'),
   'alertas missoes_dia novidades pedidos_loja sugestoes', 'tabelas em tempo real');
+
+-- ---------------------------------------------------------------------------
+-- Lembrete de sexta e domingo
+-- ---------------------------------------------------------------------------
+delete from public.missoes where guilda_id = pg_temp.g();
+delete from public.alertas;
+select is(public.criar_lembretes('2026-12-25'), 0, 'nada esperando, sem lembrete');
+select pg_temp.oc(21, 1, 0, 'aguardando'), pg_temp.oc(22, 1, -2, 'aguardando'), pg_temp.oc(23, 2, 0, 'aguardando');
+select is(public.criar_lembretes('2026-12-24'), 0, 'quinta, não');
+select is(public.criar_lembretes('2026-12-25') || ' ' || public.criar_lembretes('2026-12-25') || ' ' || public.criar_lembretes('2026-12-27'), '1 0 1',
+  'sexta e domingo, uma vez por dia');
+-- Os dias acima podem não ser hoje: deixa um só, valendo hoje.
+delete from public.alertas where vale_ate = '2026-12-27';
+update public.alertas set vale_ate = public.hoje_sp();
+set local role authenticated;
+select pg_temp.entra('ana');
+select is((select (x ->> 'titulo') || ': ' || (x ->> 'texto') from jsonb_array_elements(pg_temp.grupo('saber')) x), '3 missões esperando você: Lia 2, Theo 1', 'o número é o de agora');
+select public.aprovar_missao(pg_temp.id(21)), public.aprovar_missao(pg_temp.id(23));
+select is((select (x ->> 'titulo') || ': ' || (x ->> 'texto') from jsonb_array_elements(pg_temp.grupo('saber')) x), '1 missão esperando você: Lia 1', 'e muda conforme aprovam');
+select throws_ok($$ select public.criar_lembretes() $$, '42501', null, 'só a rotina cria lembrete');
+reset role;
+update public.alertas set vale_ate = public.hoje_sp() - 1;
+select is(pg_temp.titulos('saber'), null, 'some quando o dia acaba');
+update public.alertas set vale_ate = public.hoje_sp();
+select public.aprovar_missao(pg_temp.id(22));
+select is(pg_temp.titulos('saber'), null, 'ou quando nada mais espera');
+select is((select schedule from cron.job where jobname = 'lembretes'), '0 10 * * 0,5', 'agendado para 7h de Brasília');
 
 select * from finish();
 rollback;

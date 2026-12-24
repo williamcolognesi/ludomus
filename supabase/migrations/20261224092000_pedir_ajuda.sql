@@ -2,6 +2,7 @@
 --
 -- pedir_ajuda       o jogador escolhe o motivo e pode mandar um recado de voz. Não muda a missão nem os pontos
 -- responder_ajuda   a primeira resposta vale para todos os Guardiões e chega ao jogador em Novidades
+-- resolver_ajuda    "Já resolvemos": fecha o pedido sem resposta. Vale para todos os Guardiões
 -- alertas_da_guilda a central de alertas, com o pedido de ajuda dentro
 --
 -- Um pedido esperando por missão: pedir de novo atualiza o mesmo. Depois da resposta, pode pedir outra vez.
@@ -32,7 +33,7 @@ create table public.pedidos_ajuda (
   respondido_em     timestamptz,
   respondido_por    uuid references auth.users (id) on delete set null,
   foreign key (jogador_id, guilda_id) references public.jogadores (id, guilda_id) on delete cascade,
-  constraint pedidos_ajuda_respondido_check check ((resposta is null) = (respondido_em is null)),
+  constraint pedidos_ajuda_respondido_check check (resposta is null or respondido_em is not null),
   constraint pedidos_ajuda_recado_data_check check ((recado_caminho is null) or (recado_enviado_em is not null))
 );
 create unique index pedidos_ajuda_um_aberto_idx on public.pedidos_ajuda (ocorrencia_id) where respondido_em is null;
@@ -41,6 +42,7 @@ create index pedidos_ajuda_jogador_idx on public.pedidos_ajuda (jogador_id);
 create index pedidos_ajuda_guilda_idx on public.pedidos_ajuda (guilda_id);
 create unique index pedidos_ajuda_recado_idx on public.pedidos_ajuda (recado_caminho) where recado_caminho is not null;
 comment on table public.pedidos_ajuda is 'Preciso de ajuda. Não muda o estado da missão nem os pontos.';
+comment on column public.pedidos_ajuda.respondido_em is 'Respondido ou, com resposta nula, marcado como resolvido.';
 
 revoke all on public.pedidos_ajuda from anon, authenticated;
 grant select on public.pedidos_ajuda to authenticated;
@@ -301,7 +303,7 @@ begin
   end if;
   if a.respondido_em is not null then
     perform public._erro('ajuda_respondida',
-      coalesce(public.guardiao_para_o_jogador(a.guilda_id, a.respondido_por), 'Outro Guardião') || ' já respondeu esse pedido.');
+      coalesce(public.guardiao_para_o_jogador(a.guilda_id, a.respondido_por), 'Outro Guardião') || ' já cuidou desse pedido.');
   end if;
   if v_resposta is null or char_length(v_resposta) > 280 then
     perform public._erro('resposta_invalida', 'Escreva uma resposta de até 280 letras.');
@@ -314,6 +316,29 @@ begin
 end;
 $$;
 
+-- Conversaram ao vivo: o jogador só deixa de ver "Esperando ajuda". Se outro Guardião já cuidou, não muda nada.
+create function public.resolver_ajuda(p_pedido_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid uuid := public._exigir_guardiao_logado();
+  a     public.pedidos_ajuda;
+begin
+  select * into a from public.pedidos_ajuda where id = p_pedido_id for update;
+  if not found or not public.eh_guardiao(a.guilda_id) then
+    perform public._erro('ajuda_nao_encontrada', 'Esse pedido de ajuda não está mais aqui.');
+  end if;
+  if a.respondido_em is null then
+    update public.pedidos_ajuda set respondido_em = now(), respondido_por = v_uid where id = a.id;
+    perform public._resolver_alerta('ajuda', a.id);
+  end if;
+end;
+$$;
+
+-- O lembrete (categoria missao) só aparece no dia dele e enquanto houver missão esperando; o número é o de agora.
 -- "resolvido_por" é nulo quando quem resolveu saiu da guilda ("Ex-Guardião").
 create function public.alertas_da_guilda(p_guilda_id uuid)
 returns jsonb
@@ -327,20 +352,31 @@ begin
     perform public._erro('sem_permissao', 'Você não é Guardião desta guilda.');
   end if;
   return (
-    with x as (
+    with e as (
+      select sum(q.n)::int as total, string_agg(j.nome || ' ' || q.n, ', ' order by j.nome, j.id) as por_jogador
+        from (select o.jogador_id, count(*) as n from public.missoes_dia o
+               where o.guilda_id = p_guilda_id and o.status = 'aguardando' group by o.jogador_id) q
+        join public.jogadores j on j.id = q.jogador_id
+    ), x as (
       select a.*, l.lido_em,
-             case when a.precisa and a.resolvido_em is null then 'precisa'
+             case when a.categoria = 'missao' and (e.total is null or a.vale_ate <> public.hoje_sp()) then null
+                  when a.precisa and a.resolvido_em is null then 'precisa'
                   when greatest(a.resolvido_em, case when not a.precisa then l.lido_em end)
                        > now() - interval '7 days' then 'anteriores'
                   when not a.precisa and l.lido_em is null and a.criado_em > now() - interval '7 days'
                        and (a.vale_ate is null or a.vale_ate >= public.hoje_sp()) then 'saber' end as grupo
         from public.alertas a
+        cross join e
         left join public.alertas_lidos l on l.alerta_id = a.id and l.usuario_id = (select auth.uid())
        where a.guilda_id = p_guilda_id
     ), y as (
       select x.grupo, coalesce(x.resolvido_em, x.lido_em, x.criado_em) as quando, x.criado_em, x.id,
              jsonb_build_object(
-               'id', x.id, 'categoria', x.categoria, 'jogador_id', x.jogador_id, 'titulo', x.titulo, 'texto', x.texto,
+               'id', x.id, 'categoria', x.categoria, 'jogador_id', x.jogador_id,
+               'titulo', case when x.categoria <> 'missao' then x.titulo
+                              when e.total = 1 then '1 missão esperando você'
+                              else e.total || ' missões esperando você' end,
+               'texto', case when x.categoria = 'missao' then e.por_jogador else x.texto end,
                'referencia_id', x.referencia_id, 'criado_em', x.criado_em,
                'novo', x.lido_em is null and x.resolvido_em is null,
                'resolvido_em', x.resolvido_em,
@@ -349,8 +385,10 @@ begin
                'ajuda', case when p.id is not null then jsonb_build_object(
                  'ocorrencia_id', p.ocorrencia_id, 'etapa', p.etapa, 'resposta', p.resposta,
                  'recado', case when public._recado_em_uso(p) then p.recado_caminho end,
+                 'recado_expirou', p.recado_caminho is not null and not public._recado_em_uso(p),
                  'ja_terminou', o.status in ('aguardando', 'concluida')) end) as j
         from x
+        cross join e
         left join public.pedidos_ajuda p on x.categoria = 'ajuda' and p.id = x.referencia_id
         left join public.missoes_dia o on o.id = p.ocorrencia_id
        where x.grupo is not null
@@ -364,9 +402,9 @@ end;
 $$;
 
 revoke execute on function public.pedir_ajuda(uuid, public.motivo_ajuda, int, text), public.responder_ajuda(uuid, text),
-  public.alertas_da_guilda(uuid) from public, anon;
+  public.resolver_ajuda(uuid), public.alertas_da_guilda(uuid) from public, anon;
 grant execute on function public.pedir_ajuda(uuid, public.motivo_ajuda, int, text), public.responder_ajuda(uuid, text),
-  public.alertas_da_guilda(uuid) to authenticated;
+  public.resolver_ajuda(uuid), public.alertas_da_guilda(uuid) to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Meu dia: igual à anterior, mais "ajuda" em cada missão por fazer: o último pedido, com a resposta se já veio

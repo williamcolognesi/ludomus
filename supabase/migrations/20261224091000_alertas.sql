@@ -17,9 +17,10 @@
 --   pedidos_loja cancelado             cria um "para saber"
 --   pedido de ajuda                    na migration seguinte
 --
--- Missões, pedidos da loja e ideias esperando não viram alerta: ficam no Validar.
+-- Missões, pedidos da loja e ideias esperando não viram alerta: ficam no Validar. A exceção é o lembrete de sexta e
+-- domingo (20261224093000_lembretes.sql).
 
-create type public.categoria_alerta as enum ('ajuda', 'escola', 'loja', 'combinado', 'guilda');
+create type public.categoria_alerta as enum ('ajuda', 'escola', 'loja', 'combinado', 'missao', 'guilda');
 
 create table public.alertas (
   id            uuid primary key default gen_random_uuid(),
