@@ -169,7 +169,7 @@ class Component extends DCLogic {
         askRemove: () => this.setState({ confirm: id }), cancelRemove: () => this.setState({ confirm: '' }),
         confirming: confirm === id,
         confirmTitle: t.you ? 'Sair da guilda?' : pending ? 'Cancelar o convite de ' + first + '?' : 'Remover ' + first + '?',
-        confirmText: t.you ? (alone ? 'Você é o único Guardião. Convide outra pessoa antes de sair.' : 'Você perde o acesso na hora. O que já fez continua no histórico.') : pending ? 'O link e o código param de funcionar na hora.' : first + ' perde o acesso na hora. O que já aprovou continua no histórico.',
+        confirmText: t.you ? (alone ? 'Você é o único Guardião. Convide outra pessoa antes de sair.' : 'Você perde o acesso na hora. O que já fez continua no histórico.') : pending ? 'O link e o código param de funcionar na hora.' : first + ' perde o acesso na hora. O que já aprovou continua no histórico. Os celulares de Guardião de ' + first + ' saem desta guilda; os dos jogadores continuam conectados. Convites enviados por ' + first + ' e ainda não aceitos são apagados.',
         removeTxt: t.you ? 'Sair' : pending ? 'Cancelar convite' : 'Remover',
         remove: () => {
           if (alone) { this.setState({ confirm: '' }); return; }

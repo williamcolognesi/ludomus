@@ -264,8 +264,8 @@ O backend guarda as regras do jogo e a segurança: os dois apps só chamam funç
 **US-B09 · Excluir dados** Como Guardião, quero baixar e excluir os dados de um jogador ou da minha conta, para exercer meus direitos da LGPD.
 
 - Exportar os dados do jogador em arquivo antes de excluir.
-- Excluir jogador apaga perfil, missões, moedas e provas e desconecta o aparelho; avisa os outros Guardiões.
-- Excluir conta apaga nome, e-mail, PIN e aparelhos; no histórico aparece “Ex-Guardião”.
+- Excluir jogador apaga perfil, missões, moedas e provas e desconecta o celular em que ele joga: se um irmão usa o mesmo celular, é preciso ler o QR code de novo. Celular de Guardião não é desconectado. Avisa os outros Guardiões.
+- Excluir conta apaga nome, e-mail, PIN, os celulares de Guardião da pessoa e os convites que ela mandou e ninguém aceitou; os celulares dos jogadores continuam conectados, mesmo os que ela conectou. No histórico aparece “Ex-Guardião”, e o aviso aos outros Guardiões diz “Um Guardião excluiu a conta”, sem nome. Avisos da guilda são apagados depois de 14 dias.
 
 **US-B10 · Dados de exemplo** Como equipe, quero um banco populado igual ao protótipo, para testar e apresentar.
 
@@ -484,8 +484,8 @@ Dev 4 monta a base do painel e cuida de quem entra, de qual guilda está aberta 
 **US-W09 · Privacidade: excluir e sair** Como Guardião, quero excluir dados e sair da guilda com segurança, para exercer meus direitos.
 
 - Baixar ou excluir os dados de um jogador, com confirmação.
-- Sair da guilda pelo meu cartão em Guardiões; o último Guardião não sai sem convidar alguém ou excluir a guilda.
-- Excluir minha conta pedindo a senha. Fica em Minha conta, que abre ao tocar no nome no rodapé do menu, junto com dados, trocar e-mail e senha, sair de cada guilda e baixar meus dados.
+- Sair da guilda pelo meu cartão em Guardiões; o último Guardião não sai sem convidar alguém ou excluir a guilda. Ao sair ou ser removido, saem só os celulares de Guardião da pessoa nesta guilda; os celulares dos jogadores continuam conectados, mesmo os que ela conectou. O PIN é da conta e só é apagado se a pessoa não estiver em outra guilda. Os convites que ela mandou e ninguém aceitou são apagados.
+- Excluir minha conta pedindo a senha. Conta só do Google não tem senha: para excluir, precisa ter entrado há menos de 10 minutos (senão, entra de novo com o Google). Fica em Minha conta, que abre ao tocar no nome no rodapé do menu, junto com dados, trocar e-mail e senha, sair de cada guilda e baixar meus dados.
 - Menu do **Painel do Guardião**: Dia a dia (Visão geral, Validar, Alertas, Acompanhamento) · Planejar (Missões, Combinados, Agenda escolar, Loja) · Guilda (Jogadores, Acessibilidade, Guardiões). O número do Validar soma missões, pedidos da loja e sugestões.
 
 ## Dev 5 · Web: dia a dia
