@@ -92,7 +92,7 @@ a{color:#5a44b8}a:hover{color:#43328f}
 </div>
 </fieldset>
 
-<sc-if value="{{notEditing}}" hint-placeholder-val="{{ true }}"><button onClick="{{toggleShow}}" aria-pressed="{{show}}" style="margin-top: 12px; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid #e7e4f0; background: #fbfafc; color: #22202e; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; text-align: left">Mostrar para {{kidA}} antes<span style="width: 42px; height: 24px; flex: none; border-radius: 999px; background: {{swBg}}; position: relative"><span style="position: absolute; top: 3px; left: {{swLeft}}; width: 18px; height: 18px; border-radius: 50%; background: #fff"></span></span></button></sc-if>
+<sc-if value="{{notEditing}}" hint-placeholder-val="{{ true }}"><button onClick="{{toggleShow}}" aria-pressed="{{show}}" style="margin-top: 12px; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid #e7e4f0; background: #fbfafc; color: #22202e; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; text-align: left"><span><span style="display: block">Mostrar para {{kidA}} antes</span><span style="display: block; margin-top: 2px; font-size: 12px; font-weight: 600; color: #66627a; line-height: 1.4">{{showTxt}}</span></span><span style="width: 42px; height: 24px; flex: none; border-radius: 999px; background: {{swBg}}; position: relative"><span style="position: absolute; top: 3px; left: {{swLeft}}; width: 18px; height: 18px; border-radius: 50%; background: #fff"></span></span></button></sc-if>
 
 <button onClick="{{save}}" disabled="{{cantSave}}" style="margin-top: 14px; width: 100%; height: 48px; border-radius: 999px; border: none; background: {{saveBg}}; color: #fff; font: inherit; font-size: 15px; font-weight: 900; cursor: pointer">{{saveLabel}}</button>
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap">
@@ -184,7 +184,7 @@ class Component extends DCLogic {
       kids, kid: fKid, kidA, fT, fThen,
       onT: (e) => this.setState({ fT: e.target.value }), onThen: (e) => this.setState({ fThen: e.target.value }),
       crit, nChecked: n, show, toggleShow: () => this.setState({ show: !show }),
-      swBg: show ? '#6a52c4' : '#c9c4d6', swLeft: show ? '21px' : '3px',
+      swBg: show ? '#6a52c4' : '#c9c4d6', showTxt: show ? 'Vale a partir de amanhã. ' + fKid + ' recebe o aviso hoje e já vê o combinado.' : 'Vale já. ' + fKid + ' recebe o aviso e vê o combinado na hora.', swLeft: show ? '21px' : '3px',
       cantSave: !ok, saveBg: ok ? '#6a52c4' : '#bdb8d0',
       saveLabel: ok ? (editing ? 'Salvar alteração' : 'Salvar combinado') : (n === 3 ? 'Confira o critério que falta' : 'Confira os ' + (4 - n) + ' critérios que faltam'),
       save: () => {

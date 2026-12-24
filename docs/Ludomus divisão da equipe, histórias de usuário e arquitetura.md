@@ -350,7 +350,7 @@ O app do jogador é o coração do Ludomus: cada tela existe em duas versões, a
 
 - Sem saldo: botão desativado e quanto falta, com barrinha.
 - Toda troca pede confirmação e vira pedido “Aguardando o Guardião”; o botão trava depois do toque.
-- Extrato com ganhos e trocas. Trocas mostram o valor que saiu (ex.: −120). Mostra uma semana por vez (segunda a domingo), abrindo em “Esta semana”, com setas até 3 semanas atrás; “Ganhou” e “Trocou” são da semana mostrada e o saldo é sempre o total. O que tem mais de 4 semanas só aparece no Acompanhamento da web.
+- Extrato com ganhos e trocas. Trocas mostram o valor que saiu (ex.: −120). Mostra uma semana por vez (segunda a domingo), abrindo em “Esta semana”, com setas até 3 semanas atrás; “Ganhou” e “Trocou” são da semana mostrada e o saldo é sempre o total. Pedido recusado ou cancelado não entra no “Trocou”; no extrato aparecem as duas linhas, a que saiu e a que voltou. O que tem mais de 4 semanas só aparece no Acompanhamento da web.
 - “Seus pedidos” na Loja mostra sempre os que estão esperando, com “Cancelar pedido”. Entregues e recusados aparecem só no dia em que foram resolvidos (o recusado traz o recado do Guardião e avisa que as moedas voltaram) e saem no dia seguinte; o histórico fica em Minhas moedas. Sem nenhum pedido, o card some e fica só o link Minhas moedas.
 - Telas: Loja, Confirmar troca, Minhas moedas.
 
@@ -537,7 +537,7 @@ Dev 5 faz as telas que o Guardião usa toda semana: planejar missões, confirmar
 **US-D06 · Combinados** Como Guardião, quero registrar combinados com consequências justas, para educar sem punir.
 
 - Só salva depois de conferir os 4 critérios: relacionado, respeitoso, razoável e útil.
-- “Mostrar para o jogador antes” vem ligado.
+- “Mostrar para o jogador antes” vem ligado. Ligado, o combinado novo vale a partir de amanhã; desligado, vale já. Nos dois casos o jogador recebe o aviso e vê o combinado na hora.
 - Lista **Para a reunião de família**: rascunhos e pedidos “Quero conversar”, com Ativar, Descartar, Editar combinado e Manter como está.
 - Cada combinado com **Editar**, **Pausar/Retomar** e **Encerrar** (confirmação; vai para o histórico). Editar pede os 4 critérios de novo, vale a partir do dia seguinte e avisa o jogador.
 - No formulário de edição, atalho “Prefere conversar antes? Levar para a reunião”.
@@ -653,7 +653,7 @@ Esta tabela reúne todas as regras do Ludomus num lugar só. A coluna Frente diz
 | Foto de prova: localização e outros metadados (EXIF) apagados no app antes do envio; a foto nunca vai para a galeria | App | Dev 2 | US-J03 |
 | Foto e áudio abertos só por link assinado que expira em poucos minutos, nunca por link público | Web e app | Dev 1 | US-B06 |
 | Arquivos com limite de tipo e tamanho: foto até 5 MB, áudio até 60 segundos | App e backend | Dev 1, Dev 2 | US-B06 |
-| Textos livres (frase, sugestão, recado) com limite de caracteres e limpeza contra código antes de mostrar no painel; até 3 sugestões por dia | App, web e backend | Dev 1 | US-B05 |
+| Textos livres (frase, sugestão, recado) com limite de caracteres e limpeza contra código antes de mostrar no painel; até 3 ideias esperando o Guardião ao mesmo tempo, por jogador (US-J08) | App, web e backend | Dev 1 | US-B05 |
 | E-mail ao Guardião quando a conta entra num aparelho novo; “sair de todos os aparelhos” no web; trocar a senha encerra as outras sessões | Web | Dev 1, Dev 4 | US-B11, US-W07 |
 | Login no web: depois de várias senhas erradas, captcha ou espera | Web | Dev 1, Dev 4 | US-W03 |
 | Remover outro Guardião avisa todos os Guardiões e fica no histórico; nunca é possível remover o último | Web | Dev 1, Dev 4 | US-B01, US-W07 |
