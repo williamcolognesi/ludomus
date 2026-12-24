@@ -25,6 +25,7 @@ class Missao {
     this.status = StatusMissao.aFazer,
     this.contaParaChefe = false,
     this.ficouDeAntes = false,
+    this.soHoje = false,
   });
 
   final String id;
@@ -48,6 +49,9 @@ class Missao {
   /// Missão de uma vez só marcada para um dia que já passou. Sem pressa: fica no Meu dia até ser feita.
   final bool ficouDeAntes;
 
+  /// O Guardião marcou "Vale só neste dia": aparece só hoje e não fica para depois.
+  final bool soHoje;
+
   bool get pendente => status == StatusMissao.aFazer || status == StatusMissao.devolvida;
 
   Missao copyWith({StatusMissao? status}) => Missao(
@@ -63,5 +67,6 @@ class Missao {
         status: status ?? this.status,
         contaParaChefe: contaParaChefe,
         ficouDeAntes: ficouDeAntes,
+        soHoje: soHoje,
       );
 }

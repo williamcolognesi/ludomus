@@ -10,10 +10,20 @@ import '../domain/repositorios/meu_dia_repository.dart';
 /// Aqui as regras são uma imitação simples só para a tela reagir. As regras
 /// de verdade (estrela do dia, chefe, moedas) ficam no servidor.
 class MeuDiaRepositoryFake implements MeuDiaRepository {
-  /// [soFicouDeAntes] mostra o dia em que só há uma missão de uma vez só que ficou de antes.
-  MeuDiaRepositoryFake({this.atraso = const Duration(milliseconds: 300), bool soFicouDeAntes = false}) {
-    _dias[lia] = soFicouDeAntes ? _comUmaDeAntes(_lia()) : _lia();
-    _dias[theo] = soFicouDeAntes ? _comUmaDeAntes(_theo()) : _theo();
+  /// [soFicouDeAntes] mostra o dia em que só há uma missão de uma vez só que ficou de antes;
+  /// [comUmaSoHoje], o dia que começa com uma missão que vale só hoje.
+  MeuDiaRepositoryFake({
+    this.atraso = const Duration(milliseconds: 300),
+    bool soFicouDeAntes = false,
+    bool comUmaSoHoje = false,
+  }) {
+    Dia preparar(Dia dia) => soFicouDeAntes
+        ? _comUmaDeAntes(dia)
+        : comUmaSoHoje
+        ? _comUmaSoHoje(dia)
+        : dia;
+    _dias[lia] = preparar(_lia());
+    _dias[theo] = preparar(_theo());
   }
 
   /// Os mesmos ids do `supabase/seed.sql`.
@@ -74,6 +84,24 @@ class MeuDiaRepositoryFake implements MeuDiaRepository {
     if (dia == null) throw StateError('O jogador "$jogadorId" não existe nos dados de exemplo.');
     return dia;
   }
+
+  static Dia _comUmaSoHoje(Dia dia) => dia.copyWith(
+        missoes: [
+          Missao(
+            id: 'cartao-da-vo',
+            titulo: 'Fazer o cartão de aniversário da vó',
+            icone: IconeMissao.brinquedos,
+            periodo: dia.periodoPendente ?? Periodo.manha,
+            etapas: 0,
+            minutos: 15,
+            prova: Prova.foto,
+            xp: 15,
+            moedas: 10,
+            soHoje: true,
+          ),
+          ...dia.missoes,
+        ],
+      );
 
   static Dia _comUmaDeAntes(Dia dia) => dia.copyWith(
         estrela: const EstrelaDoDia(feitas: 0, meta: 1, ganhou: false),

@@ -30,6 +30,7 @@ class TextosMeuDia {
       ? 'Faça quando puder: uma delas já vale a estrela do dia.'
       : 'Faça quando puder: ela vale a estrela do dia.';
   String get quandoPuder => 'Quando puder';
+  String get soHoje => 'Só hoje';
   String get semPressaTexto => 'Sem pressa: ela fica aqui até você fazer.';
 
   /// Depois de feita a missão que ficou de antes, num dia só com ela.

@@ -92,6 +92,11 @@ class MissaoAtualCard extends StatelessWidget {
                           tipo: LmEtiquetaTipo.espera,
                         ),
                       ),
+                    if (missao.soHoje)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: LmTokens.space1),
+                        child: LmEtiqueta(texto: textos.soHoje, tipo: LmEtiquetaTipo.espera),
+                      ),
                     if (missao.ficouDeAntes)
                       Padding(
                         padding: const EdgeInsets.only(bottom: LmTokens.space1),
