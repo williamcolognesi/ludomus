@@ -66,13 +66,15 @@ Missao _missao(Map<String, dynamic> j) => Missao(
   contaParaChefe: j['conta_para_chefe'] as bool,
   ficouDeAntes: j['ficou_de_antes'] as bool,
   soHoje: j['so_neste_dia'] as bool,
-  recado: switch (j['recado']) {
-    {'texto': final String texto, 'de': final de} => Recado(texto: texto, de: de as String?),
-    _ => null,
-  },
-  dica: j['dica'] as String?,
+  recado: _recado(j['recado']),
+  dica: _recado(j['dica']),
   pedido: j['pedido'] as String?,
 );
+
+Recado? _recado(Object? j) => switch (j) {
+  {'texto': final String texto, 'de': final de} => Recado(texto: texto, de: de as String?),
+  _ => null,
+};
 
 /// Os nomes que o painel grava, iguais aos do protótipo.
 const _icones = {

@@ -121,6 +121,7 @@ class TextosMeuDia {
   };
   String get paraRevisar => 'Para revisar';
   String get nadaFoiTirado => _teen ? 'Nada foi tirado. Refaz quando der.' : 'Nada foi tirado. Refaça quando puder.';
+  String deQuemEhADica(Recado d) => d.de == null ? 'Dica do Guardião' : 'Dica · ${d.de}';
   String deQuemEhORecado(Recado r) => r.de == null ? 'Recado do Guardião' : 'Recado · ${r.de}';
 
   String get pedidoDaFrase => _teen ? 'Conta em uma frase como foi.' : 'Conta pra gente como foi.';

@@ -98,7 +98,7 @@ Future<void> _tocar(WidgetTester tester, Finder alvo) async {
 Missao _missao({
   StatusMissao status = StatusMissao.aFazer,
   Recado? recado,
-  String? dica,
+  Recado? dica,
   String? pedido,
   int etapas = 3,
 }) => Missao(
@@ -169,11 +169,17 @@ void main() {
   });
 
   testWidgets('Dica do Guardião: aparece na missão de hoje, sem "Para revisar"', (tester) async {
-    for (final prefs in fontes) {
+    for (final (prefs, de, deQuem) in [
+      (fontes.first, 'Mãe Ana', 'Dica · Mãe Ana'),
+      (fontes.last, 'Mãe Ana', 'Dica · Mãe Ana'),
+      (fontes.first, null, 'Dica do Guardião'),
+    ]) {
       await _mostrar(
         tester,
         MissaoAtualCard(
-          missao: _missao(dica: 'Estica o lençol antes.'),
+          missao: _missao(
+            dica: Recado(texto: 'Estica o lençol antes.', de: de),
+          ),
           faixa: Faixa.kid,
           periodo: Periodo.manha,
           aoComecar: () {},
@@ -181,7 +187,7 @@ void main() {
         ),
         prefs: prefs,
       );
-      expect(find.textContaining('Dica do Guardião: Estica o lençol antes.', findRichText: true), findsOneWidget);
+      expect(find.textContaining('$deQuem: Estica o lençol antes.', findRichText: true), findsOneWidget);
       expect(find.text('Para revisar'), findsNothing);
       expect(find.text('Começar'), findsOneWidget);
       await expectLater(tester, meetsGuideline(textContrastGuideline));

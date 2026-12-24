@@ -127,6 +127,7 @@ class MeuDiaRepositoryFake implements MeuDiaRepository {
 
   static Dia _comRecado(Dia dia, {required bool dica}) {
     final kid = dia.faixa == Faixa.kid;
+    final de = kid ? 'Mãe Ana' : 'Pai Carlos';
     final texto = kid ? 'Faltou esticar o lençol. Tenta de novo?' : 'Conta também de qual livro é?';
     final m = dia.missoes.firstWhere((m) => m.pendente);
     final nova = Missao(
@@ -141,12 +142,13 @@ class MeuDiaRepositoryFake implements MeuDiaRepository {
       moedas: m.moedas,
       xp: m.xp,
       status: dica ? StatusMissao.aFazer : StatusMissao.devolvida,
-      recado: dica ? null : Recado(texto: texto, de: kid ? 'Mãe Ana' : 'Pai Carlos'),
+      recado: dica ? null : Recado(texto: texto, de: de),
       dica: !dica
           ? null
-          : kid
-          ? 'Estica o lençol antes de pôr o travesseiro.'
-          : 'Conta também de qual livro é.',
+          : Recado(
+              texto: kid ? 'Estica o lençol antes de pôr o travesseiro.' : 'Conta também de qual livro é.',
+              de: de,
+            ),
     );
     return dia.copyWith(missoes: [for (final outra in dia.missoes) outra.id == m.id ? nova : outra]);
   }

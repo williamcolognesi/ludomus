@@ -82,7 +82,7 @@ class Missao {
   final Recado? recado;
 
   /// Dica do Guardião: o recado de quando a mesma missão voltou em outro dia.
-  final String? dica;
+  final Recado? dica;
 
   /// O que o Guardião pediu na prova. Nulo: o app usa o texto padrão.
   final String? pedido;

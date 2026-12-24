@@ -43,8 +43,8 @@ class NotaDaMissao extends StatelessWidget {
                       TextSpan(
                         style: estilo,
                         children: [
-                          TextSpan(text: 'Dica do Guardião: ', style: negrito),
-                          TextSpan(text: missao.dica),
+                          TextSpan(text: '${textos.deQuemEhADica(missao.dica!)}: ', style: negrito),
+                          TextSpan(text: missao.dica!.texto),
                         ],
                       ),
                     ),

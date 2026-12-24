@@ -122,7 +122,11 @@ void main() {
       });
       expect(semNome.recado?.de, isNull);
       expect((await ler({'confirmacao': 'frase', 'pedido': 'Conta do livro'})).pedido, 'Conta do livro');
-      expect((await ler({'dica': 'Estica antes', 'so_neste_dia': true})).dica, 'Estica antes');
+      final comDica = await ler({
+        'dica': {'texto': 'Estica antes', 'de': 'Mãe Ana'},
+        'so_neste_dia': true,
+      });
+      expect((comDica.dica?.texto, comDica.dica?.de, comDica.soHoje), ('Estica antes', 'Mãe Ana', true));
     });
 
     test('sem chefe e dia livre', () async {
