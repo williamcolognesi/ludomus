@@ -105,6 +105,17 @@ select public.gerar_ocorrencias(m.id, public.inicio_semana(public.hoje_sp()), pu
 from public.missoes m
 where m.guilda_id = 'b0000000-0000-4000-8000-000000000001';
 
+-- O Cogumelo do Depois veio para os dois na segunda (a rotina, rodando hoje, só olharia o resto da semana).
+insert into public.chefes_semana (guilda_id, jogador_id, semana, chefe, habilidade, desde, missoes, vida_total)
+select j.guilda_id, j.id, s.seg, k.codigo, case j.versao when 'kid' then k.habilidade_kid else k.habilidade_teen end,
+       s.seg, 3, 3
+from public.jogadores j
+join public.chefes k on k.codigo = 'cogumelo'
+cross join (select public.inicio_semana(public.hoje_sp()) as seg) s
+where j.guilda_id = 'b0000000-0000-4000-8000-000000000001';
+select public._conferir_chefe(j.id, public.inicio_semana(public.hoje_sp()))
+from public.jogadores j where j.guilda_id = 'b0000000-0000-4000-8000-000000000001';
+
 -- Estados de exemplo, pelas próprias RPCs com a sessão simulada num aparelho que só existe aqui:
 -- cada jogador fez os dias que já passaram e a manhã e a tarde de hoje.
 do $$
