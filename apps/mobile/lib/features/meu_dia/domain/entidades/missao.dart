@@ -26,12 +26,12 @@ enum IconeMissao {
 
 /// O que o Guardião escreveu ao devolver a missão.
 class Recado {
-  const Recado({required this.texto, this.papel});
+  const Recado({required this.texto, this.de});
 
   final String texto;
 
-  /// Papel de quem devolveu, como está no banco: 'mae', 'pai', 'avo'...
-  final String? papel;
+  /// Quem devolveu, pronto para mostrar: "Mãe Ana", ou "Rosa" com a relação Outro. Nulo se saiu da guilda.
+  final String? de;
 }
 
 class Missao {
@@ -51,6 +51,7 @@ class Missao {
     this.soHoje = false,
     this.recado,
     this.dica,
+    this.pedido,
   });
 
   final String id;
@@ -83,6 +84,9 @@ class Missao {
   /// Dica do Guardião: o recado de quando a mesma missão voltou em outro dia.
   final String? dica;
 
+  /// O que o Guardião pediu na prova. Nulo: o app usa o texto padrão.
+  final String? pedido;
+
   bool get pendente => status == StatusMissao.aFazer || status == StatusMissao.devolvida;
 
   Missao copyWith({StatusMissao? status}) => Missao(
@@ -102,5 +106,6 @@ class Missao {
     // Refeita, a missão não mostra mais o recado.
     recado: status == null || status == StatusMissao.devolvida ? recado : null,
     dica: dica,
+    pedido: pedido,
   );
 }

@@ -6,6 +6,7 @@ import '../domain/entidades/missao.dart';
 Dia diaDeJson(Map<String, dynamic> j) {
   final jogador = j['jogador'] as Map<String, dynamic>;
   final estrela = j['estrela'] as Map<String, dynamic>;
+  final nivel = j['nivel'] as Map<String, dynamic>;
   return Dia(
     jogadorId: jogador['id'] as String,
     jogadorNome: jogador['nome'] as String,
@@ -18,6 +19,12 @@ Dia diaDeJson(Map<String, dynamic> j) {
       feitas: estrela['feitas'] as int,
       meta: estrela['meta'] as int,
       ganhou: estrela['ganhou'] as bool,
+    ),
+    nivel: NivelDoHeroi(
+      numero: nivel['numero'] as int,
+      titulo: nivel['titulo'] as String,
+      xp: nivel['xp'] as int,
+      xpDoProximo: nivel['xp_do_proximo'] as int,
     ),
     chefe: switch (j['chefe']) {
       final Map<String, dynamic> c => Chefe(
@@ -60,10 +67,11 @@ Missao _missao(Map<String, dynamic> j) => Missao(
   ficouDeAntes: j['ficou_de_antes'] as bool,
   soHoje: j['so_neste_dia'] as bool,
   recado: switch (j['recado']) {
-    {'texto': final String texto, 'papel': final papel} => Recado(texto: texto, papel: papel as String?),
+    {'texto': final String texto, 'de': final de} => Recado(texto: texto, de: de as String?),
     _ => null,
   },
   dica: j['dica'] as String?,
+  pedido: j['pedido'] as String?,
 );
 
 /// Os nomes que o painel grava, iguais aos do protótipo.

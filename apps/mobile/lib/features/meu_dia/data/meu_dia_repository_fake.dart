@@ -137,10 +137,11 @@ class MeuDiaRepositoryFake implements MeuDiaRepository {
       etapas: m.etapas,
       minutos: m.minutos,
       prova: m.prova,
+      pedido: m.pedido,
       moedas: m.moedas,
       xp: m.xp,
       status: dica ? StatusMissao.aFazer : StatusMissao.devolvida,
-      recado: dica ? null : Recado(texto: texto, papel: kid ? 'mae' : 'pai'),
+      recado: dica ? null : Recado(texto: texto, de: kid ? 'Mãe Ana' : 'Pai Carlos'),
       dica: !dica
           ? null
           : kid

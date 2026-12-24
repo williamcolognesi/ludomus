@@ -15,6 +15,7 @@ import 'package:ludomus/features/meu_dia/presentation/meu_dia_providers.dart';
 import 'package:ludomus/features/meu_dia/presentation/paginas/meu_dia_page.dart';
 import 'package:ludomus/features/meu_dia/presentation/widgets/chefe_card.dart';
 import 'package:ludomus/features/meu_dia/presentation/widgets/missao_atual_card.dart';
+import 'package:ludomus/features/meu_dia/presentation/widgets/quadro_da_frase.dart';
 
 class _RepoQueFalha extends MeuDiaRepositoryFake {
   _RepoQueFalha() : super(atraso: Duration.zero);
@@ -94,7 +95,13 @@ Future<void> _tocar(WidgetTester tester, Finder alvo) async {
   await tester.pumpAndSettle();
 }
 
-Missao _missao({StatusMissao status = StatusMissao.aFazer, Recado? recado, String? dica, int etapas = 3}) => Missao(
+Missao _missao({
+  StatusMissao status = StatusMissao.aFazer,
+  Recado? recado,
+  String? dica,
+  String? pedido,
+  int etapas = 3,
+}) => Missao(
   id: 'm',
   titulo: 'Arrumar a cama',
   icone: IconeMissao.cama,
@@ -105,16 +112,17 @@ Missao _missao({StatusMissao status = StatusMissao.aFazer, Recado? recado, Strin
   status: status,
   recado: recado,
   dica: dica,
+  pedido: pedido,
 );
 
 void main() {
   final fontes = [const Preferencias(), const Preferencias(tamanho: LmTamanhoLetra.maximo)];
 
   testWidgets('missão devolvida: "Para revisar", o recado de quem mandou e Refazer', (tester) async {
-    for (final (faixa, papel, deQuem, nada) in [
-      (Faixa.kid, 'mae', 'Recado da Mãe', 'Nada foi tirado. Refaça quando puder.'),
-      (Faixa.teen, 'pai', 'Recado do Pai', 'Nada foi tirado. Refaz quando der.'),
-      (Faixa.kid, 'professor', 'Recado do Guardião', 'Nada foi tirado. Refaça quando puder.'),
+    for (final (faixa, de, deQuem, nada) in [
+      (Faixa.kid, 'Mãe Ana', 'Recado · Mãe Ana', 'Nada foi tirado. Refaça quando puder.'),
+      (Faixa.teen, 'Pai Carlos', 'Recado · Pai Carlos', 'Nada foi tirado. Refaz quando der.'),
+      (Faixa.kid, null, 'Recado do Guardião', 'Nada foi tirado. Refaça quando puder.'),
     ]) {
       for (final prefs in fontes) {
         await _mostrar(
@@ -122,7 +130,7 @@ void main() {
           MissaoAtualCard(
             missao: _missao(
               status: StatusMissao.devolvida,
-              recado: Recado(texto: 'Faltou o lençol', papel: papel),
+              recado: Recado(texto: 'Faltou o lençol', de: de),
             ),
             faixa: faixa,
             periodo: Periodo.manha,
@@ -147,7 +155,7 @@ void main() {
       MissaoSemPressaCard(
         missao: _missao(
           status: StatusMissao.devolvida,
-          recado: const Recado(texto: 'Rega de novo', papel: 'mae'),
+          recado: const Recado(texto: 'Rega de novo', de: 'Mãe Ana'),
           etapas: 0,
         ),
         faixa: Faixa.kid,
@@ -248,6 +256,36 @@ void main() {
 
     await tester.pumpWidget(const SizedBox());
     c.dispose();
+  });
+
+  testWidgets('a frase mostra o pedido do Guardião ou o texto padrão da faixa', (tester) async {
+    for (final (faixa, pedido, esperado) in [
+      (Faixa.kid, 'Conta do que você mais gostou.', 'Conta do que você mais gostou.'),
+      (Faixa.kid, null, 'Conta pra gente como foi.'),
+      (Faixa.teen, null, 'Conta em uma frase como foi.'),
+    ]) {
+      final rascunho = TextEditingController();
+      await _mostrar(
+        tester,
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => pedirFrase(
+              context,
+              missao: _missao(pedido: pedido),
+              faixa: faixa,
+              rascunho: rascunho,
+            ),
+            child: const Text('abrir'),
+          ),
+        ),
+        faixa: faixa,
+      );
+      await _tocar(tester, find.text('abrir'));
+      expect(find.text(esperado), findsOneWidget);
+      await _tocar(tester, find.text('Cancelar'));
+      await tester.pumpWidget(const SizedBox());
+      rascunho.dispose();
+    }
   });
 
   testWidgets('sessão encerrada no servidor: o jogador sai', (tester) async {

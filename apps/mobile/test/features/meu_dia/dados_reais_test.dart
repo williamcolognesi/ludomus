@@ -28,6 +28,7 @@ Map<String, dynamic> _missaoJson([Map<String, dynamic> muda = const {}]) => {
   'so_neste_dia': false,
   'recado': null,
   'dica': null,
+  'pedido': null,
   ...muda,
 };
 
@@ -38,6 +39,7 @@ Map<String, dynamic> _diaJson({List<Map<String, dynamic>>? missoes, int missoesD
   'estrelas': 3,
   'moedas': 40,
   'novidades': 1,
+  'nivel': {'numero': 4, 'titulo': 'Aventureiro', 'xp': 320, 'xp_do_proximo': 400},
   'estrela': {'feitas': 1, 'meta': 3, 'ganhou': false},
   'chefe': {
     'id': 'c1',
@@ -89,6 +91,8 @@ void main() {
       expect((dia.estrelas, dia.moedas, dia.novidades), (3, 40, 1));
       expect((dia.estrela.feitas, dia.estrela.meta, dia.estrela.ganhou), (1, 3, false));
       expect((dia.chefe!.vida, dia.chefe!.vidaTotal, dia.chefe!.habilidade), (3, 4, 'Cuidado'));
+      final nivel = dia.nivel!;
+      expect((nivel.numero, nivel.titulo, nivel.xp, nivel.xpDoProximo), (4, 'Aventureiro', 320, 400));
       final m = dia.missoes.single;
       expect((m.icone, m.periodo, m.etapas, m.minutos), (IconeMissao.cama, Periodo.manha, 2, 5));
       expect((m.status, m.prova, m.contaParaChefe), (StatusMissao.aFazer, Prova.nenhuma, true));
@@ -106,17 +110,18 @@ void main() {
     test('recado, dica, quando puder, só hoje e ícone que o app não conhece', () async {
       final m = await ler({
         'status': 'devolvida',
-        'recado': {'texto': 'Faltou o lençol', 'papel': 'mae'},
+        'recado': {'texto': 'Faltou o lençol', 'de': 'Mãe Ana'},
         'ficou_de_antes': true,
         'icone': 'foguete',
       });
-      expect((m.status, m.recado?.texto, m.recado?.papel), (StatusMissao.devolvida, 'Faltou o lençol', 'mae'));
+      expect((m.status, m.recado?.texto, m.recado?.de), (StatusMissao.devolvida, 'Faltou o lençol', 'Mãe Ana'));
       expect((m.ficouDeAntes, m.icone, m.pendente), (true, IconeMissao.generico, true));
       // Quem devolveu pode ter saído da guilda.
-      final semPapel = await ler({
-        'recado': {'texto': 'Oi', 'papel': null},
+      final semNome = await ler({
+        'recado': {'texto': 'Oi', 'de': null},
       });
-      expect(semPapel.recado?.papel, isNull);
+      expect(semNome.recado?.de, isNull);
+      expect((await ler({'confirmacao': 'frase', 'pedido': 'Conta do livro'})).pedido, 'Conta do livro');
       expect((await ler({'dica': 'Estica antes', 'so_neste_dia': true})).dica, 'Estica antes');
     });
 

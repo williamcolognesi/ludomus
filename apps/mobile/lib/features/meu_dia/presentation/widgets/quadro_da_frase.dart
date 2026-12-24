@@ -71,7 +71,7 @@ class _QuadroDaFrase extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: LmTokens.space6),
-              Text(textos.pedidoDaFrase, style: t.labelLarge),
+              Text(missao.pedido ?? textos.pedidoDaFrase, style: t.labelLarge),
               const SizedBox(height: LmTokens.space6),
               Semantics(
                 container: true,

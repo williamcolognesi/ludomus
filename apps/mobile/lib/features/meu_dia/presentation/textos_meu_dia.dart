@@ -121,11 +121,7 @@ class TextosMeuDia {
   };
   String get paraRevisar => 'Para revisar';
   String get nadaFoiTirado => _teen ? 'Nada foi tirado. Refaz quando der.' : 'Nada foi tirado. Refaça quando puder.';
-  String deQuemEhORecado(Recado r) => switch (r.papel) {
-    'mae' => 'Recado da Mãe',
-    'pai' => 'Recado do Pai',
-    _ => 'Recado do Guardião',
-  };
+  String deQuemEhORecado(Recado r) => r.de == null ? 'Recado do Guardião' : 'Recado · ${r.de}';
 
   String get pedidoDaFrase => _teen ? 'Conta em uma frase como foi.' : 'Conta pra gente como foi.';
   String get exemploDaFrase => _teen ? 'Ex.: descobri que...' : 'Escreva aqui';
