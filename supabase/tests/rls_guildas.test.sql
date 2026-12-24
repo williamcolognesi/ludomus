@@ -2,7 +2,7 @@
 -- Simula o PostgREST: papel `authenticated` + claims do JWT em request.jwt.claims.
 -- Depende do seed (Guilda Souza com UUIDs fixos).
 begin;
-select plan(25);
+select plan(27);
 
 -- ---------------------------------------------------------------------------
 -- Preparação (como postgres): Guilda Martins com um Guardião só
@@ -62,19 +62,24 @@ select throws_ok(
      values ('b0000000-0000-4000-8000-000000000001', 'e0000000-0000-4000-8000-000000000001', 'pai') $$,
   '42501', null, 'Martins não se vincula sozinho à Souza');
 
--- Update/delete na Souza não afetam nada (RLS filtra as linhas); conferido abaixo como postgres
+-- Update na Souza não afeta nada (RLS filtra as linhas); conferido abaixo como postgres
 update public.guildas set nome = 'Hackeada' where id = 'b0000000-0000-4000-8000-000000000001';
 update public.jogadores set nome = 'Hackeado' where guilda_id = 'b0000000-0000-4000-8000-000000000001';
-delete from public.jogadores where guilda_id = 'b0000000-0000-4000-8000-000000000001';
-delete from public.guardioes_guildas where guilda_id = 'b0000000-0000-4000-8000-000000000001';
+-- Excluir é só por função, com aviso e limpeza (US-B09)
+select throws_ok(
+  $$ delete from public.jogadores where guilda_id = 'b0000000-0000-4000-8000-000000000001' $$,
+  '42501', null, 'Martins não exclui jogador da Souza');
+select throws_ok(
+  $$ delete from public.guardioes_guildas where guilda_id = 'b0000000-0000-4000-8000-000000000001' $$,
+  '42501', null, 'Martins não tira Guardião da Souza');
 select throws_ok(
   $$ update public.convites set status = 'cancelado' where guilda_id = 'b0000000-0000-4000-8000-000000000001' $$,
   '42501', null, 'Martins não altera convites direto (só por RPC)');
 
 -- Último Guardião não sai
 select throws_ok(
-  $$ delete from public.guardioes_guildas where guilda_id = 'f0000000-0000-4000-8000-000000000001' $$,
-  'P0001', null, 'O último Guardião da Martins não pode sair');
+  $$ select public.sair_da_guilda('f0000000-0000-4000-8000-000000000001') $$,
+  'P0001', 'ultimo_guardiao', 'O último Guardião da Martins não pode sair');
 
 -- ---------------------------------------------------------------------------
 -- Conferência como postgres: a Souza ficou intacta
