@@ -72,7 +72,7 @@ class Component extends DCLogic {
     const adult = !!st.adult, terms = !!st.terms;
     const r1 = pw.length >= 8, r2 = /[0-9]/.test(pw) && /[A-Za-zÀ-ÿ]/.test(pw);
     const cant = name.trim().length < 2 || !email.includes('@') || !r1 || !r2 || !adult || !terms;
-    const rels = ['Mãe', 'Pai', 'Avó ou avô', 'Outro Guardião'].map(l => ({ label: l, on: rel === l, ...vpill(rel === l), pick: () => this.setState({ rel: l }) }));
+    const rels = ['Mãe', 'Pai', 'Avó', 'Avô', 'Tia', 'Tio', 'Professora', 'Professor', 'Outro'].map(l => ({ label: l, on: rel === l, ...vpill(rel === l), pick: () => this.setState({ rel: l }) }));
     const rule = (ok, t) => ({ t, mark: ok ? '✓' : '○', color: ok ? '#38842a' : '#66627a' });
     return {
       step, s1: step === 1, s2: step === 2, name, email, pw, rels, showPw,

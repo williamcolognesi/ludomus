@@ -432,7 +432,7 @@ class Component extends DCLogic {
     const helpI = this.props.ajudaPedida ? base.findIndex(t => t.title === 'Estudar matemática 30 min') : -1;
     const revEst = this.props.missaoEstado || '';
     const revI = revEst ? base.findIndex(t => t.title === 'Estudar matemática 30 min') : -1;
-    const REC = { de: 'Recado do Pai', r: '“A foto cortou metade da página. Manda de novo com ela inteira?”', d: 'Fotografa a página inteira do caderno.', nada: 'Nada foi tirado. Refaz quando der.' };
+    const REC = { de: 'Recado · Pai Carlos', r: '“A foto cortou metade da página. Manda de novo com ela inteira?”', d: 'Fotografa a página inteira do caderno.', nada: 'Nada foi tirado. Refaz quando der.' };
     const per = st.per || (helpI >= 0 ? base[helpI].per : revI >= 0 ? base[revI].per : (showIdx0 >= 0 ? base[showIdx0].per : firstPending));
     const pers = Object.keys(PER).map(p => { const all = base.filter(t => t.per === p).length; const dn = base.filter((t, i) => t.per === p && done[i]).length; const on = p === per; return { label: PER[p], d: PERD[p], cnt: dn + '/' + all, on, bg: on ? '#2a2736' : 'transparent', sh: on ? '0 1px 3px rgba(0,0,0,.12)' : 'none', pick: () => this.setState({ per: p }) }; });
     const idx = base.map((t, i) => i).filter(i => base[i].per === per);
@@ -453,7 +453,7 @@ class Component extends DCLogic {
     const tl = { pers, now, choices, rest, noRest: rest.length === 0, nowAria: 'Atividade em destaque', listAria: 'Resto da ' + PER[per].toLowerCase() };
     const segs = Array.from({ length: meta }, (_, i) => i).map(i => ({ bg: i < count ? '#ffc93c' : (i < meta ? '#2a2736' : '#1c1a26') }));
     const msg = this.props.diaVazio ? 'Hoje é dia livre. De boa.' : got ? 'Estrela do dia garantida. Mandou bem.' : (falta === 1 ? 'Falta 1. Tá quase.' : 'De boa. ' + falta + ' missões e a estrela é sua.');
-    const NEWS = [{"t": "Sugestão aprovada", "s": "“Organizar a playlist da viagem” virou missão. Quem aprovou: o Pai.", "when": "hoje", "k": "ok", "link": "IdeiasTeen.dc.html", "linkTxt": "Minhas ideias"}, {"t": "Missão confirmada", "s": "Organizar a mochila · +5 moedas e +10 XP.", "when": "hoje", "k": "ok"}, {"t": "Pedido recusado", "s": "Pizza no sábado. Recado: “Sábado a gente janta na vó. Que tal domingo?” As moedas voltaram.", "when": "hoje", "k": "volta", "link": "LojaTeen.dc.html", "linkTxt": "Loja"}, {"t": "Missão para revisar", "s": "Recado do Pai: “Faltou a foto da página 43.” Nada foi tirado.", "when": "ontem", "k": "rev"}];
+    const NEWS = [{"t": "Sugestão aprovada", "s": "“Organizar a playlist da viagem” virou missão. Quem aprovou: Pai Carlos.", "when": "hoje", "k": "ok", "link": "IdeiasTeen.dc.html", "linkTxt": "Minhas ideias"}, {"t": "Missão confirmada", "s": "Organizar a mochila · +5 moedas e +10 XP.", "when": "hoje", "k": "ok"}, {"t": "Pedido recusado", "s": "Pizza no sábado. Recado: “Sábado a gente janta na vó. Que tal domingo?” As moedas voltaram.", "when": "hoje", "k": "volta", "link": "LojaTeen.dc.html", "linkTxt": "Loja"}, {"t": "Missão para revisar", "s": "Pai Carlos: “Faltou a foto da página 43.” Nada foi tirado.", "when": "ontem", "k": "rev"}];
     const NK = { ok: ['#5bb34a', '#24382a', 'M5 12.5l4.5 4.5L19 7.5'], loja: ['#f2a900', '#3d3420', 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2'], volta: ['#9cc8f5', '#22344a', 'M4 12a8 8 0 1 0 3-6.2M4 4v4h4'], rev: ['#e08a2e', '#3d2c20', 'M12 8v5M12 16.5v.5M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'] };
     const newsSeen = !!st.newsSeen;
     const newsOpen = st.newsOpen ?? !!this.props.novidades;

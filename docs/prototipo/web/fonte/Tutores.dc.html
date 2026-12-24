@@ -150,7 +150,7 @@ class Component extends DCLogic {
       ana: { name: 'Ana Souza', ini: 'A', you: true, rel: 'Mãe', status: 'ativo', color: '#ffc93c', last: 'conectada agora' },
       carlos: { name: 'Carlos Souza', ini: 'C', rel: 'Pai', status: 'ativo', color: '#9fd8ff', last: 'aprovou 3 missões esta semana' },
       rosa: { name: 'Rosa Lima', ini: 'R', rel: 'Avó', status: 'ativo', color: '#ffc2d3', last: 'entregou 1 pedido da loja' },
-      marcos: { name: 'Marcos Reis', ini: 'M', rel: 'Professor particular', status: 'pendente', color: '#c8efb9', last: 'convite vale até 19 de dez' }
+      marcos: { name: 'Marcos Reis', ini: 'M', rel: 'Professor', status: 'pendente', color: '#c8efb9', last: 'convite vale até 19 de dez' }
     };
     const tutors = st.tutors || T0;
     const order = st.order || ['ana', 'carlos', 'rosa', 'marcos'];
@@ -196,10 +196,10 @@ class Component extends DCLogic {
     const hAll = H.filter(h => hf === 'todos' || h[0] === hf);
     const hN = st.hN || 5;
     const hist = hAll.slice(0, hN).map(([id, what, when]) => ({ who: T0[id].name.split(' ')[0], ini: T0[id].ini, color: T0[id].color, what, when }));
-    const blank = { name: '', email: '', rel: 'Avó ou avô' };
-    const d = st.draft || (this.props.convidando ? { name: 'Bia Souza', email: 'bia@email.com', rel: 'Tia ou tio' } : blank);
+    const blank = { name: '', email: '', rel: 'Avó' };
+    const d = st.draft || (this.props.convidando ? { name: 'Bia Souza', email: 'bia@email.com', rel: 'Tia' } : blank);
     const pd = (patch) => this.setState({ draft: { ...d, ...patch } });
-    const dRels = ['Mãe', 'Pai', 'Avó ou avô', 'Tia ou tio', 'Professor(a)', 'Outro'].map(l => ({ label: l, on: d.rel === l, ...vpill(d.rel === l), pick: () => pd({ rel: l }) }));
+    const dRels = ['Mãe', 'Pai', 'Avó', 'Avô', 'Tia', 'Tio', 'Professora', 'Professor', 'Outro'].map(l => ({ label: l, on: d.rel === l, ...vpill(d.rel === l), pick: () => pd({ rel: l }) }));
     const cant = d.name.trim().length < 2 || !d.email.includes('@');
     const undo = st.undo;
     const sent = st.sent || null;
