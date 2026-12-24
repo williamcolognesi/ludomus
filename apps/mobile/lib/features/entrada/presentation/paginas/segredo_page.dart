@@ -33,6 +33,8 @@ class _SegredoPageState extends ConsumerState<SegredoPage> {
   bool _ocupado = false;
   String? _erro;
 
+  static final _altura = ButtonStyle(minimumSize: WidgetStateProperty.all(const Size(0, 54)));
+
   Future<void> _entrar(JogadorDoAparelho jogador) async {
     final aparelho = ref.read(aparelhoProvider);
     if (_ocupado || aparelho == null) return;
@@ -100,19 +102,25 @@ class _SegredoPageState extends ConsumerState<SegredoPage> {
     final completo = figuras
         ? _figuras.length == EntrarNoJogo.quantasFiguras
         : _pin.length == EntrarNoJogo.tamanhoDoPin;
+    final entrar = FilledButton(
+      onPressed: completo && !_ocupado ? () => _entrar(jogador) : null,
+      style: _altura,
+      child: Text(_ocupado ? 'Entrando...' : 'Entrar'),
+    );
     return PaginaDeEntrada(
       faixa: jogador.faixa,
       preferencias: jogador.preferencias,
       voltarPara: Rotas.quemVaiJogar,
       rotuloVoltar: 'Voltar para escolher quem vai jogar',
       filhos: [
+        const SizedBox(height: LmTokens.space2),
         Center(child: LmRostoHeroi(faixa: jogador.faixa, tamanho: 84)),
         const SizedBox(height: LmTokens.space6),
         _Saudacao(jogador),
         if (!jogador.temSegredo)
           const AvisoDeErro('Falta escolher o seu jeito de entrar. Chame seu Guardião: ele faz isso no painel web.')
         else ...[
-          const SizedBox(height: LmTokens.space8),
+          SizedBox(height: figuras ? LmTokens.spacePx18 : LmTokens.spacePx22),
           if (figuras)
             SenhaDeFiguras(
               escolhidas: _figuras,
@@ -121,48 +129,62 @@ class _SegredoPageState extends ConsumerState<SegredoPage> {
               }),
             )
           else
-            TecladoPin(
-              digitados: _pin.length,
-              aoDigitar: (n) => _mudar(() {
-                if (_pin.length < EntrarNoJogo.tamanhoDoPin) _pin += n;
-              }),
-              aoApagar: () => _mudar(() {
-                if (_pin.isNotEmpty) _pin = _pin.substring(0, _pin.length - 1);
-              }),
+            _MargemDoPin(
+              TecladoPin(
+                digitados: _pin.length,
+                aoDigitar: (n) => _mudar(() {
+                  if (_pin.length < EntrarNoJogo.tamanhoDoPin) _pin += n;
+                }),
+                aoApagar: () => _mudar(() {
+                  if (_pin.isNotEmpty) _pin = _pin.substring(0, _pin.length - 1);
+                }),
+              ),
             ),
           AvisoDeErro(_erro),
-          const SizedBox(height: LmTokens.space8),
-          Row(
-            children: [
-              if (figuras) ...[
+          const SizedBox(height: LmTokens.spacePx18),
+          if (figuras)
+            Row(
+              children: [
                 Expanded(
                   flex: 2,
                   child: OutlinedButton(
-                    onPressed: _figuras.isEmpty || _ocupado ? null : () => _mudar(_figuras.clear),
+                    onPressed: _ocupado ? null : () => _mudar(_figuras.clear),
+                    style: _altura,
                     child: const Text('Apagar'),
                   ),
                 ),
                 const SizedBox(width: LmTokens.space5),
+                Expanded(flex: 3, child: entrar),
               ],
-              Expanded(
-                flex: 3,
-                child: FilledButton(
-                  onPressed: completo && !_ocupado ? () => _entrar(jogador) : null,
-                  child: Text(_ocupado ? 'Entrando...' : 'Entrar'),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: LmTokens.space7),
-          Text(
-            figuras ? 'Esqueceu? Chame seu Guardião para trocar.' : 'Esqueceu o PIN? Seu Guardião troca pra você.',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.cores.textoSuave),
+            )
+          else
+            _MargemDoPin(entrar),
+          SizedBox(height: figuras ? LmTokens.spacePx16 : LmTokens.space7),
+          // O Builder pega as cores do jogador, que só existem dentro da página.
+          Builder(
+            builder: (context) => Text(
+              figuras ? 'Esqueceu? Chame seu Guardião para trocar.' : 'Esqueceu o PIN? Seu Guardião troca pra você.',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.cores.textoSuave),
+            ),
           ),
         ],
       ],
     );
   }
+}
+
+/// No PIN, o teclado e o Entrar são mais estreitos que a tela.
+class _MargemDoPin extends StatelessWidget {
+  const _MargemDoPin(this.child);
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: LmTokens.spacePx16),
+    child: child,
+  );
 }
 
 class _Saudacao extends StatelessWidget {
@@ -181,10 +203,11 @@ class _Saudacao extends StatelessWidget {
           child: Text(
             figuras ? 'Oi, ${jogador.nome}!' : 'E aí, ${jogador.nome}',
             textAlign: TextAlign.center,
-            style: t.headlineSmall,
+            style: t.headlineSmall?.copyWith(height: 1.35),
           ),
         ),
-        if (jogador.temSegredo)
+        if (jogador.temSegredo) ...[
+          const SizedBox(height: LmTokens.space2),
           Text(
             figuras ? 'Toque nas suas 3 figuras secretas.' : 'Digite seu PIN.',
             textAlign: TextAlign.center,
@@ -193,6 +216,7 @@ class _Saudacao extends StatelessWidget {
                 ?.apply(fontSizeFactor: LmTokens.fontSizeXl / LmTokens.fontSizeLg)
                 .copyWith(color: context.cores.textoSuave),
           ),
+        ],
       ],
     );
   }

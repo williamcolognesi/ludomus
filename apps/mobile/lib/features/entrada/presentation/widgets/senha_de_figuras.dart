@@ -23,36 +23,37 @@ class SenhaDeFiguras extends StatelessWidget {
           excludeSemantics: true,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
+            spacing: LmTokens.space6,
             children: [
               for (var i = 0; i < EntrarNoJogo.quantasFiguras; i++)
-                Container(
-                  width: 62,
-                  height: 62,
-                  margin: const EdgeInsets.symmetric(horizontal: LmTokens.space3),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: c.superficie,
-                    borderRadius: BorderRadius.circular(LmTokens.radiusXl),
-                    border: Border.all(color: i < escolhidas.length ? c.primaria : c.textoSuave, width: 2),
+                // 62, mais a borda. Vazio é tracejado; com figura, borda inteira.
+                LmCard(
+                  cor: c.superficie,
+                  corDaBorda: c.bordaForte,
+                  larguraDaBorda: 2,
+                  raio: LmTokens.radiusCard,
+                  tracejada: i >= escolhidas.length,
+                  padding: EdgeInsets.zero,
+                  child: SizedBox.square(
+                    dimension: 62,
+                    child: i < escolhidas.length ? Center(child: _Desenho(escolhidas[i], 34)) : null,
                   ),
-                  child: i < escolhidas.length ? _Desenho(escolhidas[i], 34) : null,
                 ),
             ],
           ),
         ),
-        const SizedBox(height: LmTokens.space8),
-        for (var linha = 0; linha < 3; linha++)
-          Padding(
-            padding: const EdgeInsets.only(bottom: LmTokens.space5),
-            child: Row(
-              children: [
-                for (var coluna = 0; coluna < 3; coluna++) ...[
-                  if (coluna > 0) const SizedBox(width: LmTokens.space5),
-                  Expanded(child: _Botao(Figura.values[linha * 3 + coluna], aoTocar)),
-                ],
+        const SizedBox(height: LmTokens.spacePx22),
+        for (var linha = 0; linha < 3; linha++) ...[
+          if (linha > 0) const SizedBox(height: LmTokens.space5),
+          Row(
+            children: [
+              for (var coluna = 0; coluna < 3; coluna++) ...[
+                if (coluna > 0) const SizedBox(width: LmTokens.space5),
+                Expanded(child: _Botao(Figura.values[linha * 3 + coluna], aoTocar)),
               ],
-            ),
+            ],
           ),
+        ],
       ],
     );
   }
@@ -71,17 +72,24 @@ class _Botao extends StatelessWidget {
     excludeSemantics: true,
     onTap: () => aoTocar(figura),
     child: LmCard(
-      padding: const EdgeInsets.symmetric(vertical: LmTokens.space6),
+      raio: LmTokens.radius3xl,
+      larguraDaBorda: 1,
+      padding: EdgeInsets.zero,
       aoTocar: () => aoTocar(figura),
-      child: Column(
-        children: [
-          _Desenho(figura, 40),
-          const SizedBox(height: LmTokens.space2),
-          Text(
-            figura.rotulo,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(color: context.cores.textoSuave),
-          ),
-        ],
+      child: ConstrainedBox(
+        // 86 com a borda; cresce com a letra.
+        constraints: const BoxConstraints(minHeight: 84),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _Desenho(figura, 40),
+            const SizedBox(height: LmTokens.space2),
+            Text(
+              figura.rotulo,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(color: context.cores.textoSuave),
+            ),
+          ],
+        ),
       ),
     ),
   );

@@ -28,6 +28,11 @@ class PaginaDeEntrada extends StatelessWidget {
   final List<Widget> filhos;
   final List<Widget> rodape;
 
+  static Widget _margem(Widget filho) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: LmTokens.space2),
+    child: filho,
+  );
+
   @override
   Widget build(BuildContext context) {
     return Theme(
@@ -43,30 +48,33 @@ class PaginaDeEntrada extends StatelessWidget {
                     SliverFillRemaining(
                       hasScrollBody: false,
                       child: Padding(
-                        padding: const EdgeInsets.all(LmTokens.space8),
+                        // Com os 4 de _margem, 20 dos lados. O voltar fica fora dela: o toque é maior que o círculo.
+                        padding: const EdgeInsets.fromLTRB(
+                          LmTokens.spacePx16,
+                          LmTokens.spacePx18,
+                          LmTokens.spacePx16,
+                          LmTokens.space8,
+                        ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             if (voltarPara != null)
                               Align(
                                 alignment: Alignment.centerLeft,
-                                child: IconButton.outlined(
-                                  tooltip: rotuloVoltar,
-                                  onPressed: () => context.go(voltarPara!),
-                                  constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                                  style: IconButton.styleFrom(
-                                    backgroundColor: context.cores.superficie,
-                                    foregroundColor: context.cores.texto,
-                                    side: BorderSide(color: context.cores.borda),
-                                  ),
-                                  icon: const Icon(Icons.chevron_left_rounded),
+                                child: LmBotaoRedondo(
+                                  icone: LmIcones.voltar,
+                                  rotulo: rotuloVoltar,
+                                  aoTocar: () => context.go(voltarPara!),
+                                  tamanho: 42,
+                                  tamanhoDoIcone: 20,
+                                  toque: LmTokens.spacePx48,
                                 ),
                               ),
-                            ...filhos,
+                            ...filhos.map(_margem),
                             if (rodape.isNotEmpty) ...[
                               const Spacer(),
                               const SizedBox(height: LmTokens.space9),
-                              ...rodape,
+                              ...rodape.map(_margem),
                             ],
                           ],
                         ),

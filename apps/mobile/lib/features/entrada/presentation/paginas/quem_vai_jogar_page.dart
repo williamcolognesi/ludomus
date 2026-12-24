@@ -67,7 +67,9 @@ class _Titulo extends StatelessWidget {
     child: Text(
       texto,
       textAlign: centro ? TextAlign.center : TextAlign.start,
-      style: centro ? Theme.of(context).textTheme.headlineMedium : Theme.of(context).textTheme.headlineLarge,
+      style: centro
+          ? Theme.of(context).textTheme.headlineMedium
+          : Theme.of(context).textTheme.headlineLarge?.copyWith(height: 1.35),
     ),
   );
 }
@@ -83,11 +85,12 @@ class _Lista extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const SizedBox(height: LmTokens.space2),
         Text(
           'Toque no seu nome.',
           style: t.bodyLarge?.copyWith(fontWeight: LmTokens.weightRegular, color: context.cores.textoSuave),
         ),
-        const SizedBox(height: LmTokens.space8),
+        const SizedBox(height: LmTokens.spacePx22),
         // Um jogador só fica no centro, no mesmo tamanho; dois ou mais, em 2 colunas.
         for (var i = 0; i < jogadores.length; i += 2)
           Padding(
@@ -109,13 +112,14 @@ class _Lista extends StatelessWidget {
               ],
             ),
           ),
-        const SizedBox(height: LmTokens.space8),
+        const SizedBox(height: LmTokens.space2),
         Text(
           'Falta alguém? Um Guardião adiciona pelo painel web.',
           textAlign: TextAlign.center,
           style: t.bodyMedium?.copyWith(color: context.cores.textoSuave),
         ),
-        const SizedBox(height: LmTokens.space8),
+        // 26 no protótipo.
+        const SizedBox(height: LmTokens.space9 + LmTokens.spacePx2),
         LmCard(
           raio: LmTokens.radiusCard,
           padding: const EdgeInsets.symmetric(vertical: LmTokens.space7, horizontal: LmTokens.spacePx16),
@@ -135,7 +139,11 @@ class _Lista extends StatelessWidget {
                       TextSpan(text: '. Assim ninguém marca missão no lugar do irmão.'),
                     ],
             ),
-            style: t.bodyMedium?.copyWith(fontWeight: LmTokens.weightRegular, height: 1.45),
+            style: t.bodyMedium?.copyWith(
+              fontWeight: LmTokens.weightRegular,
+              height: 1.45,
+              color: LmTokens.webTextSecondary,
+            ),
           ),
         ),
       ],
@@ -173,8 +181,13 @@ class _CartaoDoJogador extends StatelessWidget {
             Text(
               jogador.nome,
               textAlign: TextAlign.center,
-              style: t.titleLarge?.copyWith(fontSize: LmTokens.fontSize3xl, fontWeight: LmTokens.weightBlack),
+              style: t.titleLarge?.copyWith(
+                fontSize: LmTokens.fontSize3xl,
+                fontWeight: LmTokens.weightBlack,
+                height: 1.35,
+              ),
             ),
+            const SizedBox(height: LmTokens.spacePx2),
             Text(
               heroi,
               textAlign: TextAlign.center,

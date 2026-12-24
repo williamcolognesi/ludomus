@@ -145,7 +145,7 @@ void main() {
 
     expect(estilo('Área do Guardião').color, LmTokens.webPrimaryStrong);
     expect(IconTheme.of(tester.element(find.byIcon(Icons.lock_outline_rounded))).color, LmTokens.webPrimaryStrong);
-    expect(tester.widget<LmIcone>(find.byType(LmIcone)).icone, LmIcones.casa);
+    expect(tester.widgetList<LmIcone>(find.byType(LmIcone)).map((i) => i.icone), [LmIcones.voltar, LmIcones.casa]);
 
     expect(estilo('Cada jogador entra').fontWeight, FontWeight.w600);
     expect(estilo('Cada jogador entra').height, 1.45);

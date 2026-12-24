@@ -29,12 +29,12 @@ class TecladoPin extends StatelessWidget {
           label: '$digitados de ${EntrarNoJogo.tamanhoDoPin} números digitados',
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
+            spacing: LmTokens.spacePx16,
             children: [
               for (var i = 0; i < EntrarNoJogo.tamanhoDoPin; i++)
                 Container(
-                  width: 18,
-                  height: 18,
-                  margin: const EdgeInsets.symmetric(horizontal: LmTokens.space4),
+                  width: 22,
+                  height: 22,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: i < digitados ? c.primaria : null,
@@ -44,19 +44,19 @@ class TecladoPin extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: LmTokens.space9),
-        for (final linha in _linhas)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(LmTokens.space7, 0, LmTokens.space7, LmTokens.space5),
-            child: Row(
-              children: [
-                for (final (i, tecla) in linha.indexed) ...[
-                  if (i > 0) const SizedBox(width: LmTokens.space5),
-                  Expanded(child: tecla.isEmpty ? const SizedBox.shrink() : _tecla(context, tecla)),
-                ],
+        // 26 no protótipo.
+        const SizedBox(height: LmTokens.space9 + LmTokens.spacePx2),
+        for (final (n, linha) in _linhas.indexed) ...[
+          if (n > 0) const SizedBox(height: LmTokens.space5),
+          Row(
+            children: [
+              for (final (i, tecla) in linha.indexed) ...[
+                if (i > 0) const SizedBox(width: LmTokens.space5),
+                Expanded(child: tecla.isEmpty ? const SizedBox.shrink() : _tecla(context, tecla)),
               ],
-            ),
+            ],
           ),
+        ],
       ],
     );
   }
@@ -68,6 +68,7 @@ class TecladoPin extends StatelessWidget {
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(0, 66),
         padding: EdgeInsets.zero,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(LmTokens.radius2xl)),
         side: apagar ? BorderSide.none : null,
         backgroundColor: apagar ? Colors.transparent : null,
