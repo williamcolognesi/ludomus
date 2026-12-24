@@ -166,10 +166,10 @@ select pg_temp.lia();
 select is(public.concluir_missao(pg_temp.oc('Cama')), 'aguardando'::public.status_ocorrencia, 'Lia faz a Cama hoje');
 select throws_ok($$select public.concluir_missao(pg_temp.oc('Dentes'))$$, 'P0001', 'missao_encerrada',
   'a de ontem encerrou');
-select throws_ok($$select public.concluir_missao(pg_temp.oc('Dentes'), null, now() - interval '3 days')$$, 'P0001',
+select throws_ok($$select public.concluir_missao(pg_temp.oc('Dentes'), null, 3 * 86400)$$, 'P0001',
   'missao_futura', 'não dá para dizer que fez antes do dia da missão');
 select is(public.concluir_missao(pg_temp.oc('Dentes'), null,
-            (public.hoje_sp() - 1 + time '20:00') at time zone 'America/Sao_Paulo'),
+            extract(epoch from now() - (public.hoje_sp() - 1 + time '20:00') at time zone 'America/Sao_Paulo')::int),
   'aguardando'::public.status_ocorrencia, 'feita ontem sem internet e enviada hoje: vale');
 select is((select (feita_em at time zone 'America/Sao_Paulo')::date from public.missoes_dia where id = pg_temp.oc('Dentes')),
   public.hoje_sp() - 1, 'fica gravado o dia em que ela fez');
@@ -182,7 +182,7 @@ select ok(not public.pode_refazer(pg_temp.oc('Dentes')), 'a de ontem devolvida h
 select is((select public.situacao_missao(o) from public.missoes_dia o where o.id = pg_temp.oc('Dentes')), 'devolvida',
   'encerra como devolvida, nunca como não feita');
 select pg_temp.lia();
-select throws_ok($$select public.concluir_missao(pg_temp.oc('Dentes'), null, now() - interval '1 day')$$, 'P0001',
+select throws_ok($$select public.concluir_missao(pg_temp.oc('Dentes'), null, 86400)$$, 'P0001',
   'missao_encerrada', 'refazer conta depois da devolução, mesmo com hora antiga');
 select ok(public.pode_refazer(pg_temp.oc('Cama')), 'a Lia também consulta pode_refazer');
 

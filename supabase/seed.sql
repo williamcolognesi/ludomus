@@ -130,7 +130,8 @@ begin
     perform set_config('request.jwt.claims',
       json_build_object('role', 'authenticated', 'sessao_id', v_sessao)::text, true);
     perform public.concluir_missao(o.id, case when o.confirmacao = 'frase' then 'Li 10 páginas do meu livro' end,
-      case when o.data < public.hoje_sp() then (o.data + time '20:00') at time zone 'America/Sao_Paulo' end);
+      case when o.data < public.hoje_sp()
+           then extract(epoch from now() - (o.data + time '20:00') at time zone 'America/Sao_Paulo')::int else 0 end);
   end loop;
 
   delete from public.aparelhos where token_hash like 'seed-%';
