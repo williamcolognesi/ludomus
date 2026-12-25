@@ -264,7 +264,7 @@ O backend guarda as regras do jogo e a segurança: os dois apps só chamam funç
 **US-B09 · Excluir dados** Como Guardião, quero baixar e excluir os dados de um jogador ou da minha conta, para exercer meus direitos da LGPD.
 
 - Exportar os dados do jogador em arquivo antes de excluir.
-- Excluir jogador apaga perfil, missões, moedas e provas e desconecta o celular em que ele joga: se um irmão usa o mesmo celular, é preciso ler o QR code de novo. Celular de Guardião não é desconectado. Avisa os outros Guardiões.
+- Excluir jogador apaga perfil, missões, moedas e provas e desconecta o celular em que ele joga: se um irmão usa o mesmo celular, é preciso ler o QR code de novo. O celular dele sai da lista de aparelhos. Celular de Guardião não é desconectado. Avisa os outros Guardiões.
 - Excluir conta apaga nome, e-mail, PIN, os celulares de Guardião da pessoa e os convites que ela mandou e ninguém aceitou; os celulares dos jogadores continuam conectados, mesmo os que ela conectou. No histórico aparece “Ex-Guardião”, e o aviso aos outros Guardiões diz “Um Guardião excluiu a conta”, sem nome. Avisos da guilda são apagados depois de 14 dias.
 
 **US-B10 · Dados de exemplo** Como equipe, quero um banco populado igual ao protótipo, para testar e apresentar.
@@ -281,7 +281,10 @@ O backend guarda as regras do jogo e a segurança: os dois apps só chamam funç
 
 **US-B12 · Guarda dos dados** Como Guardião, quero saber por quanto tempo os dados ficam guardados, para confiar no app.
 
-- Histórico de missões e moedas por 12 meses; registros de segurança por 6 meses; depois disso, apagados por uma rotina agendada.
+- Histórico de missões e moedas por 12 meses. Depois disso, as moedas antigas viram um lançamento “saldo anterior” e o XP antigo vira uma soma por habilidade: saldo, XP e nível não mudam. Estrelas, chefes derrotados e combinados ficam.
+- Também saem com 12 meses: pedidos da loja, ideias respondidas, novidades e alertas.
+- Saem com 6 meses: registros de segurança, códigos de conexão e convites que ninguém aceitou.
+- O que está aberto nunca é apagado: missão esperando o Guardião, missão de uma vez só por fazer, pedido da loja esperando, ideia esperando e pedido de ajuda sem resposta. A limpeza é feita por uma rotina agendada.
 - A política aparece na página de privacidade e na tela de excluir dados.
 
 **US-B13 · Novidades do jogador e Dica do Guardião** Como jogador, quero ver no sino o que mudou desde a última vez, como uma missão confirmada ou devolvida com recado, para saber o que fazer sem ninguém me avisar.
@@ -472,7 +475,7 @@ Dev 4 monta a base do painel e cuida de quem entra, de qual guilda está aberta 
 **US-W07 · Guardiões e segurança** Como Guardião, quero ver quem cuida da guilda e quais aparelhos estão conectados, para manter o controle.
 
 - Lista de Guardiões com convidar, reenviar, cancelar convite e remover.
-- Histórico da guilda: quem fez cada ação.
+- Histórico da guilda: quem fez cada ação, só ações de Guardiões. Excluir jogador aparece como “excluiu um jogador e os dados dele”, sem o nome. Mudar a mesma coisa várias vezes em 10 minutos conta uma vez.
 - Segurança no app: aparelhos da guilda (tipo, quem entra, último acesso) com Desconectar. A tela Guardiões não tem ações da sua conta: excluir conta e baixar dados ficam em Minha conta; “Sair da guilda” aparece no seu cartão e também em Minha conta.
 - Histórico da guilda: só os últimos 30 dias, 5 por vez com “Ver mais” e filtro por Guardião. Ações com mais de 30 dias são apagadas pela rotina diária. O histórico de moedas de cada jogador fica em Acompanhamento.
 
@@ -658,7 +661,7 @@ Esta tabela reúne todas as regras do Ludomus num lugar só. A coluna Frente diz
 | Login no web: depois de várias senhas erradas, captcha ou espera | Web | Dev 1, Dev 4 | US-W03 |
 | Remover outro Guardião avisa todos os Guardiões e fica no histórico; nunca é possível remover o último | Web | Dev 1, Dev 4 | US-B01, US-W07 |
 | Ao adicionar jogador, quem cadastra confirma ser responsável legal ou ter autorização (LGPD art. 14); sem isso, não salva | Web | Dev 4 | US-W06 |
-| Guarda dos dados: histórico de missões e moedas por 12 meses; registros de segurança (login, PIN, desconexões) por 6 meses | Backend | Dev 1 | US-B12 |
+| Guarda dos dados: histórico de missões e moedas, pedidos da loja, ideias respondidas, novidades e alertas por 12 meses (moedas viram “saldo anterior” e XP vira soma por habilidade); registros de segurança (login, PIN, desconexões), códigos de conexão e convites não aceitos por 6 meses; o que está aberto nunca é apagado | Backend | Dev 1 | US-B12 |
 | Sem anúncios, sem ferramentas de análise que criem perfil da criança, sem bibliotecas de terceiros que coletem dados | Tudo | Todas | Definição de pronto |
 | Notificação na tela bloqueada sem conteúdo (frase ou áudio); jogador não recebe notificação entre 21h e 7h nem do tipo “volte para o app” | App | Dev 1, Dev 3 | US-B08 |
 | Estrela do dia, prazos e chefe usam a hora do servidor; mudar a data do celular não muda nada | Tudo | Dev 1 | US-B03 |
