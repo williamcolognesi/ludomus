@@ -129,10 +129,10 @@ select lives_ok(format('select public.excluir_jogador(%L)', pg_temp.lia()), 'Ana
 select throws_ok(format('select public.excluir_jogador(%L)', pg_temp.lia()), 'P0001', 'jogador_nao_encontrado', 'tocar de novo: já não está');
 reset role;
 select is(pg_temp.rastros(pg_temp.lia()), '', 'nenhuma tabela cita a Lia');
-select is(pg_temp.texto_em('Lia'), 'alertas aparelhos', 'o nome só fica no aviso e no nome do celular');
+select is(pg_temp.texto_em('Lia'), 'alertas', 'o nome só fica no aviso');
 select is((select array_agg(titulo order by titulo) from public.missoes where guilda_id = pg_temp.g()), '{Missao2,Missao3}', 'sai a missão só dela; a dividida fica');
 select is((select count(*)::int from public.missoes_dia where jogador_id = pg_temp.theo()), 2, 'as missões do Theo ficam');
-select is((select array_agg(nome order by nome) from public.aparelhos where desconectado_em is not null), '{Celular Lia}', 'só o celular dela é desconectado');
+select is((select array_agg(nome order by nome) from public.aparelhos where desconectado_em is null), '{Celular Ana,Celular Carlos,Celular Theo}', 'só o celular dela sai da guilda');
 select is((select count(*)::int from public.sessoes_jogador), 1, 'as sessões dela acabam, também no celular da família');
 select is((select count(*)::int from public.tentativas_acesso where chave = 'jogador:' || pg_temp.lia()), 0, 'tentativas apagadas');
 select ok(pg_temp.g() || '/' || pg_temp.o(1) || '/' || repeat('a', 32) || '.jpg' in (select public.provas_para_apagar()), 'a foto entra na limpeza');
@@ -179,7 +179,7 @@ select throws_ok(format('select public.dados_do_jogador(%L)', pg_temp.theo()), '
 select is((select count(*)::int from public.guildas), 1, 'e continua na Martins');
 select is(public.tenho_pin(), true, 'o PIN é da conta: fica enquanto houver outra guilda');
 reset role;
-select is((select array_agg(nome order by nome) from public.aparelhos), '{Celular Carlos,Celular Lia,Celular Theo}', 'sai o celular dela; o do jogador fica');
+select is((select array_agg(nome order by nome) from public.aparelhos), '{Celular Carlos,Celular Theo}', 'sai o celular dela; o do jogador fica');
 select is((select count(*)::int from public.sessoes_jogador), 1, 'o Theo continua jogando');
 select is((select count(*)::int from public.codigos_conexao where guilda_id = pg_temp.g()), 0, 'o código por usar não vale mais');
 select is((select array_agg(email order by email) from public.convites), '{ana@souza.example,q@exemplo.example}', 'sai só o convite que ela mandou e ninguém aceitou');
