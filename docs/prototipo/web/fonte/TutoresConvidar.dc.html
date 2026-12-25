@@ -91,7 +91,7 @@ a{color:#5a44b8}a:hover{color:#43328f}
 <sc-for list="{{hist}}" as="h" hint-placeholder-count="5"><li style="display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #f0eef5"><div aria-hidden="true" style="width: 32px; height: 32px; flex: none; border-radius: 50%; background: {{h.color}}; display: grid; place-items: center; font-size: 13px; font-weight: 900; color: #3a3648">{{h.ini}}</div><div style="flex: 1; min-width: 0; font-size: 14px; font-weight: 700"><b>{{h.who}}</b> {{h.what}}</div><span style="font-size: 13px; font-weight: 700; color: #66627a; white-space: nowrap">{{h.when}}</span></li></sc-for>
 </ul>
 <sc-if value="{{hasMore}}" hint-placeholder-val="{{ true }}"><button onClick="{{showMore}}" style="margin-top: 6px; height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid #e7e4f0; background: #fff; color: #43328f; font: inherit; font-size: 14px; font-weight: 900; cursor: pointer">Ver mais ({{nMore}})</button></sc-if>
-<p style="margin: 10px 0 0; font-size: 12px; font-weight: 600; color: #66627a; line-height: 1.4">Mostra 5 por vez. Ações com mais de 30 dias saem do histórico. O histórico de moedas de cada jogador fica em Acompanhamento.</p>
+<p style="margin: 10px 0 0; font-size: 12px; font-weight: 600; color: #66627a; line-height: 1.4">Só ações de Guardiões, 5 por vez. Mudar a mesma coisa várias vezes em 10 minutos conta uma vez. Ações com mais de 30 dias saem do histórico. O histórico de moedas de cada jogador fica em Acompanhamento.</p>
 </section>
 </div>
 
@@ -176,12 +176,12 @@ class Component extends DCLogic {
     });
     const H = [
       ['carlos', 'aprovou “Arrumar a cama” da Lia', 'hoje, 10:20'],
-      ['ana', 'corrigiu a aprovação de “Ler 10 páginas” do Theo: voltou para revisar', 'hoje, 09:55'],
       ['rosa', 'entregou “Sorvete no fim de semana” para a Lia', 'ontem, 18:40'],
       ['ana', 'convidou Marcos Reis', '12 de dez'],
       ['carlos', 'criou a missão “Regar as plantas” para a Lia', '11 de dez'],
       ['rosa', 'aprovou “Ler um livrinho” da Lia', '10 de dez'],
       ['ana', 'pausou o combinado “Louça do jantar” do Theo', '8 de dez'],
+      ['carlos', 'excluiu um jogador e os dados dele', '5 de dez'],
       ['carlos', 'conectou o Celular de Lia', '3 de dez'],
       ['ana', 'criou a recompensa “Ir ao cinema”', '25 de nov']
     ];
