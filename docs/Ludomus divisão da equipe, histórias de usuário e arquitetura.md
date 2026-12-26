@@ -274,7 +274,11 @@ O backend guarda as regras do jogo e a segurança: os dois apps só chamam funç
 
 **US-B11 · Segurança da conta e dos aparelhos** Como Guardião, quero saber quando minha conta entra num aparelho novo e poder encerrar tudo, para proteger os dados da guilda.
 
-- E-mail de aviso a cada aparelho novo; “sair de todos os aparelhos” no web; trocar a senha encerra as outras sessões.
+- “Sair de todos os aparelhos” em Minha conta, no web, com confirmação: encerra a conta em todo lugar, inclusive neste navegador. Os celulares “Só meu” saem das guildas; o celular da família continua para os jogadores, mas a Área do Guardião pede e-mail e senha de novo; os celulares dos jogadores continuam conectados.
+- Trocar a senha (também por “Esqueci minha senha”) encerra as outras sessões na hora; a atual continua (no “Esqueci minha senha”, a aberta pelo link). Nos celulares, o efeito é o mesmo de “Sair de todos”, mas ninguém sai da guilda: o “Só meu” e a Área do Guardião no da família pedem para entrar de novo.
+- E-mail de aviso a cada entrada num aparelho novo, enviado pela `registrar_entrada`. A entrada que cria a conta não avisa. Depois de “Sair de todos”, todo aparelho conta como novo.
+- App e web chamam `registrar_entrada` logo depois do login do Guardião e guardam o token devolvido no aparelho (no web, no navegador: limpar os dados do navegador faz ele contar como novo).
+- Registro de entradas (tipo de aparelho, sistema ou navegador, data e hora, se é novo) guardado por 6 meses, junto com os registros de segurança.
 - Token do aparelho no armazenamento seguro do sistema; desconectar pelo web invalida na hora.
 - Chave de administrador só no servidor; toda Edge Function confere o vínculo com a guilda.
 - Limite de tentativas no login do web, na senha de figuras e nos PINs, contado no servidor.
@@ -283,7 +287,7 @@ O backend guarda as regras do jogo e a segurança: os dois apps só chamam funç
 
 - Histórico de missões e moedas por 12 meses. Depois disso, as moedas antigas viram um lançamento “saldo anterior” e o XP antigo vira uma soma por habilidade: saldo, XP e nível não mudam. Estrelas, chefes derrotados e combinados ficam.
 - Também saem com 12 meses: pedidos da loja, ideias respondidas, novidades e alertas.
-- Saem com 6 meses: registros de segurança, códigos de conexão e convites que ninguém aceitou.
+- Saem com 6 meses: registros de segurança (inclui o registro de entradas), códigos de conexão e convites que ninguém aceitou.
 - O que está aberto nunca é apagado: missão esperando o Guardião, missão de uma vez só por fazer, pedido da loja esperando, ideia esperando e pedido de ajuda sem resposta. A limpeza é feita por uma rotina agendada.
 - A política aparece na página de privacidade e na tela de excluir dados.
 
@@ -488,7 +492,7 @@ Dev 4 monta a base do painel e cuida de quem entra, de qual guilda está aberta 
 
 - Baixar ou excluir os dados de um jogador, com confirmação.
 - Sair da guilda pelo meu cartão em Guardiões; o último Guardião não sai sem convidar alguém ou excluir a guilda. Ao sair ou ser removido, saem só os celulares de Guardião da pessoa nesta guilda; os celulares dos jogadores continuam conectados, mesmo os que ela conectou. O PIN é da conta e só é apagado se a pessoa não estiver em outra guilda. Os convites que ela mandou e ninguém aceitou são apagados.
-- Excluir minha conta pedindo a senha. Conta só do Google não tem senha: para excluir, precisa ter entrado há menos de 10 minutos (senão, entra de novo com o Google). Fica em Minha conta, que abre ao tocar no nome no rodapé do menu, junto com dados, trocar e-mail e senha, sair de cada guilda e baixar meus dados.
+- Excluir minha conta pedindo a senha. Conta só do Google não tem senha: para excluir, precisa ter entrado há menos de 10 minutos (senão, entra de novo com o Google). Fica em Minha conta, que abre ao tocar no nome no rodapé do menu, junto com dados, trocar e-mail e senha, sair de todos os aparelhos, sair de cada guilda e baixar meus dados.
 - Menu do **Painel do Guardião**: Dia a dia (Visão geral, Validar, Alertas, Acompanhamento) · Planejar (Missões, Combinados, Agenda escolar, Loja) · Guilda (Jogadores, Acessibilidade, Guardiões). O número do Validar soma missões, pedidos da loja e sugestões.
 
 ## Dev 5 · Web: dia a dia
@@ -657,7 +661,7 @@ Esta tabela reúne todas as regras do Ludomus num lugar só. A coluna Frente diz
 | Foto e áudio abertos só por link assinado que expira em poucos minutos, nunca por link público | Web e app | Dev 1 | US-B06 |
 | Arquivos com limite de tipo e tamanho: foto até 5 MB, áudio até 60 segundos | App e backend | Dev 1, Dev 2 | US-B06 |
 | Textos livres (frase, sugestão, recado) com limite de caracteres e limpeza contra código antes de mostrar no painel; até 3 ideias esperando o Guardião ao mesmo tempo, por jogador (US-J08) | App, web e backend | Dev 1 | US-B05 |
-| E-mail ao Guardião quando a conta entra num aparelho novo; “sair de todos os aparelhos” no web; trocar a senha encerra as outras sessões | Web | Dev 1, Dev 4 | US-B11, US-W07 |
+| E-mail ao Guardião quando a conta entra num aparelho novo (via `registrar_entrada`); “sair de todos os aparelhos” no web; trocar a senha encerra as outras sessões; registro de entradas por 6 meses | Web | Dev 1, Dev 4 | US-B11, US-W07 |
 | Login no web: depois de várias senhas erradas, captcha ou espera | Web | Dev 1, Dev 4 | US-W03 |
 | Remover outro Guardião avisa todos os Guardiões e fica no histórico; nunca é possível remover o último | Web | Dev 1, Dev 4 | US-B01, US-W07 |
 | Ao adicionar jogador, quem cadastra confirma ser responsável legal ou ter autorização (LGPD art. 14); sem isso, não salva | Web | Dev 4 | US-W06 |
