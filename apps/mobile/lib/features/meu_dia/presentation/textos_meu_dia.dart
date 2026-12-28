@@ -90,6 +90,9 @@ class TextosMeuDia {
     return partes.join(' · ');
   }
 
+  /// O XP aparece no 11+ e, em qualquer idade, na missão que não dá moedas (autonomia).
+  bool mostraXp(Missao m) => m.xp != null && (_teen || m.moedas == 0);
+
   /// Numa linha só, com a recompensa: "Com foto · 10 moedas".
   String detalhesComRecompensa(Missao m) {
     final partes = [
@@ -101,9 +104,10 @@ class TextosMeuDia {
           Prova.frase => 'com frase',
           _ => 'com foto',
         },
-      if (_teen && m.xp != null) '${m.xp} XP',
-      '${m.moedas} ${m.moedas == 1 ? 'moeda' : 'moedas'}',
+      if (mostraXp(m)) '${m.xp} XP',
+      if (m.moedas > 0) '${m.moedas} ${m.moedas == 1 ? 'moeda' : 'moedas'}',
     ].join(' · ');
+    if (partes.isEmpty) return '';
     return partes[0].toUpperCase() + partes.substring(1);
   }
 

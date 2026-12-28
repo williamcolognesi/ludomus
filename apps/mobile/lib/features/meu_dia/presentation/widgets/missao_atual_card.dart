@@ -55,12 +55,13 @@ class MissaoAtualCard extends StatelessWidget {
     final textos = TextosMeuDia(faixa);
     final ajuda = this.ajuda;
     final recompensas = [
-      if (faixa == Faixa.teen && missao.xp != null) LmEtiqueta(texto: '+${missao.xp} XP', tipo: LmEtiquetaTipo.info),
-      Semantics(
-        label: '${missao.moedas} moedas',
-        excludeSemantics: true,
-        child: LmEtiqueta(texto: '+${missao.moedas}', tipo: LmEtiquetaTipo.moeda, icone: const LmMoeda(tamanho: 13)),
-      ),
+      if (textos.mostraXp(missao)) LmEtiqueta(texto: '+${missao.xp} XP', tipo: LmEtiquetaTipo.info),
+      if (missao.moedas > 0)
+        Semantics(
+          label: '${missao.moedas} moedas',
+          excludeSemantics: true,
+          child: LmEtiqueta(texto: '+${missao.moedas}', tipo: LmEtiquetaTipo.moeda, icone: const LmMoeda(tamanho: 13)),
+        ),
     ];
 
     return _Destaque(
