@@ -503,6 +503,7 @@
     "jogadores-do-aparelho": { "verify_jwt": false },
     "entrar-jogador": { "verify_jwt": false },
     "renovar-jogador": { "verify_jwt": false },
-    "limpar-provas": { "verify_jwt": false }
+    "limpar-provas": { "verify_jwt": false },
+    "avisar-entradas": { "verify_jwt": false }
   }
 }
