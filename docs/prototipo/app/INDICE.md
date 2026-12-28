@@ -20,6 +20,8 @@
 | MainDica | Meu dia · Dica do Guardião (devolvida ontem) |
 | TeenDica | Meu dia 11+ · Dica do Guardião |
 | TeenEscuro | Meu dia 11+ · tema escuro (Theo, sem alto contraste) |
+| MainAutonomia | Meu dia · missão de autonomia (mostra XP, sem moedas) |
+| TeenAutonomia | Meu dia 11+ · missão de autonomia (mostra XP, sem moedas) |
 | Pet | Herói · até 10 anos |
 | PetTeen | Herói · 11 anos ou mais |
 | MainSugerir | Sugerir missão · até 10 anos |
