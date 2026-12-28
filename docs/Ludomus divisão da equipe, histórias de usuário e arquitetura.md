@@ -150,7 +150,7 @@ ludomus/
 
 ### Autenticação e segurança
 
-- Guardião: Supabase Auth com e-mail e senha ou Google; outros Guardiões entram por convite com link ou código.
+- Guardião: Supabase Auth com e-mail e senha; outros Guardiões entram por convite com link ou código.
 - Jogador: uma Edge Function. O celular conectado por QR code guarda um token; o jogador entra com senha de figuras (até 10) ou PIN de 4 números (11+) e recebe uma sessão ligada a ele, sem e-mail nem senha.
 - Área do Guardião no celular: PIN de 6 números da conta do Guardião, conferido no servidor.
 - RLS desde o primeiro dia: toda tabela filtra por guilda, e uma guilda nunca vê dados de outra.
@@ -414,7 +414,7 @@ Dev 3 faz tudo o que acontece antes de jogar, além da área do adulto no celula
 
 **US-E05 · Guardião no celular da família** Como Guardião, quero entrar uma vez e depois usar um PIN, para confirmar missões pelo celular.
 
-- Ao criar o PIN, diz se o celular é “Só meu” ou “Também das crianças”; biometria só no primeiro caso. Primeiro login por e-mail ou Google; se o Guardião estiver em 2 ou mais guildas, escolhe “Este celular é de qual guilda?” (a conta pode ter várias guildas, o aparelho tem uma só); depois cria o PIN de 6 números (duas vezes) e biometria opcional. O PIN é da conta: é criado só na primeira vez e vale em qualquer celular da guilda; nos próximos aparelhos, o Guardião só escolhe de quem é o celular. Em Este celular dá para trocar a guilda do aparelho, com PIN.
+- Ao criar o PIN, diz se o celular é “Só meu” ou “Também das crianças”; biometria só no primeiro caso. Primeiro login com e-mail e senha; se o Guardião estiver em 2 ou mais guildas, escolhe “Este celular é de qual guilda?” (a conta pode ter várias guildas, o aparelho tem uma só); depois cria o PIN de 6 números (duas vezes) e biometria opcional. O PIN é da conta: é criado só na primeira vez e vale em qualquer celular da guilda; nos próximos aparelhos, o Guardião só escolhe de quem é o celular. Em Este celular dá para trocar a guilda do aparelho, com PIN.
 - Com mais de um Guardião no aparelho: “Quem é você?” antes do PIN. Só Guardiões da guilda do aparelho entram; conta de outra guilda vê “Você não é Guardião da Guilda Souza”, com o caminho do convite pelo painel web.
 - 3 erros: 1 minuto de pausa; esqueceu: entrar de novo com e-mail e senha.
   - Três níveis de sair: “Fechar” só tranca a área e volta para Quem vai jogar?; em Este celular ficam Trocar meu PIN, Sair da minha conta neste celular (os jogadores continuam jogando) e Desconectar este celular da guilda (volta para a tela de configurar). As duas saídas pedem o PIN e enviam antes as missões guardadas sem internet.
@@ -451,7 +451,7 @@ Dev 4 monta a base do painel e cuida de quem entra, de qual guilda está aberta 
 
 **US-W03 · Entrar e criar conta** Como adulto, quero criar minha conta em poucos passos, para começar a usar.
 
-- Entrar com e-mail e senha ou Google; esqueci a senha.
+- Entrar com e-mail e senha; esqueci a senha.
 - Criar conta: dados e aceite da LGPD, depois código no e-mail.
 - Senha da conta: 8 caracteres ou mais, com pelo menos uma letra e um número (a mesma regra configurada no Supabase Auth); a tela mostra as regras enquanto a pessoa digita.
 - São 3 passos: dados e aceite, código no e-mail e a guilda. A relação com os jogadores (Mãe, Pai, Avó, Avô, Tia, Tio, Professora, Professor, Outro) é perguntada só no passo da guilda, porque muda de uma guilda para outra; a mesma lista vale ao convidar um Guardião e ao entrar em outra guilda. Para o jogador, o Guardião aparece como relação + primeiro nome (“Mãe Ana”, “Avó Rosa”, “Professor Marcos”); com Outro, só o nome (“Rosa”). Isso resolve também duas mães ou dois pais na mesma guilda.
@@ -492,7 +492,7 @@ Dev 4 monta a base do painel e cuida de quem entra, de qual guilda está aberta 
 
 - Baixar ou excluir os dados de um jogador, com confirmação.
 - Sair da guilda pelo meu cartão em Guardiões; o último Guardião não sai sem convidar alguém ou excluir a guilda. Ao sair ou ser removido, saem só os celulares de Guardião da pessoa nesta guilda; os celulares dos jogadores continuam conectados, mesmo os que ela conectou. O PIN é da conta e só é apagado se a pessoa não estiver em outra guilda. Os convites que ela mandou e ninguém aceitou são apagados.
-- Excluir minha conta pedindo a senha. Conta só do Google não tem senha: para excluir, precisa ter entrado há menos de 10 minutos (senão, entra de novo com o Google). Fica em Minha conta, que abre ao tocar no nome no rodapé do menu, junto com dados, trocar e-mail e senha, sair de todos os aparelhos, sair de cada guilda e baixar meus dados.
+- Excluir minha conta pedindo a senha. Fica em Minha conta, que abre ao tocar no nome no rodapé do menu, junto com dados, trocar e-mail e senha, sair de todos os aparelhos, sair de cada guilda e baixar meus dados.
 - Menu do **Painel do Guardião**: Dia a dia (Visão geral, Validar, Alertas, Acompanhamento) · Planejar (Missões, Combinados, Agenda escolar, Loja) · Guilda (Jogadores, Acessibilidade, Guardiões). O número do Validar soma missões, pedidos da loja e sugestões.
 
 ## Dev 5 · Web: dia a dia
@@ -683,6 +683,12 @@ Uma história só está pronta quando passa por todos os itens abaixo, em qualqu
 - [ ] Acessibilidade: botões com no mínimo 44 px, textos alternativos e contraste conferido.
 - [ ] Vocabulário: guilda, Guardião, jogador, missão e loja, iguais no app e no web.
 - [ ] Revisado por outra pessoa da equipe antes de juntar na branch principal.
+
+## Próximas versões
+
+Fica fora desta entrega, para não aumentar o escopo:
+
+- Entrar com Google (Guardião). Nesta versão, toda conta tem e-mail e senha.
 
 ## Glossário
 
