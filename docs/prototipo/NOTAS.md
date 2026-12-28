@@ -100,6 +100,9 @@ Aparelhos e acesso
 • Minhas ideias: até 3 esperando ao mesmo tempo; respondidas ficam 30 dias. Loja: entregues e recusados aparecem só no dia.
 
 Nomes no app: Meu dia, Herói, Loja, Conquistas, Meu diário, Minhas ideias, Combinados da guilda, Missão passo a passo, Modo foco, Preciso de ajuda, Área do Gua
+• Autonomia: só para missão que se repete, vale para todos os jogadores dela e de hoje em diante (o já enviado mantém as moedas). No Meu dia mostra o XP no lugar das moedas. Desfazer volta a dar moedas e tira só o selo, sem aviso.
+• Quase lá: das últimas 14 vezes que a missão veio, quantas foram feitas no dia sem ajuda; aparece a partir de 10.
+• Medalhas: 8, ganhas uma vez e guardadas para sempre; contam só missões confirmadas.
 
 ## web
 

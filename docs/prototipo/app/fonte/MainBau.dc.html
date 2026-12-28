@@ -126,7 +126,7 @@ a{color:#3d7a2e}a:hover{color:#2c5a21}
 <div style="font-size: 12px; font-weight: 700; color: #6f6760; margin-top: 2px">{{now.meta}}</div>
 </div>
 <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 3px">
-<span style="display: flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 800; color: #8a5d00; background: #fff4cf; border-radius: 999px; padding: 1px 8px 1px 5px"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="#f2a900" stroke="#b97800" stroke-width="1.4"/><circle cx="12" cy="11.4" r="7.4" fill="#ffd23f" stroke="#d99400" stroke-width="1.2"/><rect x="10.5" y="7.4" width="3" height="8" rx="1.5" fill="#e09a00"/><path d="M7.4 9.6a5.2 5.2 0 0 1 3-3.1" fill="none" stroke="#fff6c8" stroke-width="1.6" stroke-linecap="round"/></svg>+{{now.coins}}</span>
+<sc-if value="{{now.paid}}" hint-placeholder-val="{{ true }}"><span style="display: flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 800; color: #8a5d00; background: #fff4cf; border-radius: 999px; padding: 1px 8px 1px 5px"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="#f2a900" stroke="#b97800" stroke-width="1.4"/><circle cx="12" cy="11.4" r="7.4" fill="#ffd23f" stroke="#d99400" stroke-width="1.2"/><rect x="10.5" y="7.4" width="3" height="8" rx="1.5" fill="#e09a00"/><path d="M7.4 9.6a5.2 5.2 0 0 1 3-3.1" fill="none" stroke="#fff6c8" stroke-width="1.6" stroke-linecap="round"/></svg>+{{now.coins}}</span></sc-if><sc-if value="{{now.auto}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 800; color: #3d6fb0; background: #eef5fd; border-radius: 999px; padding: 1px 8px">+{{now.xp}} XP</span></sc-if>
 </div>
 </div>
 <div style="display: flex; gap: 8px; margin-top: 10px">
@@ -350,7 +350,7 @@ class Component extends DCLogic {
       { title: 'Montar um quebra-cabeça', sk: 'estudos', xp: 15, coins: 10, proof: 'none', ask: '', ic: 'puzzle', steps: 0, min: 20 }
     ];
     const FIXED = [
-      { title: 'Escovar os dentes', per: 'manha', sk: 'cuidado', xp: 10, coins: 5, proof: 'none', ask: '', ic: 'tooth', steps: 0, min: 3 },
+      { title: 'Escovar os dentes', auto: true, per: 'manha', sk: 'cuidado', xp: 10, coins: 5, proof: 'none', ask: '', ic: 'tooth', steps: 0, min: 3 },
       { title: 'Arrumar a cama', per: 'manha', sk: 'organizacao', xp: 15, coins: 10, proof: 'foto', ask: 'Tire uma foto da cama arrumada.', ic: 'bed', steps: 3, min: 5 },
       null,
       { title: 'Guardar os brinquedos', per: 'noite', sk: 'organizacao', xp: 15, coins: 10, proof: 'none', ask: '', ic: 'box', steps: 3, min: 10 }
@@ -380,7 +380,7 @@ class Component extends DCLogic {
     const now = cur ? {
       task: !cur.isChoice, choose: !!cur.isChoice, empty: false, tag: 'Agora · ' + PER[per] + (cur.chosen ? ' · você escolheu' : '') + (cur.sk === 'cuidado' ? ' · conta para o chefe' : ''), title: cur.title, d: ICONS[cur.ic],
       meta: (cur.steps ? cur.steps + ' etapas · ' : '') + 'uns ' + cur.min + ' min' + PROOFTXT[cur.proof],
-      xp: cur.xp, coins: cur.coins, guided: !cur.isChoice && cur.steps > 0, simple: !cur.isChoice && !cur.steps,
+      xp: cur.xp, coins: cur.coins, auto: !!cur.auto, paid: !cur.auto, guided: !cur.isChoice && cur.steps > 0, simple: !cur.isChoice && !cur.steps,
       doneBtn: cur.proof === 'none' ? 'Terminei' : 'Terminei e mandar' + (cur.proof === 'foto' ? ' foto' : cur.proof === 'audio' ? ' áudio' : ' frase'),
       doneAria: 'Já fiz: ' + cur.title, toggle: () => toggleAt(curI)
     } : { task: false, choose: false, empty: true, tag: '', title: 'Tudo feito {p}! Que orgulho.'.replace('{p}', per === 'manha' ? 'de manhã' : per === 'tarde' ? 'à tarde' : 'à noite').replace('{P}', PER[per]), d: '', meta: '', xp: 0, coins: 0, guided: false, simple: false, doneBtn: '', doneAria: '', toggle: () => {} };
@@ -390,8 +390,8 @@ class Component extends DCLogic {
     const tl = { pers, now, choices, rest, noRest: rest.length === 0, nowAria: 'Atividade em destaque', listAria: 'Resto da ' + PER[per].toLowerCase() };
     const segs = Array.from({ length: meta }, (_, i) => i).map(i => ({ bg: i < count ? '#ffc93c' : (i < meta ? '#ffffff' : '#f2faee') }));
     const msg = got ? 'Uhuul! Você ganhou a estrela do dia!' : (falta === 1 ? 'Só mais 1 missão e a estrela é sua!' : 'Faltam ' + falta + ' missões para a estrela do dia.');
-    const NEWS = [{"t": "Sua ideia virou missão!", "s": "“Ajudar a fazer o bolo” vai aparecer no sábado à tarde. Quem aprovou: Mãe Ana.", "when": "hoje", "k": "ok", "link": "Ideias.dc.html", "linkTxt": "Minhas ideias"}, {"t": "Missão confirmada", "s": "Arrumar a cama · +10 moedas.", "when": "hoje", "k": "ok"}, {"t": "Pedido entregue", "s": "Escolher o desenho da noite. Aproveite!", "when": "hoje", "k": "loja", "link": "Loja.dc.html", "linkTxt": "Loja"}, {"t": "Missão para revisar", "s": "Mãe Ana: “Faltou dobrar o cobertor.” Você não perdeu nada.", "when": "ontem", "k": "rev"}];
-    const NK = { ok: ['#5bb34a', '#f2faee', 'M5 12.5l4.5 4.5L19 7.5'], loja: ['#f2a900', '#fff6dc', 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2'], volta: ['#3d7ccf', '#eef5fd', 'M4 12a8 8 0 1 0 3-6.2M4 4v4h4'], rev: ['#e08a2e', '#ffeede', 'M12 8v5M12 16.5v.5M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'] };
+    const NEWS = [{"t": "Sua ideia virou missão!", "s": "“Ajudar a fazer o bolo” vai aparecer no sábado à tarde. Quem aprovou: Mãe Ana.", "when": "hoje", "k": "ok", "link": "Ideias.dc.html", "linkTxt": "Minhas ideias"}, {"t": "Missão confirmada", "s": "Arrumar a cama · +10 moedas.", "when": "hoje", "k": "ok"}, {"t": "Pedido entregue", "s": "Escolher o desenho da noite. Aproveite!", "when": "hoje", "k": "loja", "link": "Loja.dc.html", "linkTxt": "Loja"}, {"t": "Missão para revisar", "s": "Mãe Ana: “Faltou dobrar o cobertor.” Você não perdeu nada.", "when": "ontem", "k": "rev"}, {"t": "Novo selo “Já sei fazer sozinho”", "s": "Escovar os dentes. Ela continua no seu dia e dá XP.", "when": "ontem", "k": "selo", "link": "Conquistas.dc.html", "linkTxt": "Conquistas"}];
+    const NK = { selo: ['#5bb34a', '#f2faee', 'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.5 14L7 21l5-3 5 3-1.5-7'], ok: ['#5bb34a', '#f2faee', 'M5 12.5l4.5 4.5L19 7.5'], loja: ['#f2a900', '#fff6dc', 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2'], volta: ['#3d7ccf', '#eef5fd', 'M4 12a8 8 0 1 0 3-6.2M4 4v4h4'], rev: ['#e08a2e', '#ffeede', 'M12 8v5M12 16.5v.5M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'] };
     const newsSeen = !!st.newsSeen;
     const newsOpen = st.newsOpen ?? !!this.props.novidades;
     const nv = { news: NEWS.map(n => ({ ...n, dot: NK[n.k][0], bg: NK[n.k][1], d: NK[n.k][2], hasLink: !!n.link })), newsOpen, hasNews: !newsSeen, newsCount: NEWS.length,
