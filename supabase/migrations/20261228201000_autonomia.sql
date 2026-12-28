@@ -6,6 +6,8 @@
 --                 Erro novo: autonomia_invalida (missão de uma vez só).
 -- meu_dia         ganhou "autonomia" em cada missão.
 -- ja_sei_fazer    lista dos selos de um jogador, com a data de cada um.
+-- quase_la        a missão mais perto de virar hábito ("11 de 14 dias sem ajuda"), a partir de 10. Vazio se não houver.
+-- sem_ajuda_da_missao  o mesmo número para o Guardião, por jogador da missão.
 
 alter table public.missoes_jogadores add column autonomia_desde date;
 comment on column public.missoes_jogadores.autonomia_desde is
@@ -220,7 +222,7 @@ begin
        where missao_id = v_id and autonomia_desde is null returning jogador_id
     ) select array_agg(jogador_id order by jogador_id) into v_ganhou from n;
     perform public._criar_novidade(j, 'missao_sozinho',
-              'Novo selo “Já sei fazer sozinho”: ' || trim(p_titulo) || '. Ela continua no seu dia e dá XP', v_id)
+              'Novo selo “Já sei fazer sozinho”: ' || trim(p_titulo) || '. Ela continua no seu dia e dá XP.', v_id)
        from unnest(v_ganhou) j;
   else
     update public.missoes_jogadores set autonomia_desde = null
@@ -317,3 +319,58 @@ as $$
 $$;
 revoke execute on function public.ja_sei_fazer(uuid) from public, anon;
 grant execute on function public.ja_sei_fazer(uuid) to authenticated;
+
+-- Das últimas 14 vezes que a missão veio, quantas foram feitas no próprio dia, sem pedir ajuda e sem devolução.
+-- Não é sequência: dia sem fazer só não soma. A de hoje só entra depois de feita.
+create function public._vezes_sem_ajuda(p_missao_id uuid, p_jogador_id uuid)
+returns int
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  select count(*) filter (where u.contou_em = u.data and u.devolvido_em is null
+                            and not exists (select 1 from public.pedidos_ajuda a where a.ocorrencia_id = u.id))::int
+    from (select o.id, o.data, o.contou_em, o.devolvido_em
+            from public.missoes_dia o
+           where o.missao_id = p_missao_id and o.jogador_id = p_jogador_id
+             and (o.data < public.hoje_sp() or (o.data = public.hoje_sp() and o.contou_em is not null))
+           order by o.data desc limit 14) u;
+$$;
+
+create function public.quase_la(p_jogador_id uuid)
+returns table (missao_id uuid, titulo text, icone text, vezes int, de int)
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  select m.id, m.titulo, m.icone, v.n, 14
+    from public.missoes_jogadores mj
+    join public.missoes m on m.id = mj.missao_id
+    cross join lateral (select public._vezes_sem_ajuda(m.id, mj.jogador_id) as n) v
+   where mj.jogador_id = p_jogador_id and mj.autonomia_desde is null
+     and m.removida_em is null and m.repeticao <> 'uma_vez' and v.n >= 10
+   order by v.n desc, m.titulo, m.id
+   limit 1;
+$$;
+
+create function public.sem_ajuda_da_missao(p_missao_id uuid)
+returns table (jogador_id uuid, nome text, vezes int, de int)
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  select j.id, j.nome, public._vezes_sem_ajuda(m.id, j.id), 14
+    from public.missoes m
+    join public.missoes_jogadores mj on mj.missao_id = m.id
+    join public.jogadores j on j.id = mj.jogador_id
+   where m.id = p_missao_id and m.removida_em is null and m.repeticao <> 'uma_vez' and public.eh_guardiao(m.guilda_id)
+   order by j.nome, j.id;
+$$;
+
+revoke execute on function public._vezes_sem_ajuda(uuid, uuid), public.quase_la(uuid), public.sem_ajuda_da_missao(uuid)
+  from public, anon;
+grant execute on function public._vezes_sem_ajuda(uuid, uuid), public.quase_la(uuid), public.sem_ajuda_da_missao(uuid)
+  to authenticated;

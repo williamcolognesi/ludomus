@@ -2,7 +2,7 @@
 -- Depende do seed (Ana é a mãe, Lia c0..01, Theo c0..02).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(29);
+select plan(43);
 
 insert into public.aparelhos (id, guilda_id, nome, uso, token_hash) values
   ('fa100000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', 'Aut', 'jogadores', 'aut-1');
@@ -47,6 +47,8 @@ select results_eq($$select titulo, desde from public.ja_sei_fazer(pg_temp.lia())
   $$values ('Tomar banho', public.hoje_sp())$$, 'ganha o selo com a data');
 select is((select count(*)::int from public.novidades where jogador_id = pg_temp.lia() and tipo::text = 'missao_sozinho'), 1,
   'a jogadora recebe a novidade');
+select is((select texto from public.novidades where jogador_id = pg_temp.lia() and tipo::text = 'missao_sozinho'),
+  'Novo selo “Já sei fazer sozinho”: Tomar banho. Ela continua no seu dia e dá XP.', 'com o texto do doc');
 
 -- Fazer --------------------------------------------------------------------
 reset role;
@@ -112,6 +114,60 @@ select lives_ok($$select pg_temp.salva('Vacina', false, p_rep => 'uma_vez')$$, '
 select throws_ok($$update public.missoes_jogadores set autonomia_desde = null$$, '42501', null, 'o cliente não mexe direto');
 reset role;
 select ok(not has_function_privilege('anon', 'public.ja_sei_fazer(uuid)', 'execute'), 'sem login, não lê os selos');
+
+-- Quase lá -----------------------------------------------------------------
+delete from public.missoes;
+-- Missão n: veio nos últimos p_total dias e foi feita no dia nos p_feitas mais recentes.
+create function pg_temp.hab(n int, p_titulo text, p_total int, p_feitas int) returns void language sql as $$
+  insert into public.missoes (id, guilda_id, titulo, icone, periodo, repeticao)
+  values (('fa300000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid, 'b0000000-0000-4000-8000-000000000001', p_titulo, 'bed', 'manha', 'todo_dia');
+  insert into public.missoes_jogadores (missao_id, jogador_id, guilda_id)
+  select id, pg_temp.lia(), guilda_id from public.missoes where titulo = p_titulo;
+  insert into public.missoes_dia (guilda_id, missao_id, jogador_id, data, titulo, icone, habilidade, periodo, confirmacao, xp, moedas,
+                                  status, feita_em, contou_em)
+  select m.guilda_id, m.id, pg_temp.lia(), public.hoje_sp() - d, m.titulo, 'bed', 'cuidado', 'manha', 'na_hora', 10, 5,
+         case when d <= p_feitas then 'concluida' else 'pendente' end::public.status_ocorrencia,
+         case when d <= p_feitas then now() - d * interval '1 day' end, case when d <= p_feitas then public.hoje_sp() - d end
+    from public.missoes m, generate_series(1, p_total) d where m.titulo = p_titulo;
+$$;
+create function pg_temp.id(p text) returns uuid language sql as $$ select id from public.missoes where titulo = p $$;
+create function pg_temp.dia(p text, d int) returns uuid language sql as $$
+  select id from public.missoes_dia where titulo = p and data = public.hoje_sp() - d $$;
+create function pg_temp.quase() returns text language sql as $$ select titulo || ' ' || vezes || '/' || de from public.quase_la(pg_temp.lia()) $$;
+select pg_temp.hab(1, 'Cama', 20, 11), pg_temp.hab(2, 'Ler', 9, 9), pg_temp.hab(3, 'Dentes', 20, 20);
+insert into public.missoes_dia (guilda_id, missao_id, jogador_id, data, titulo, icone, habilidade, periodo, confirmacao, xp, moedas)
+select guilda_id, id, pg_temp.lia(), public.hoje_sp(), titulo, 'bed', 'cuidado', 'manha', 'na_hora', 10, 5 from public.missoes;
+
+set local role authenticated;
+select pg_temp.entra('lia');
+select is(pg_temp.quase(), 'Dentes 14/14', 'mostra a mais perto de 14, só das últimas 14, sem contar a de hoje por fazer');
+select is((select count(*)::int from public.sem_ajuda_da_missao(pg_temp.id('Cama'))), 0, 'a lista por jogador é do Guardião');
+reset role;
+update public.missoes_jogadores set autonomia_desde = public.hoje_sp() where missao_id = pg_temp.id('Dentes');
+set local role authenticated;
+select is(pg_temp.quase(), 'Cama 11/14', 'a que já é autonomia não aparece');
+select is((select count(*)::int from public.quase_la(pg_temp.theo())), 0, 'não vê a do irmão');
+select pg_temp.entra('ana');
+select results_eq($$select nome, vezes, de from public.sem_ajuda_da_missao(pg_temp.id('Cama'))$$, $$values ('Lia', 11, 14)$$,
+  'o Guardião vê o mesmo número');
+select results_eq($$select vezes from public.sem_ajuda_da_missao(pg_temp.id('Ler'))$$, $$values (9)$$, 'e vê também abaixo de 10');
+reset role;
+update public.missoes_dia set devolvido_em = now() where id = pg_temp.dia('Cama', 1);
+select is(pg_temp.quase(), 'Cama 10/14', 'devolvida não soma, e nada zera');
+insert into public.pedidos_ajuda (guilda_id, jogador_id, ocorrencia_id, motivo)
+select guilda_id, jogador_id, id, (enum_range(null::public.motivo_ajuda))[1] from public.missoes_dia where id = pg_temp.dia('Cama', 2);
+select is(pg_temp.quase(), null, 'com pedido de ajuda não soma; abaixo de 10 não aparece');
+update public.missoes_dia set status = 'concluida', feita_em = now(), contou_em = public.hoje_sp() where id = pg_temp.dia('Cama', 0);
+select is(pg_temp.quase(), 'Cama 10/14', 'a de hoje soma assim que é feita');
+update public.missoes_dia set contou_em = data + 1 where id = pg_temp.dia('Cama', 3);
+select is(pg_temp.quase(), null, 'feita em outro dia não soma');
+update public.missoes_dia set contou_em = data where id = pg_temp.dia('Cama', 3);
+update public.missoes set repeticao = 'uma_vez', data_unica = public.hoje_sp() where id = pg_temp.id('Cama');
+select is(pg_temp.quase(), null, 'missão de uma vez só não aparece');
+update public.missoes set repeticao = 'todo_dia', data_unica = null, removida_em = now() where id = pg_temp.id('Cama');
+select is(pg_temp.quase(), null, 'nem missão apagada');
+select ok(not has_function_privilege('anon', 'public.quase_la(uuid)', 'execute')
+  and not has_function_privilege('anon', 'public.sem_ajuda_da_missao(uuid)', 'execute'), 'sem login, não lê');
 
 select * from finish();
 rollback;
