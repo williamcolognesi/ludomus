@@ -3,13 +3,14 @@
 -- salvar_agenda      cria (p_item_id nulo) ou edita. Prova com p_estudo cria a missão de estudo nos 2 dias antes.
 -- remover_agenda     apaga o item e as missões de estudo por fazer. O "Desfazer" da tela é antes de chamar.
 -- agenda_da_guilda   "Próximos dias" e "Já passaram" (30 dias)
--- meu_dia            ganhou "agenda": os itens do jogador de hoje em diante
+-- meu_dia            ganhou "agenda": os itens do jogador de hoje até 7 dias à frente
 -- avisar_agenda      rotina das 7h: alerta para os Guardiões, lembrete para o jogador e limpeza dos itens com mais de 30 dias
 --
 -- Erros: sem_permissao, item_nao_encontrado, item_ja_passou, titulo_invalido, jogadores_invalidos, data_invalida,
 --        aviso_invalido.
 --
--- Mudar a data de uma prova: a missão de estudo por fazer sai do dia antigo e entra no novo. O que já foi feito fica.
+-- Mudar a data de uma prova: a missão de estudo por fazer sai do dia antigo (mesmo que já tenha passado) e entra no novo.
+-- O que já foi feito fica.
 
 create type public.tipo_agenda as enum ('prova', 'entrega', 'evento');
 
@@ -17,8 +18,7 @@ create table public.agenda_escolar (
   id             uuid primary key default gen_random_uuid(),
   guilda_id      uuid not null references public.guildas (id) on delete cascade,
   tipo           public.tipo_agenda not null,
-  -- 50 letras: com "Estudar: " na frente ainda cabe no nome de uma missão.
-  titulo         text not null check (char_length(trim(titulo)) between 3 and 50),
+  titulo         text not null check (char_length(trim(titulo)) between 3 and 40),
   data           date not null,
   horario        time,
   aviso_dias     smallint not null default 1 check (aviso_dias between 0 and 2),
@@ -108,6 +108,32 @@ set search_path = ''
 as $$
   select 'Escola: ' || a.titulo || ', ' || public._dia_da_semana(a.data) || ', ' || to_char(a.data, 'DD/MM')
          || coalesce(', às ' || to_char(a.horario, 'HH24:MI'), '');
+$$;
+
+-- "Prova de Theo. A missão “Estudar: Prova de Ciências” entra hoje e amanhã, à tarde." Calculado na leitura, como o título.
+create function public._texto_do_aviso(a public.agenda_escolar)
+returns text
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select case a.tipo when 'prova' then 'Prova de ' when 'entrega' then 'Entrega de ' else 'Evento de ' end
+         || (select string_agg(j.nome, ' e ' order by j.nome, j.id)
+               from public.agenda_jogadores aj join public.jogadores j on j.id = aj.jogador_id where aj.agenda_id = a.id) || '.'
+         || case when a.data < public.hoje_sp() then ''
+                 else coalesce((
+                   select ' A missão “' || min(e.titulo) || '” entra '
+                          || string_agg(case e.dia - public.hoje_sp() when 0 then 'hoje' when 1 then 'amanhã'
+                                             else public._dia_da_semana(e.dia) end, ' e ' order by e.dia)
+                          || case when count(distinct e.periodo) = 1
+                                  then case min(e.periodo) when 'manha' then ', de manhã' when 'tarde' then ', à tarde' else ', à noite' end
+                                  else '' end || '.'
+                     from (select m.data_unica as dia, min(m.titulo) as titulo, min(m.periodo) as periodo from public.missoes m
+                            where m.agenda_id = a.id and m.removida_em is null and m.data_unica >= public.hoje_sp()
+                              and exists (select 1 from public.missoes_dia o where o.missao_id = m.id and o.contou_em is null)
+                            group by m.data_unica) e
+                   having count(*) > 0), ' Já aparece no Meu dia.') end;
 $$;
 
 -- Item sem nenhum jogador não serve para nada (o último foi excluído da guilda).
@@ -239,8 +265,8 @@ begin
       perform public._erro('item_ja_passou', 'Esse item já passou. Use "Usar de novo" para criar outro.');
     end if;
   end if;
-  if p_tipo is null or v_titulo is null or char_length(v_titulo) not between 3 and 50 then
-    perform public._erro('titulo_invalido', 'Dê um título de 3 a 50 letras.');
+  if p_tipo is null or v_titulo is null or char_length(v_titulo) not between 3 and 40 then
+    perform public._erro('titulo_invalido', 'Dê um título de 3 a 40 letras.');
   end if;
   if p_data is null or p_data < public.hoje_sp() then
     perform public._erro('data_invalida', 'Escolha uma data de hoje em diante.');
@@ -278,6 +304,14 @@ begin
     delete from public.alertas where categoria = 'escola' and referencia_id = a.id and a.data <> v_antes.data;
     delete from public.novidades
      where tipo = 'lembrete_escola' and referencia_id = a.id and (a.data <> v_antes.data or jogador_id <> all (v_jogadores));
+    if a.data <> v_antes.data then
+      -- Estudo que ficou por fazer num dia que já passou: era para a data antiga.
+      delete from public.missoes_dia o using public.missoes m
+       where m.id = o.missao_id and m.agenda_id = a.id and o.data < public.hoje_sp() and o.status = 'pendente';
+      delete from public.missoes m
+       where m.agenda_id = a.id and m.repeticao = 'uma_vez' and m.data_unica < public.hoje_sp()
+         and not exists (select 1 from public.missoes_dia o where o.missao_id = m.id);
+    end if;
     update public.novidades set texto = public._texto_do_lembrete(a)
      where tipo = 'lembrete_escola' and referencia_id = a.id and texto <> public._texto_do_lembrete(a);
   end if;
@@ -364,12 +398,10 @@ declare
 begin
   insert into public.alertas (guilda_id, jogador_id, categoria, titulo, texto, referencia_id, vale_ate)
   select a.guilda_id, case when q.n = 1 then q.um end, 'escola', a.titulo,
-         case a.tipo when 'prova' then 'Prova de ' when 'entrega' then 'Entrega de ' else 'Evento de ' end
-           || q.nomes || '. Já aparece no Meu dia.', a.id, a.data
+         public._texto_do_aviso(a), a.id, a.data
     from public.agenda_escolar a
-    cross join lateral (select count(*) as n, (array_agg(j.id))[1] as um, string_agg(j.nome, ' e ' order by j.nome, j.id) as nomes
-                          from public.agenda_jogadores aj join public.jogadores j on j.id = aj.jogador_id
-                         where aj.agenda_id = a.id) q
+    cross join lateral (select count(*) as n, (array_agg(aj.jogador_id))[1] as um
+                          from public.agenda_jogadores aj where aj.agenda_id = a.id) q
    where p_dia between a.data - a.aviso_dias and a.data and q.n > 0
   on conflict (referencia_id) where categoria = 'escola' do nothing;
   get diagnostics v_total = row_count;
@@ -389,7 +421,7 @@ $$;
 select cron.schedule('avisar-agenda', '0 10 * * *', 'select public.avisar_agenda()');
 
 revoke execute on function public._dia_da_semana(date), public._quando_e(date), public._texto_do_lembrete(public.agenda_escolar),
-  public._agenda_sem_jogador(), public._agenda_apagada(), public._conferir_estudo(public.agenda_escolar, text, boolean),
+  public._texto_do_aviso(public.agenda_escolar), public._agenda_sem_jogador(), public._agenda_apagada(), public._conferir_estudo(public.agenda_escolar, text, boolean),
   public.avisar_agenda(date) from public, anon, authenticated;
 grant execute on function public.avisar_agenda(date) to service_role;
 revoke execute on function public.salvar_agenda(uuid, public.tipo_agenda, text, uuid[], date, time, int, boolean, uuid),
@@ -400,7 +432,7 @@ grant execute on function public.salvar_agenda(uuid, public.tipo_agenda, text, u
 -- ---------------------------------------------------------------------------
 -- Funções que já existiam, com a agenda
 -- ---------------------------------------------------------------------------
--- O título do aviso da escola é calculado na leitura: "Amanhã: Prova de Ciências" vira "Hoje" no dia seguinte.
+-- O aviso da escola é calculado na leitura: "Amanhã: Prova de Ciências" vira "Hoje" no dia seguinte.
 create or replace function public.alertas_da_guilda(p_guilda_id uuid)
 returns jsonb
 language plpgsql
@@ -438,7 +470,7 @@ begin
                               when x.categoria <> 'missao' then x.titulo
                               when e.total = 1 then '1 missão esperando você'
                               else e.total || ' missões esperando você' end,
-               'texto', case when x.categoria = 'missao' then e.por_jogador else x.texto end,
+               'texto', case when x.categoria = 'missao' then e.por_jogador when s.id is not null then public._texto_do_aviso(s) else x.texto end,
                'referencia_id', x.referencia_id, 'criado_em', x.criado_em,
                'novo', x.lido_em is null and x.resolvido_em is null,
                'autor', public.guardiao_para_o_jogador(x.guilda_id, x.autor_id),
@@ -492,7 +524,7 @@ as $$
                                           'horario', a.horario, 'faltam_dias', a.data - h.hoje)
                        order by a.data, a.horario nulls last, a.criado_em, a.id)
         from public.agenda_jogadores aj join public.agenda_escolar a on a.id = aj.agenda_id
-       where aj.jogador_id = j.id and a.data >= h.hoje), '[]'::jsonb),
+       where aj.jogador_id = j.id and a.data between h.hoje and h.hoje + 7), '[]'::jsonb),
     'missoes',   coalesce((
       select jsonb_agg(jsonb_build_object(
                'id', o.id, 'titulo', o.titulo, 'icone', o.icone, 'periodo', o.periodo, 'horario', o.horario,

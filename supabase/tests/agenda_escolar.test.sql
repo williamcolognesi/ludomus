@@ -64,8 +64,8 @@ select ok(public.historico_da_guilda(pg_temp.g())::text like '%colocou “Prova 
 
 -- Erros ---------------------------------------------------------------------
 select throws_ok($$select pg_temp.salva('ab', 1)$$, 'P0001', 'titulo_invalido', 'título curto');
-select throws_ok($$select pg_temp.salva(repeat('a', 51), 1)$$, 'P0001', 'titulo_invalido', 'título longo');
-select lives_ok($$select public.remover_agenda(pg_temp.salva(repeat('a', 50), 3))$$, '50 letras cabem também na missão');
+select throws_ok($$select pg_temp.salva(repeat('a', 41), 1)$$, 'P0001', 'titulo_invalido', 'título longo');
+select lives_ok($$select public.remover_agenda(pg_temp.salva(repeat('a', 40), 3))$$, '40 letras cabem também na missão');
 select throws_ok($$select pg_temp.salva('Prova', -1)$$, 'P0001', 'data_invalida', 'data que passou');
 select throws_ok($$select pg_temp.salva('Prova', 100)$$, 'P0001', 'data_invalida', 'mais de 3 meses');
 select throws_ok($$select pg_temp.salva('Prova', 1, p_aviso => 3)$$, 'P0001', 'aviso_invalido', 'aviso fora do combinado');
@@ -82,6 +82,14 @@ select pg_temp.entra('theo');
 select is((select string_agg(x ->> 'titulo' || ' ' || (x ->> 'faltam_dias'), ', ' order by n)
              from jsonb_array_elements(public.meu_dia() -> 'agenda') with ordinality t(x, n)),
   'Prova de Artes 0, Prova de História 1, Prova de Ciências 5', 'Meu dia mostra de hoje em diante, em ordem');
+select pg_temp.entra('ana');
+insert into i values ('longe', pg_temp.salva('Prova longe', 8)), ('sete', pg_temp.salva('Prova em 7', 7));
+select pg_temp.entra('theo');
+select is(jsonb_path_query_array(public.meu_dia(), '$.agenda[*].titulo'),
+  '["Prova de Artes", "Prova de História", "Prova de Ciências", "Prova em 7"]'::jsonb, 'só os próximos 7 dias');
+select pg_temp.entra('ana');
+select public.remover_agenda(id) from i where nome in ('longe', 'sete');
+select pg_temp.entra('theo');
 select ok(public.meu_dia() -> 'missoes' @> '[{"titulo": "Estudar: Prova de História"}]', 'e a missão de estudo de hoje');
 select throws_ok($$select pg_temp.salva('Prova', 1)$$, 'P0001', null, 'jogador não mexe na agenda');
 select throws_ok($$update public.agenda_escolar set titulo = 'x'$$, '42501', null, 'nem direto na tabela');
@@ -118,6 +126,18 @@ reset role;
 select is((select count(*)::int from public.lancamentos_xp x join public.missoes_dia o on o.id = x.ocorrencia_id
             where o.titulo = 'Estudar: Prova de História'), 1, 'e o XP também');
 
+-- Estudo que ficou para trás e prova adiada
+insert into i values ('geo', public.salvar_agenda(pg_temp.g(), 'prova', 'Prova de Geo', array[pg_temp.theo()], public.hoje_sp() + 2, p_estudo => true));
+update public.missoes set data_unica = data_unica - 1 where agenda_id = pg_temp.i('geo');
+update public.missoes_dia set data = data - 1 where titulo = 'Estudar: Prova de Geo';
+set local role authenticated;
+select pg_temp.salva('Prova de Geo', 2, p_id => pg_temp.i('geo'), p_hora => '10:00');
+select is(pg_temp.estudos('geo'), 'Theo +-1, Theo +0', 'sem mudar a data, nada é apagado');
+select pg_temp.salva('Prova de Geo', 6, p_id => pg_temp.i('geo'));
+select is(pg_temp.estudos('geo'), 'Theo +4, Theo +5', 'ao adiar, o estudo por fazer que já passou é apagado');
+select public.remover_agenda(pg_temp.i('geo'));
+reset role;
+
 -- Avisos --------------------------------------------------------------------
 select is(public.avisar_agenda(), 2, 'avisa a de hoje e a de amanhã');
 select is(public.avisar_agenda(), 0, 'rodar de novo não repete');
@@ -130,6 +150,13 @@ create function pg_temp.saber() returns text language sql as $$
   select string_agg(x ->> 'titulo', ', ' order by x ->> 'titulo') from jsonb_array_elements(public.alertas_da_guilda(pg_temp.g()) -> 'saber') x $$;
 select is(pg_temp.saber(), 'Amanhã: Levar uma foto, Hoje: Prova de Artes', 'Para saber, com o dia calculado na leitura');
 select ok(public.alertas_da_guilda(pg_temp.g()) -> 'saber' @> '[{"texto": "Entrega de Lia. Já aparece no Meu dia."}]', 'diz de quem é');
+insert into i values ('mat', pg_temp.salva('Prova de Matemática', 2));
+reset role;
+select public.avisar_agenda();
+set local role authenticated;
+select ok(public.alertas_da_guilda(pg_temp.g()) -> 'saber' @>
+  '[{"texto": "Prova de Theo. A missão “Estudar: Prova de Matemática” entra hoje e amanhã, à tarde."}]', 'a prova diz quando o estudo entra');
+select public.remover_agenda(pg_temp.i('mat'));
 select pg_temp.salva('Levar duas fotos', 1, 'entrega', p_quem => array[pg_temp.lia()], p_id => pg_temp.i('foto'), p_aviso => 1);
 select is(pg_temp.saber(), 'Amanhã: Levar duas fotos, Hoje: Prova de Artes', 'mudar o nome muda o aviso que já saiu');
 select ok((select texto from public.novidades where tipo = 'lembrete_escola' and jogador_id = pg_temp.lia()) like '%duas fotos%às 08:00', 'e o lembrete');
