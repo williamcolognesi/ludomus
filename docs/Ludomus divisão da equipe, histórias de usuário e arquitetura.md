@@ -517,8 +517,6 @@ Dev 5 faz as telas que o Guardião usa toda semana: planejar missões, confirmar
 - Filtro **Ativas** e **Concluídas**. A missão de uma vez só fica em Ativas enquanto espera (com o selo “Aguardando” quando foi enviada) ou foi devolvida. Concluída (aprovada ou, sem confirmação, quando o jogador termina), ela passa para Concluídas com a data e quem aprovou; não dá para remover, porque faz parte do histórico. “Usar de novo” copia a missão para o formulário de Nova missão.
 - Missão **Só uma vez** tem o campo **Data**, que já vem com hoje e aceita até 3 meses à frente. Antes da data, o jogador não vê nada e a lista mostra o selo “Começa em 10 de jan”. Opção **Vale só neste dia**, desligada por padrão: desligada, a partir da data a missão fica no Meu dia até ser feita (“Quando puder” nos dias seguintes); ligada, aparece só na data com a etiqueta “Só hoje” e, se não for feita, encerra no fim do dia como “não feita”, só no histórico do Guardião.
 
-* Aviso do chefe da semana: “O chefe desta semana é o Sofá Gigante (Cuidado): vida 5 · 6 missões de Cuidado.” Na semana de descanso: “Semana de descanso: nenhuma habilidade tem 3 missões. Com 3 ou mais de uma habilidade, o chefe aparece.” Só informa, nada é obrigatório.
-
 **US-D03 · Validar** Como Guardião, quero aprovar missões uma a uma ou em lote, para dar retorno rápido.
 
 - Ver foto, ouvir áudio ou ler a frase; aprovar com recado de parabéns opcional ou devolver com recado.
