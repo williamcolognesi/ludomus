@@ -84,7 +84,7 @@ a{color:#5a44b8}a:hover{color:#43328f}
 <button onClick="{{p.reuse}}" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #e7e4f0; background: #fff; color: #22202e; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer">Usar de novo</button>
 </li></sc-for>
 </ul>
-<p style="margin: 0 0 12px; font-size: 12px; font-weight: 600; color: #66627a; line-height: 1.4">Ao passar a data, o item sai do Meu dia do jogador e vem para cá. Depois de 30 dias, sai da lista. “Usar de novo” copia para Novo na agenda com uma data nova.</p>
+<p style="margin: 0 0 12px; font-size: 12px; font-weight: 600; color: #66627a; line-height: 1.4">Ao passar a data, o item sai do Meu dia do jogador e vem para cá, sem editar. Depois de 30 dias, é apagado. “Usar de novo” copia para Novo na agenda com uma data nova.</p>
 </sc-if>
 </section>
 </section>
@@ -95,17 +95,18 @@ a{color:#5a44b8}a:hover{color:#43328f}
 <div style="display: block; margin-top: 16px; font-size: 13px; font-weight: 800" id="ag-t">Tipo</div>
 <div role="group" aria-labelledby="ag-t" style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px"><sc-for list="{{fTipo}}" as="o" hint-placeholder-count="3"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid {{o.border}}; background: {{o.bg}}; color: {{o.color}}; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer">{{o.label}}</button></sc-for></div>
 <label for="ag-ti" style="display: block; margin-top: 16px; font-size: 13px; font-weight: 800">Título</label>
-<input id="ag-ti" value="{{f.title}}" onChange="{{onTitle}}" placeholder="Ex.: Prova de Matemática" style="margin-top: 6px; width: 100%; box-sizing: border-box; height: 48px; border-radius: 14px; border: 1px solid #dcd8e8; background: #fbfafc; padding: 0 14px; font: inherit; font-size: 15px; font-weight: 600; color: #22202e; height: 44px">
+<input id="ag-ti" maxlength="40" value="{{f.title}}" onChange="{{onTitle}}" placeholder="Ex.: Prova de Matemática" style="margin-top: 6px; width: 100%; box-sizing: border-box; height: 48px; border-radius: 14px; border: 1px solid #dcd8e8; background: #fbfafc; padding: 0 14px; font: inherit; font-size: 15px; font-weight: 600; color: #22202e; height: 44px">
+<p style="margin: 4px 0 0; font-size: 12px; font-weight: 600; color: #66627a">De 3 a 40 letras.</p>
 <div style="display: block; margin-top: 16px; font-size: 13px; font-weight: 800" id="ag-k">Para quem</div>
 <div role="group" aria-labelledby="ag-k" style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px"><sc-for list="{{fKids}}" as="o" hint-placeholder-count="3"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid {{o.border}}; background: {{o.bg}}; color: {{o.color}}; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer">{{o.label}}</button></sc-for></div>
 <div style="display: flex; gap: 12px">
-<div style="flex: 1"><label for="ag-d" style="display: block; margin-top: 16px; font-size: 13px; font-weight: 800">Data</label><input id="ag-d" type="date" value="{{f.date}}" onChange="{{onDate}}" style="margin-top: 6px; width: 100%; box-sizing: border-box; height: 48px; border-radius: 14px; border: 1px solid #dcd8e8; background: #fbfafc; padding: 0 14px; font: inherit; font-size: 15px; font-weight: 600; color: #22202e; height: 44px"></div>
+<div style="flex: 1"><label for="ag-d" style="display: block; margin-top: 16px; font-size: 13px; font-weight: 800">Data</label><input id="ag-d" min="2026-12-14" max="2027-03-14" type="date" value="{{f.date}}" onChange="{{onDate}}" style="margin-top: 6px; width: 100%; box-sizing: border-box; height: 48px; border-radius: 14px; border: 1px solid #dcd8e8; background: #fbfafc; padding: 0 14px; font: inherit; font-size: 15px; font-weight: 600; color: #22202e; height: 44px"><p style="margin: 4px 0 0; font-size: 12px; font-weight: 600; color: #66627a">Até 3 meses à frente.</p></div>
 <div style="flex: 1"><label for="ag-h" style="display: block; margin-top: 16px; font-size: 13px; font-weight: 800">Horário <span style="font-weight: 600; color: #66627a">(opcional)</span></label><input id="ag-h" type="time" value="{{f.hora}}" onChange="{{onHora}}" style="margin-top: 6px; width: 100%; box-sizing: border-box; height: 48px; border-radius: 14px; border: 1px solid #dcd8e8; background: #fbfafc; padding: 0 14px; font: inherit; font-size: 15px; font-weight: 600; color: #22202e; height: 44px"></div>
 </div>
 <div style="display: block; margin-top: 16px; font-size: 13px; font-weight: 800" id="ag-r">Avisar</div>
 <div role="group" aria-labelledby="ag-r" style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px"><sc-for list="{{fRem}}" as="o" hint-placeholder-count="3"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid {{o.border}}; background: {{o.bg}}; color: {{o.color}}; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer">{{o.label}}</button></sc-for></div>
 <sc-if value="{{isProva}}" hint-placeholder-val="{{ true }}">
-<label style="display: flex; align-items: flex-start; gap: 10px; margin-top: 16px; font-size: 14px; font-weight: 700; line-height: 1.4; cursor: pointer"><input type="checkbox" checked="{{f.prep}}" onChange="{{togglePrep}}" style="width: 20px; height: 20px; margin: 0; flex: none; accent-color: #6a52c4"><span>Criar missão de estudo nos 2 dias antes<br><span style="font-size: 12px; color: #66627a">“Estudar 20 min” vira missão passo a passo no Meu dia, com XP de Estudos.</span></span></label>
+<label style="display: flex; align-items: flex-start; gap: 10px; margin-top: 16px; font-size: 14px; font-weight: 700; line-height: 1.4; cursor: pointer"><input type="checkbox" checked="{{f.prep}}" onChange="{{togglePrep}}" style="width: 20px; height: 20px; margin: 0; flex: none; accent-color: #6a52c4"><span>Criar missão de estudo nos 2 dias antes<br><span style="font-size: 12px; color: #66627a">“Estudar: título da prova”, 20 min, à tarde, com 3 etapas, Estudos, 15 XP e 10 moedas. Conta na hora e vale só naquele dia. Prova amanhã: só a missão de hoje.</span></span></label>
 </sc-if>
 <div style="margin-top: 18px; font-size: 13px; font-weight: 800">Como aparece no Meu dia</div>
 <div style="margin-top: 6px; display: flex; align-items: center; gap: 10px; background: #fff6dc; border: 1px solid #fff1c2; border-radius: 14px; padding: 10px 12px"><span style="color: #8a5d00"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-5 9 5-9 5zM7 11v5c3 2 7 2 10 0v-5"/></svg></span><span style="flex: 1; font-size: 14px; font-weight: 800">{{prevTitle}}</span><span style="font-size: 12px; font-weight: 700; color: #66627a">{{prevWhen}}</span></div>
@@ -145,7 +146,7 @@ class Component extends DCLogic {
       ...e, dow: DOW[d.getDay()], day: d.getDate(), tipo: TIPOS[e.tipo][0], td: TIPOS[e.tipo][1], tbg: TIPOS[e.tipo][2], tfg: TIPOS[e.tipo][3],
       kids: e.kids.map(n => ({ n, color: KC[n][0], bg: KC[n][1] })), border: e.isNew ? '#6a52c4' : '#e7e4f0',
       meta: (e.hora ? 'às ' + e.hora + ' · ' : '') + 'aviso ' + REM[e.rem] + ' · cadastrado por ' + e.by,
-      hasPrep: !!e.prep, prep: 'Missão “Estudar para a prova, 20 min” nos 2 dias antes',
+      hasPrep: !!e.prep, prep: 'Missão “Estudar: ' + e.title + '”, 20 min, à tarde, nos 2 dias antes',
       rm: () => this.setState({ list: list.filter(x => x.id !== e.id), msg: '“' + e.title + '” saiu da agenda.', undo: e }),
       edit: () => this.setState({ editId: e.id, form: { tipo: e.tipo, title: e.title, kids: e.kids.slice(), date: e.date, hora: e.hora, rem: e.rem, prep: !!e.prep }, msg: '' })
     }; });
@@ -156,7 +157,7 @@ class Component extends DCLogic {
     const fTipo = Object.keys(TIPOS).map(k => ({ label: TIPOS[k][0], on: f.tipo === k, ...vpill(f.tipo === k), pick: () => setF({ tipo: k }) }));
     const fKids = ['Lia', 'Theo'].map(k => { const on = f.kids.includes(k); return { label: k, on, ...vpill(on), pick: () => setF({ kids: on ? f.kids.filter(x => x !== k) : f.kids.concat(k) }) }; });
     const fRem = Object.keys(REM).map(k => ({ label: REM[k][0].toUpperCase() + REM[k].slice(1), on: f.rem === k, ...vpill(f.rem === k), pick: () => setF({ rem: k }) }));
-    const cant = f.title.trim().length < 3 || !f.kids.length || !f.date;
+    const cant = f.title.trim().length < 3 || f.title.trim().length > 40 || !f.kids.length || !f.date;
     const d = f.date ? dt(f.date) : null;
     const undo = st.undo;
     const past = pastL.map(p => { const pd = dt(p.date); return { ...p, when: DOW[pd.getDay()] + ', ' + pd.getDate(), tipo: TIPOS[p.tipo][0], tbg: TIPOS[p.tipo][2], tfg: TIPOS[p.tipo][3], kids: p.kids.map(n => ({ n, color: KC[n][0], bg: KC[n][1] })),
