@@ -233,7 +233,7 @@ reset role;
 delete from public.missoes_dia where id = pg_temp.id(2);
 select is((select count(*)::int from public.alertas where titulo like 'Theo pediu%'), 0, 'missão que sai leva o alerta junto');
 select is((select string_agg(tablename::text, ' ' order by tablename) from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public'),
-  'alertas missoes_dia novidades pedidos_loja sugestoes', 'tabelas em tempo real');
+  'agenda_escolar alertas missoes_dia novidades pedidos_loja sugestoes', 'tabelas em tempo real');
 
 -- ---------------------------------------------------------------------------
 -- Lembrete de sexta e domingo
