@@ -40,6 +40,10 @@
 | TeenDescanso | Meu dia · semana de descanso, sem chefe · 11 anos ou mais |
 | PetRaros | Herói · Raros · até 10 anos |
 | PetTeenRaros | Herói · Raros · 11 anos ou mais |
+| PetConfirma | Herói · confirmar troca · até 10 anos |
+| PetTeenConfirma | Herói · confirmar troca · 11 anos ou mais |
+| PetRadical | Herói · visual Radical · até 10 anos |
+| PetTeenFofo | Herói · visual Fofo · 11 anos ou mais |
 | Loja | Loja · até 10 anos |
 | LojaTeen | Loja · 11 anos ou mais |
 | LojaConfirma | Loja · confirmar troca · até 10 anos |
