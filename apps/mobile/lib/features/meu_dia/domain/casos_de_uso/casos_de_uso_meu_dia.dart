@@ -73,6 +73,18 @@ class EscolherOpcao {
   }
 }
 
+class MudarOrdem {
+  const MudarOrdem(this._repo);
+  final MeuDiaRepository _repo;
+
+  Future<Dia> call({required String jogadorId, required Periodo periodo, required List<String> missoes}) async {
+    if (missoes.length < 2 || missoes.toSet().length != missoes.length) {
+      throw const Falha('ordem_invalida', 'Para mudar a ordem, precisa de 2 missões ou mais.');
+    }
+    return _repo.mudarOrdem(jogadorId: jogadorId, periodo: periodo, missoes: missoes);
+  }
+}
+
 class PedirAjuda {
   const PedirAjuda(this._repo);
   final MeuDiaRepository _repo;

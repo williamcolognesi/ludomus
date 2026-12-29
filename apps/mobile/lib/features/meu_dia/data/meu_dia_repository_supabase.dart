@@ -60,6 +60,12 @@ class MeuDiaRepositorySupabase implements MeuDiaRepository {
   }
 
   @override
+  Future<Dia> mudarOrdem({required String jogadorId, required Periodo periodo, required List<String> missoes}) async {
+    await _chamar('mudar_ordem', {'p_periodo': periodo.name, 'p_ocorrencias': missoes});
+    return carregarDia(jogadorId);
+  }
+
+  @override
   Future<void> marcarChefeVisto(String chefeId) => _chamar('marcar_chefe_visto', {'p_chefe_semana_id': chefeId});
 
   @override

@@ -23,6 +23,9 @@ abstract interface class MeuDiaRepository {
   /// Eu escolho: [opcao] vai de 1 a 3. Dá para trocar até terminar.
   Future<Dia> escolherOpcao({required String jogadorId, required String missaoId, required int opcao});
 
+  /// Eu escolho a ordem: [missoes] são os ids do [periodo], na ordem que o jogador quer. Vale só para hoje.
+  Future<Dia> mudarOrdem({required String jogadorId, required Periodo periodo, required List<String> missoes});
+
   /// O jogador viu este chefe. Se ele for trocado hoje, Novidades conta.
   Future<void> marcarChefeVisto(String chefeId);
 

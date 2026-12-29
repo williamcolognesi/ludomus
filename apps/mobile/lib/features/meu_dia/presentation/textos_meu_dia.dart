@@ -126,6 +126,24 @@ class TextosMeuDia {
   String get qualVoceEscolhe => _teen ? 'Você escolhe: qual vai ser hoje?' : 'Eu escolho: qual você quer fazer hoje?';
   String get escolherOutra => 'Escolher outra';
 
+  String mudarOrdem(Periodo p) => switch (p) {
+    Periodo.manha => 'Mudar a ordem da manhã',
+    Periodo.tarde => 'Mudar a ordem da tarde',
+    Periodo.noite => 'Mudar a ordem da noite',
+  };
+  String get emQueOrdem => 'Em que ordem você quer fazer?';
+  String get comoOrdenar =>
+      'Use as setas. A primeira vira a atividade em destaque.${_teen ? ' Dá para mudar até começar.' : ''}';
+  String agoraEhANumero(Missao m, int numero) => '${m.titulo} agora é a número $numero.';
+
+  /// "Combinado! Primeiro: tomar banho."
+  String ordemCombinada(Missao primeira) =>
+      'Combinado! Primeiro: ${_noMeioDaFrase(primeira.titulo)}. Você pode mudar a ordem até começar.';
+
+  /// Só a primeira letra muda, para não estragar nomes; siglas ("TV") ficam como estão.
+  static String _noMeioDaFrase(String s) =>
+      s.length > 1 && s[1] == s[1].toLowerCase() ? s[0].toLowerCase() + s.substring(1) : s;
+
   /// "Agora · Tarde · você escolheu · conta para o chefe".
   String agora(Missao m, Periodo p) => [
     'Agora',

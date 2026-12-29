@@ -41,6 +41,9 @@ enum LmIcones {
   parar,
   casa,
   voltar,
+  subir,
+  descer,
+  ordem,
 }
 
 /// Ícone de traço. Sem cor, usa a do `IconTheme`, como o `Icon` do Flutter.

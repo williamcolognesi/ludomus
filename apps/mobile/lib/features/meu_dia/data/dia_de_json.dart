@@ -37,6 +37,7 @@ Dia diaDeJson(Map<String, dynamic> j) {
       ),
       _ => null,
     },
+    podeOrdenar: {for (final p in j['pode_ordenar'] as List<dynamic>? ?? const []) Periodo.values.byName(p as String)},
     missoes: [for (final m in j['missoes'] as List<dynamic>) _missao(m as Map<String, dynamic>)],
   );
 }

@@ -5,5 +5,7 @@ abstract final class Rotas {
   static const celularConectado = '/conectado';
   static const meuDia = '/meu-dia';
 
+  static String ordem(String periodo) => '$meuDia/ordem/$periodo';
+
   static String entrar(String jogadorId) => '/jogar/entrar/$jogadorId';
 }
