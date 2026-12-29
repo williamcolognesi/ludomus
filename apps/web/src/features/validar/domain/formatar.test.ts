@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { inicioDoDiaSP, notaDeAjuda, quandoEnviou, resumoDoLote, rotuloPontos, rotuloProva } from './formatar';
+import { diaPadrao, diasDaSugestao, inicioDoDiaSP, notaDeAjuda, quandoEnviou, resumoDoLote, rotuloMoedas, rotuloPontos, rotuloProva } from './formatar';
 
 const agora = new Date('2026-12-29T15:00:00Z'); // 12:00 de terça, 29/12, em São Paulo
 
@@ -52,4 +52,47 @@ test('hora em São Paulo', async () => {
   const { horaSP } = await import('./formatar');
   expect(horaSP(new Date('2026-12-29T13:30:00Z'))).toBe('10:30');
   expect(horaSP(new Date('2026-12-29T02:05:00Z'))).toBe('23:05');
+});
+
+describe('rotuloMoedas', () => {
+  test('singular e plural', () => {
+    expect(rotuloMoedas(1)).toBe('1 moeda');
+    expect(rotuloMoedas(120)).toBe('120 moedas');
+  });
+});
+
+describe('diasDaSugestao', () => {
+  test('terça: hoje, amanhã e o sábado da semana', () => {
+    expect(diasDaSugestao(agora)).toEqual([
+      { rotulo: 'Hoje', data: '2026-12-29', texto: 'hoje' },
+      { rotulo: 'Amanhã', data: '2026-12-30', texto: 'amanhã' },
+      { rotulo: 'Sábado', data: '2027-01-02', texto: 'no sábado' },
+    ]);
+  });
+  test('sexta: sem o botão Sábado (amanhã já é sábado)', () => {
+    expect(diasDaSugestao(new Date('2027-01-01T15:00:00Z')).map((d) => d.rotulo)).toEqual(['Hoje', 'Amanhã']);
+  });
+  test('sábado: o Sábado é o da semana seguinte', () => {
+    expect(diasDaSugestao(new Date('2027-01-02T15:00:00Z'))).toEqual([
+      { rotulo: 'Hoje', data: '2027-01-02', texto: 'hoje' },
+      { rotulo: 'Amanhã', data: '2027-01-03', texto: 'amanhã' },
+      { rotulo: 'Sábado', data: '2027-01-09', texto: 'no sábado' },
+    ]);
+  });
+  test('perto da meia-noite em UTC usa o dia de São Paulo', () => {
+    expect(diasDaSugestao(new Date('2026-12-30T01:30:00Z'))[0].data).toBe('2026-12-29');
+  });
+});
+
+describe('diaPadrao', () => {
+  const terca = diasDaSugestao(agora);
+  const sexta = diasDaSugestao(new Date('2027-01-01T15:00:00Z'));
+  test.each([
+    ['hoje', terca, '2026-12-29'],
+    ['amanha', terca, '2026-12-30'],
+    ['semana', terca, '2027-01-02'],
+    ['semana', sexta, '2027-01-02'],
+  ] as const)('%s', (quando, dias, esperado) => {
+    expect(diaPadrao(quando, dias)).toBe(esperado);
+  });
 });

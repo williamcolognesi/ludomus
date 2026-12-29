@@ -68,3 +68,33 @@ export function horaSP(d: Date): string {
   const p = emSP(d);
   return `${p.hora}:${p.minuto}`;
 }
+
+export const rotuloMoedas = (n: number) => (n === 1 ? '1 moeda' : `${n} moedas`);
+
+export interface DiaSugestao {
+  rotulo: 'Hoje' | 'Amanhã' | 'Sábado';
+  /** AAAA-MM-DD */
+  data: string;
+  texto: 'hoje' | 'amanhã' | 'no sábado';
+}
+
+const isoDoDia = (dia: number) => new Date(dia * 86_400_000).toISOString().slice(0, 10);
+
+/** Hoje, amanhã e o próximo sábado (só quando ele cai depois de amanhã), no dia de São Paulo. */
+export function diasDaSugestao(agora: Date): DiaSugestao[] {
+  const hoje = diaCivil(emSP(agora));
+  const semana = new Date(hoje * 86_400_000).getUTCDay();
+  const ateSabado = (6 - semana + 7) % 7 || 7;
+  const dias: DiaSugestao[] = [
+    { rotulo: 'Hoje', data: isoDoDia(hoje), texto: 'hoje' },
+    { rotulo: 'Amanhã', data: isoDoDia(hoje + 1), texto: 'amanhã' },
+  ];
+  if (ateSabado > 1) dias.push({ rotulo: 'Sábado', data: isoDoDia(hoje + ateSabado), texto: 'no sábado' });
+  return dias;
+}
+
+/** O dia que já vem marcado, pelo que o jogador pediu. */
+export function diaPadrao(quando: 'hoje' | 'amanha' | 'semana', dias: DiaSugestao[]): string {
+  const rotulo = quando === 'hoje' ? 'Hoje' : quando === 'amanha' ? 'Amanhã' : 'Sábado';
+  return (dias.find((d) => d.rotulo === rotulo) ?? dias[1]).data;
+}
