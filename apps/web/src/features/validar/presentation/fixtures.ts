@@ -1,4 +1,4 @@
-import type { CartaoFila, CartaoValidada } from '../domain/tipos';
+import type { CartaoFila, CartaoPedido, CartaoResolvido, CartaoSugestao, CartaoValidada } from '../domain/tipos';
 
 export const cartaoFoto: CartaoFila = {
   id: 'o1',
@@ -66,3 +66,41 @@ export const validadaComRecado: CartaoValidada = {
   recado: 'Arrasou na caminhada!',
   podeElogiar: false,
 };
+
+export const pedidoLia: CartaoPedido = {
+  id: 'p1',
+  titulo: 'Sorvete no fim de semana',
+  jogador: 'Lia',
+  kid: true,
+  preco: 120,
+  texto: 'Trocou 120 moedas hoje, 11:05. As moedas já foram descontadas. Enquanto espera, Lia pode cancelar pelo app.',
+};
+
+export const pedidoTheo: CartaoPedido = {
+  ...pedidoLia,
+  id: 'p2',
+  titulo: 'Chamar um amigo pra dormir',
+  jogador: 'Theo',
+  kid: false,
+  preco: 250,
+  texto: 'Trocou 250 moedas ontem, 18:00. As moedas já foram descontadas. Enquanto espera, Theo pode cancelar pelo app.',
+};
+
+export const sugestaoLia: CartaoSugestao = {
+  id: 's1',
+  titulo: 'Regar as plantas',
+  jogador: 'Lia',
+  kid: true,
+  linha: 'Sugerida ontem · Cuidado · para hoje',
+  dias: [
+    { rotulo: 'Hoje', data: '2026-12-29', texto: 'hoje' },
+    { rotulo: 'Amanhã', data: '2026-12-30', texto: 'amanhã' },
+    { rotulo: 'Sábado', data: '2027-01-02', texto: 'no sábado' },
+  ],
+  diaPadrao: '2026-12-29',
+};
+
+export const resolvidos: CartaoResolvido[] = [
+  { id: 'r1', titulo: 'Sorvete no fim de semana', jogador: 'Lia', kid: true, linha: 'Entregue por você · 10:30' },
+  { id: 'r2', titulo: 'Chamar um amigo pra dormir', jogador: 'Theo', kid: false, linha: 'Theo cancelou · 250 moedas devolvidas · 09:15' },
+];
