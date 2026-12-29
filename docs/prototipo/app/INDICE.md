@@ -50,6 +50,10 @@
 | LojaTeenConfirma | Loja · confirmar troca · 11 anos ou mais |
 | Conquistas | Conquistas · até 10 anos |
 | ConquistasTeen | Conquistas · 11 anos ou mais |
+| ConquistasChefes | Conquistas · 4 chefes vencidos · até 10 anos |
+| ConquistasTeenChefes | Conquistas · 4 chefes vencidos · 11 anos ou mais |
+| ConquistasEscuro | Conquistas · tema escuro · até 10 anos |
+| ConquistasTeenEscuro | Conquistas · tema escuro · 11 anos ou mais |
 | MainProvaFoto | Comprovação com foto · até 10 anos |
 | MainProvaAudio | Comprovação com áudio · até 10 anos |
 | TeenProvaTexto | Comprovação com frase · 11 anos ou mais |
