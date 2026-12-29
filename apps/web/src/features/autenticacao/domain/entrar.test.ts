@@ -8,11 +8,12 @@ class RepositorioFalso implements RepositorioAutenticacao {
   chamadas: string[] = [];
   registros: { token: string | null; nome: string }[] = [];
   constructor(
-    private resultadoLogin: 'ok' | 'credenciais_invalidas' = 'ok',
+    private resultadoLogin: 'ok' | 'credenciais_invalidas' | Error = 'ok',
     private registrar: (token: string | null) => Promise<string> = async () => 'token-novo',
   ) {}
   async entrarComSenha(email: string, senha: string) {
     this.chamadas.push(`entrar:${email}:${senha}`);
+    if (this.resultadoLogin instanceof Error) throw this.resultadoLogin;
     return this.resultadoLogin;
   }
   async registrarEntrada(token: string | null, nome: string) {
@@ -63,5 +64,11 @@ describe('entrar', () => {
       throw new Error('sessao_encerrada');
     });
     expect(await entrar(repo, { ...dados, tokenAparelho: 'token-velho' })).toEqual({ ok: true, tokenAparelho: 'token-velho' });
+  });
+
+  test('erro inesperado no login vira mensagem no formulário', async () => {
+    const repo = new RepositorioFalso(new Error('over_request_rate_limit'));
+    expect(await entrar(repo, dados)).toEqual({ ok: false, erro: 'Não foi possível entrar agora. Tente de novo.' });
+    expect(repo.registros).toEqual([]);
   });
 });

@@ -14,7 +14,8 @@ describe('SeletorGuilda', () => {
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
   });
 
-  test('com duas, troca de guilda pelo endereço', async () => {
+  test('com duas, só troca de guilda ao clicar em Abrir (WCAG 3.2.2)', async () => {
+    push.mockClear();
     const { container } = render(
       <SeletorGuilda
         guildaAtualId="souza"
@@ -27,6 +28,8 @@ describe('SeletorGuilda', () => {
     const select = screen.getByRole('combobox', { name: 'Guilda' });
     expect(select).toHaveValue('souza');
     await userEvent.selectOptions(select, 'casa-vo');
+    expect(push).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir' }));
     expect(push).toHaveBeenCalledWith('/g/casa-vo');
     expect(await axe(container)).toHaveNoViolations();
   });

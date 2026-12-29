@@ -4,7 +4,8 @@ import type { GuildaResumo } from './tipos';
 export interface Painel {
   guilda: GuildaResumo;
   guildas: GuildaResumo[];
-  contadores: { validar: number; alertas: number };
+  /** `null` quando o número não pôde ser lido agora: o menu aparece sem ele. */
+  contadores: { validar: number | null; alertas: number | null };
 }
 
 /** Dados do layout da guilda; `null` se a guilda não é do Guardião logado. */
@@ -13,10 +14,16 @@ export async function carregarPainel(repo: RepositorioGuilda, guildaId: string):
   const guilda = guildas.find((g) => g.id === guildaId);
   if (!guilda) return null;
 
-  const [validar, alertas] = await Promise.all([repo.contarValidar(guildaId), repo.alertas(guildaId)]);
+  const [validar, alertas] = await Promise.allSettled([repo.contarValidar(guildaId), repo.alertas(guildaId)]);
   return {
     guilda,
     guildas,
-    contadores: { validar, alertas: alertas.precisa.length + alertas.saber.filter((a) => a.novo).length },
+    contadores: {
+      validar: validar.status === 'fulfilled' ? validar.value : null,
+      alertas:
+        alertas.status === 'fulfilled'
+          ? alertas.value.precisa.length + alertas.value.saber.filter((a) => a.novo).length
+          : null,
+    },
   };
 }

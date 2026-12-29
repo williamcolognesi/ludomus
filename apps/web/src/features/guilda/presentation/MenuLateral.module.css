@@ -134,3 +134,25 @@
   font-weight: var(--lm-font-weight-black);
   cursor: pointer;
 }
+
+.linhaSeletor {
+  display: flex;
+  gap: var(--lm-space-3);
+}
+
+.linhaSeletor .select {
+  flex: 1;
+  min-width: 0;
+}
+
+.abrir {
+  min-height: var(--lm-a11y-min-touch);
+  padding: 0 var(--lm-space-6);
+  border: 0;
+  border-radius: var(--lm-radius-field);
+  background: var(--lm-color-web-action);
+  color: var(--lm-color-web-on-action);
+  font: inherit;
+  font-weight: var(--lm-font-weight-black);
+  cursor: pointer;
+}

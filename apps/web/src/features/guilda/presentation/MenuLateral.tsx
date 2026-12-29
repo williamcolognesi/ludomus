@@ -9,7 +9,7 @@ type Props = {
   guildaId: string;
   guildaNome: string;
   guildas: GuildaResumo[];
-  contadores: { validar: number; alertas: number };
+  contadores: { validar: number | null; alertas: number | null };
   sairAction: () => Promise<void>;
 };
 
@@ -34,7 +34,7 @@ export function MenuLateral({ guildaId, guildas, contadores, sairAction }: Props
             <ul className={estilos.lista} aria-labelledby={`grupo-${grupo}`}>
               {itens.map((item) => {
                 const destino = href(item);
-                const n = item.contador ? contadores[item.contador] : 0;
+                const n = (item.contador && contadores[item.contador]) || 0;
                 return (
                   <li key={item.rotulo}>
                     <LinkDoMenu

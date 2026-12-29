@@ -13,9 +13,13 @@ export async function entrar(
   if (!email) return { ok: false, erro: 'Preencha o e-mail.', campo: 'email' };
   if (!dados.senha) return { ok: false, erro: 'Preencha a senha.', campo: 'senha' };
 
-  if ((await repo.entrarComSenha(email, dados.senha)) === 'credenciais_invalidas') {
-    return { ok: false, erro: 'E-mail ou senha incorretos.' };
+  let login: Awaited<ReturnType<RepositorioAutenticacao['entrarComSenha']>>;
+  try {
+    login = await repo.entrarComSenha(email, dados.senha);
+  } catch {
+    return { ok: false, erro: 'Não foi possível entrar agora. Tente de novo.' };
   }
+  if (login === 'credenciais_invalidas') return { ok: false, erro: 'E-mail ou senha incorretos.' };
 
   try {
     const token = await repo.registrarEntrada(dados.tokenAparelho, nomeDoAparelho(dados.userAgent));

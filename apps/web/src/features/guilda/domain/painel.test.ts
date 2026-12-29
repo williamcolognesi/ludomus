@@ -4,7 +4,10 @@ import type { AlertasDaGuilda, RepositorioGuilda } from './repositorio';
 
 class RepositorioFalso implements RepositorioGuilda {
   chamadas: string[] = [];
-  constructor(private validar = 3, private dadosAlertas: AlertasDaGuilda = { precisa: [{}], saber: [{ novo: true }, { novo: false }] }) {}
+  constructor(
+    private validar: number | Error = 3,
+    private dadosAlertas: AlertasDaGuilda | Error = { precisa: [{}], saber: [{ novo: true }, { novo: false }] },
+  ) {}
   async minhasGuildas() {
     return [
       { id: 'souza', nome: 'Guilda Souza' },
@@ -17,10 +20,12 @@ class RepositorioFalso implements RepositorioGuilda {
   }
   async contarValidar(id: string) {
     this.chamadas.push(`validar:${id}`);
+    if (this.validar instanceof Error) throw this.validar;
     return this.validar;
   }
   async alertas(id: string) {
     this.chamadas.push(`alertas:${id}`);
+    if (this.dadosAlertas instanceof Error) throw this.dadosAlertas;
     return this.dadosAlertas;
   }
 }
@@ -47,5 +52,12 @@ describe('carregarPainel', () => {
   test('sem nada esperando, contadores zerados', async () => {
     const painel = await carregarPainel(new RepositorioFalso(0, { precisa: [], saber: [] }), 'souza');
     expect(painel?.contadores).toEqual({ validar: 0, alertas: 0 });
+  });
+
+  test('falha num contador não derruba o painel: o número fica de fora', async () => {
+    const semAlertas = await carregarPainel(new RepositorioFalso(3, new Error('rede')), 'souza');
+    expect(semAlertas?.contadores).toEqual({ validar: 3, alertas: null });
+    const semValidar = await carregarPainel(new RepositorioFalso(new Error('rede')), 'souza');
+    expect(semValidar?.contadores).toEqual({ validar: null, alertas: 2 });
   });
 });

@@ -24,6 +24,7 @@ export class RepositorioAutenticacaoSupabase implements RepositorioAutenticacao 
   }
 
   async sair() {
-    await this.supabase.auth.signOut();
+    // 'local': sai só deste navegador. "Sair de todos os aparelhos" é outra ação, em Minha conta.
+    await this.supabase.auth.signOut({ scope: 'local' });
   }
 }

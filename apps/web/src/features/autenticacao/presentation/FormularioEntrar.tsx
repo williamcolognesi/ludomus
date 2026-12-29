@@ -3,7 +3,8 @@
 import { useActionState } from 'react';
 import estilos from './FormularioEntrar.module.css';
 
-export type EstadoEntrar = { erro: string | null; campo?: 'email' | 'senha' };
+/** `email` volta para o campo depois de um erro (o React limpa o formulário ao fim da action). */
+export type EstadoEntrar = { erro: string | null; campo?: 'email' | 'senha'; email?: string };
 
 type Props = { acao: (estado: EstadoEntrar, dados: FormData) => Promise<EstadoEntrar> };
 
@@ -16,9 +17,11 @@ export function FormularioEntrar({ acao }: Props) {
         E-mail
         <input
           className={estilos.campo}
+          key={estado.email ?? ''}
           name="email"
           type="email"
           autoComplete="email"
+          defaultValue={estado.email}
           aria-invalid={estado.campo === 'email' ? true : undefined}
           aria-describedby={estado.erro ? 'erro-entrar' : undefined}
         />

@@ -29,4 +29,17 @@ describe('FormularioEntrar', () => {
     expect(screen.getByLabelText('E-mail')).not.toHaveAttribute('aria-invalid', 'true');
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  test('depois de um erro o e-mail digitado continua no campo', async () => {
+    const acao = vi.fn(async (_: EstadoEntrar, dados: FormData): Promise<EstadoEntrar> => ({
+      erro: 'E-mail ou senha incorretos.',
+      email: String(dados.get('email')),
+    }));
+    render(<FormularioEntrar acao={acao} />);
+    await userEvent.type(screen.getByLabelText('E-mail'), 'ana@souza.example');
+    await userEvent.type(screen.getByLabelText('Senha'), 'errada');
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('E-mail ou senha incorretos.');
+    expect(screen.getByLabelText('E-mail')).toHaveValue('ana@souza.example');
+  });
 });
