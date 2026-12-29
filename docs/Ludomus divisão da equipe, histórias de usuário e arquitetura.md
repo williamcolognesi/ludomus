@@ -383,7 +383,8 @@ O app do jogador é o coração do Ludomus: cada tela existe em duas versões, a
 
 **US-J10 · Eu escolho e Combinados** Como jogador, quero escolher algumas missões e ver os combinados da guilda, para ter autonomia.
 
-- Eu escolho: 1 entre 3 opções, ou mudar a ordem das missões do período (link “Mudar a ordem”).
+- Eu escolho: 1 entre 3 opções, ou mudar a ordem das missões do período (link “Mudar a ordem”). O jogador escolhe no dia e pode trocar (“Escolher outra”) até tocar “Terminei” ou mandar a prova; pedido de ajuda continua valendo para a opção em que foi feito. Devolvida, refaz a mesma opção; no dia seguinte, escolhe de novo. A Dica do Guardião só aparece quando ele escolhe a mesma opção que recebeu o recado. Eu escolho não vira autonomia e não entra no “Quase lá”.
+- “Mudar a ordem” aparece com 2 ou mais missões por fazer no período (o Eu escolho conta) e some quando a primeira é feita. Vale só para hoje: no dia seguinte volta a ordem do Guardião, e missão que entra depois vai para o fim.
 - Combinados da guilda com o botão “Quero conversar”, que vira alerta para o Guardião.
 - Combinado alterado mostra “Mudou hoje” com o antes e o depois; pausado mostra “Pausado”; depois de pedir para conversar, aparece “Na próxima reunião”.
 
@@ -482,7 +483,7 @@ Dev 4 monta a base do painel e cuida de quem entra, de qual guilda está aberta 
 **US-W07 · Guardiões e segurança** Como Guardião, quero ver quem cuida da guilda e quais aparelhos estão conectados, para manter o controle.
 
 - Lista de Guardiões com convidar, reenviar, cancelar convite e remover.
-- Histórico da guilda: quem fez cada ação, só ações de Guardiões. Excluir jogador aparece como “excluiu um jogador e os dados dele”, sem o nome. Mudar a mesma coisa várias vezes em 10 minutos conta uma vez.
+- Histórico da guilda: quem fez cada ação, só ações de Guardiões. Excluir jogador aparece como “excluiu um jogador e os dados dele”, sem o nome. Liberar ou desligar a ordem: “deixou Lia escolher a ordem das missões da noite” e “voltou a definir a ordem das missões da noite de Lia”. Mudar a mesma coisa várias vezes em 10 minutos conta uma vez.
 - Segurança no app: aparelhos da guilda (tipo, quem entra, último acesso) com Desconectar. A tela Guardiões não tem ações da sua conta: excluir conta e baixar dados ficam em Minha conta; “Sair da guilda” aparece no seu cartão e também em Minha conta.
 - Histórico da guilda: só os últimos 30 dias, 5 por vez com “Ver mais” e filtro por Guardião. Ações com mais de 30 dias são apagadas pela rotina diária. O histórico de moedas de cada jogador fica em Acompanhamento.
 
@@ -512,7 +513,7 @@ Dev 5 faz as telas que o Guardião usa toda semana: planejar missões, confirmar
 - Essencial visível: tipo, nome, ícone, para quem, confirmação, período, horário e repetição.
 - Com foto, áudio ou frase, campo opcional **Pedido para o jogador** (até 80 caracteres, ex.: “Tire uma foto da cama arrumada”). Vazio, o app usa o padrão: foto “Tire uma foto de como ficou.” (11+: “Manda uma foto de como ficou.”), áudio “Grava contando como foi.” (11+: “Grava um áudio contando como foi.”), frase “Conta pra gente como foi.” (11+: “Conta em uma frase como foi.”).
 - Em Mais opções: habilidade, dificuldade (define o XP), moedas, autonomia, etapas e tempo estimado.
-- Tipo Eu escolho (3 opções) e opção de deixar o jogador mudar a ordem do período.
+- Tipo Eu escolho: 3 opções diferentes, de 3 a 60 letras, que dividem habilidade, dificuldade (XP), moedas, confirmação, tipo de prova e “Pedido para o jogador”; na lista aparece “Eu escolho: A, B ou C”. Sem “Virou autonomia”. Tipo Eu escolho a ordem: é uma liberação por jogador e período, ligada ou desligada, que vale todos os dias; o formulário mostra só “Para quem” e “Período”. Não é missão: não conta para a estrela do dia, o chefe nem o “Quase lá”. Em Missões, a faixa “Liberado” acima da lista mostra o que está ligado (“Lia escolhe a ordem das missões da noite”) com o botão Desligar.
 - Prévia de como o jogador vai ver. Editar ou apagar vale só daqui para frente; com dois Guardiões editando, vale a última edição e o histórico mostra quem mudou.
 - Filtro **Ativas** e **Concluídas**. A missão de uma vez só fica em Ativas enquanto espera (com o selo “Aguardando” quando foi enviada) ou foi devolvida. Concluída (aprovada ou, sem confirmação, quando o jogador termina), ela passa para Concluídas com a data e quem aprovou; não dá para remover, porque faz parte do histórico. “Usar de novo” copia a missão para o formulário de Nova missão.
 - Missão **Só uma vez** tem o campo **Data**, que já vem com hoje e aceita até 3 meses à frente. Antes da data, o jogador não vê nada e a lista mostra o selo “Começa em 10 de jan”. Opção **Vale só neste dia**, desligada por padrão: desligada, a partir da data a missão fica no Meu dia até ser feita (“Quando puder” nos dias seguintes); ligada, aparece só na data com a etiqueta “Só hoje” e, se não for feita, encerra no fim do dia como “não feita”, só no histórico do Guardião.
@@ -608,7 +609,7 @@ Esta tabela reúne todas as regras do Ludomus num lugar só. A coluna Frente diz
 | Nunca punir: nada tira moedas, estrelas ou XP; dia sem estrela fica neutro | Tudo | Todas | Definição de pronto |
 | Sem ranking e sem sequência de dias que zera | Tudo | Todas | Definição de pronto |
 | Sugestão de missão só vira missão depois de aprovada; o Guardião define XP, moedas, dia e período; a resposta chega ao jogador em Novidades | App e web | Dev 1, Dev 2, Dev 5 | US-B05, US-J08, US-D03 |
-| Eu escolho: 1 entre 3 opções, ou mudar a ordem do período; o link aparece no período aberto na tela e some quando a primeira missão do período é feita | App e web | Dev 2, Dev 5 | US-J10, US-D02 |
+| Eu escolho: 1 entre 3 opções, ou mudar a ordem do período; o link aparece no período aberto na tela com 2 ou mais missões por fazer e some quando a primeira é feita; a ordem vale só para hoje. A escolha pode ser trocada até fazer; Eu escolho não vira autonomia | App e web | Dev 2, Dev 5 | US-J10, US-D02 |
 | Combinado só salva depois dos 4 critérios (relacionado, respeitoso, razoável, útil) e vai para o jogador ver antes | Web | Dev 5 | US-D06 |
 | “Quero conversar” num combinado vira alerta para o Guardião | App e web | Dev 2, Dev 5 | US-J10, US-D04 |
 | “Levar para a reunião de família” salva o combinado como rascunho, sem valer e sem os 4 critérios; o “Quero conversar” do jogador entra na mesma lista | Web e app | Dev 5, Dev 2 | US-D06, US-J10 |

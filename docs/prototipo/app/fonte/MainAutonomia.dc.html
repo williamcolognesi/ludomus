@@ -139,7 +139,7 @@ a{color:#3d7a2e}a:hover{color:#2c5a21}
 <sc-if value="{{now.help}}" hint-placeholder-val="{{ false }}"><div style="display: inline-flex; align-items: center; gap: 4px; margin-bottom: 3px; font-size: 12px; font-weight: 800; color: #8a5d00; background: #fff1c2; border-radius: 999px; padding: 2px 8px">Esperando ajuda · parou na etapa 2</div></sc-if><sc-if value="{{now.rev}}" hint-placeholder-val="{{ false }}"><div style="display: inline-flex; align-items: center; gap: 4px; margin-bottom: 3px; font-size: 12px; font-weight: 800; color: #1f5fa8; background: #e3efff; border-radius: 999px; padding: 2px 8px">Para revisar</div></sc-if>
 <div style="font-size: 12px; font-weight: 800; color: #3d7a2e">{{now.tag}}</div>
 <div style="font-size: 18px; font-weight: 800; line-height: 1.2">{{now.title}}</div>
-<div style="font-size: 12px; font-weight: 700; color: #6f6760; margin-top: 2px">{{now.meta}}</div>
+<div style="font-size: 12px; font-weight: 700; color: #6f6760; margin-top: 2px">{{now.meta}}</div><sc-if value="{{now.canSwap}}" hint-placeholder-val="{{ false }}"><button onClick="{{now.swap}}" style="margin-top: 4px; padding: 0; border: none; background: none; font: inherit; font-size: 13px; font-weight: 900; color: #3d7a2e; text-decoration: underline; cursor: pointer; min-height: 24px">Escolher outra</button></sc-if>
 </div>
 <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 3px">
 <sc-if value="{{now.paid}}" hint-placeholder-val="{{ true }}"><span style="display: flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 800; color: #8a5d00; background: #fff4cf; border-radius: 999px; padding: 1px 8px 1px 5px"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="#f2a900" stroke="#b97800" stroke-width="1.4"/><circle cx="12" cy="11.4" r="7.4" fill="#ffd23f" stroke="#d99400" stroke-width="1.2"/><rect x="10.5" y="7.4" width="3" height="8" rx="1.5" fill="#e09a00"/><path d="M7.4 9.6a5.2 5.2 0 0 1 3-3.1" fill="none" stroke="#fff6c8" stroke-width="1.6" stroke-linecap="round"/></svg>+{{now.coins}}</span></sc-if><sc-if value="{{now.auto}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 800; color: #3d6fb0; background: #eef5fd; border-radius: 999px; padding: 1px 8px">+{{now.xp}} XP</span></sc-if>
@@ -402,9 +402,9 @@ class Component extends DCLogic {
     const st = this.state || {};
     const PROOF = { none: { icon: '', label: '' }, foto: { icon: 'M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', label: 'Pede foto' }, audio: { icon: 'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3', label: 'Pede áudio' }, texto: { icon: 'M4 20l4-1 11-11-3-3L5 16zM14 6l3 3', label: 'Pede uma frase' } };
     const CHOICES = [
-      { title: 'Ler um livrinho por 15 min', sk: 'estudos', xp: 20, coins: 15, proof: 'audio', ask: 'Conta pra gente do que você mais gostou no livrinho.', ic: 'book', steps: 0, min: 15 },
-      { title: 'Regar as plantas', sk: 'cuidado', xp: 10, coins: 10, proof: 'none', ask: '', ic: 'plant', steps: 0, min: 5 },
-      { title: 'Montar um quebra-cabeça', sk: 'estudos', xp: 15, coins: 10, proof: 'none', ask: '', ic: 'puzzle', steps: 0, min: 20 }
+      { title: 'Ler um livrinho por 15 min', sk: 'estudos', xp: 20, coins: 15, proof: 'audio', ask: '', ic: 'book', steps: 0, min: 15 },
+      { title: 'Regar as plantas', sk: 'estudos', xp: 20, coins: 15, proof: 'audio', ask: '', ic: 'plant', steps: 0, min: 5 },
+      { title: 'Montar um quebra-cabeça', sk: 'estudos', xp: 20, coins: 15, proof: 'audio', ask: '', ic: 'puzzle', steps: 0, min: 20 }
     ];
     const FIXED = [
       { title: 'Escovar os dentes', auto: true, per: 'manha', sk: 'cuidado', xp: 10, coins: 5, proof: 'none', ask: '', ic: 'tooth', steps: 0, min: 3 },
@@ -417,7 +417,8 @@ class Component extends DCLogic {
     const PERD = { manha: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5', tarde: 'M3 18h18M6 18a6 6 0 0 1 12 0M12 7V4M5.5 11.5L4 10M18.5 11.5L20 10', noite: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z' };
     const ICONS = {"tooth": "M8 3C5.5 3 4 4.8 4 7.2c0 2.8 1.4 4 1.9 6.8.4 2.4.9 7 2.6 7 1.6 0 1.6-4 2.4-5.8.4-.8.7-1 1.1-1s.7.2 1.1 1c.8 1.8.8 5.8 2.4 5.8 1.7 0 2.2-4.6 2.6-7 .5-2.8 1.9-4 1.9-6.8C20 4.8 18.5 3 16 3c-1.8 0-2.6.9-4 .9S9.8 3 8 3z", "bed": "M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5M7 11.5h.01", "book": "M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2M8 7h7", "plant": "M12 21v-8M12 13c0-4-3-6-7-6 0 4 3 6 7 6zM12 11c0-3 2-5 6-5 0 3-2 5-6 5z", "puzzle": "M9 4h4a2 2 0 1 1 4 0h3v5a2 2 0 1 0 0 4v7h-6a2 2 0 1 0-4 0H4v-6a2 2 0 1 0 0-4V4z", "box": "M4 9h16v11H4zM3 5h18v4H3zM10 13h4", "choice": "M7 4h10M7 12h10M7 20h10M3 4h.01M3 12h.01M3 20h.01", "school": "M3 9l9-5 9 5-9 5zM7 11v5c3 2 7 2 10 0v-5", "bag": "M6 9a6 6 0 0 1 12 0v11H6zM9 5V3.5h6V5M9 14h6", "calc": "M5 3h14v18H5zM8 7h8M8 12h1M12 12h1M16 12h0M8 16h1M12 16h1M16 16h0", "run": "M14 4.5a1.5 1.5 0 1 0 0-.01M8 21l3-6 3 2v4M6 12l4-4 4 1 3 3M10 8l-1 5", "bike": "M6 17a3 3 0 1 0 0-.01M18 17a3 3 0 1 0 0-.01M6 17l4-8h5l3 8M9 6h3", "gym": "M4 9v6M8 7v10M16 7v10M20 9v6M8 12h8"};
     const showKind = this.props.provaAberta || '';
-    const pick = st.pick ?? (CHOICES.findIndex(x => x.proof === showKind) >= 0 ? CHOICES.findIndex(x => x.proof === showKind) : null);
+    const pick0 = st.pick ?? (CHOICES.findIndex(x => x.proof === showKind) >= 0 ? CHOICES.findIndex(x => x.proof === showKind) : null);
+    const pick = pick0 === -1 ? null : pick0;
     const CHO = { title: 'Eu escolho', per: 'tarde', sk: CHOICES[0].sk, xp: CHOICES[0].xp, coins: CHOICES[0].coins, proof: 'none', ask: '', ic: 'choice', steps: 0, min: 0, isChoice: true };
     const base = FIXED.map(t => t || (pick != null ? { ...CHOICES[pick], per: 'tarde', chosen: true } : CHO));
     const done = st.done || [false, false, false, false];
@@ -439,7 +440,7 @@ class Component extends DCLogic {
     const PROOFTXT = { none: '', foto: ' · pede foto', audio: ' · pede áudio', texto: ' · pede uma frase' };
     const cur = curI != null ? base[curI] : null;
     const now = cur ? {
-      task: !cur.isChoice, choose: !!cur.isChoice, empty: false, tag: 'Agora · ' + PER[per] + (cur.chosen ? ' · você escolheu' : '') + (cur.sk === 'cuidado' && !this.props.semanaDescanso ? ' · conta para o chefe' : ''), title: cur.title, d: ICONS[cur.ic],
+      task: !cur.isChoice, canSwap: !!cur.chosen, swap: () => this.setState({ pick: -1 }), choose: !!cur.isChoice, empty: false, tag: 'Agora · ' + PER[per] + (cur.chosen ? ' · você escolheu' : '') + (cur.sk === 'cuidado' && !this.props.semanaDescanso ? ' · conta para o chefe' : ''), title: cur.title, d: ICONS[cur.ic],
       meta: (cur.steps ? cur.steps + ' etapas · ' : '') + 'uns ' + cur.min + ' min' + PROOFTXT[cur.proof],
       xp: cur.xp, coins: cur.coins, auto: !!cur.auto, paid: !cur.auto, guided: !cur.isChoice && cur.steps > 0, simple: !cur.isChoice && !cur.steps,
       doneBtn: cur.proof === 'none' ? 'Terminei' : 'Terminei e mandar' + (cur.proof === 'foto' ? ' foto' : cur.proof === 'audio' ? ' áudio' : ' frase'),
