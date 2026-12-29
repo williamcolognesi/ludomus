@@ -24,7 +24,7 @@ create table public.missoes_por_mes (
   foreign key (jogador_id, guilda_id) references public.jogadores (id, guilda_id) on delete cascade
 );
 create index missoes_por_mes_guilda_idx on public.missoes_por_mes (guilda_id);
-comment on table public.missoes_por_mes is 'Missões feitas que já saíram na limpeza de 12 meses, somadas por mês, para o recorde.';
+comment on table public.missoes_por_mes is 'Missões confirmadas que já saíram na limpeza de 12 meses, somadas por mês, para o recorde.';
 
 -- ---------------------------------------------------------------------------
 -- Medalhas
@@ -126,11 +126,11 @@ begin
        where j.id = p_jogador_id and p.feitas >= p.meta
       on conflict do nothing
       returning medalha)
-    select case j.versao when 'kid' then m.nome_kid else m.nome_teen end as nome
+    select case j.versao when 'kid' then m.nome_kid || '!' else m.nome_teen end as nome
       from novas n join public.medalhas m on m.codigo = n.medalha join public.jogadores j on j.id = p_jogador_id
      order by m.ordem
   loop
-    perform public._criar_novidade(p_jogador_id, 'medalha', 'Medalha nova: ' || r.nome || '!');
+    perform public._criar_novidade(p_jogador_id, 'medalha', 'Medalha nova: ' || r.nome);
   end loop;
 end;
 $$;
@@ -202,7 +202,7 @@ begin
 
   update public.missoes_dia set recado_aprovacao = v_recado, elogiado_por = v_uid, elogiado_em = now() where id = o.id;
   v_de := public.guardiao_para_o_jogador(o.guilda_id, v_uid);
-  perform public._criar_novidade(o.jogador_id, 'elogio', 'Recado de ' || v_de || ': “' || v_recado || '”', o.id);
+  perform public._criar_novidade(o.jogador_id, 'elogio', 'Recado · ' || v_de || ': “' || v_recado || '”', o.id);
 end;
 $$;
 
@@ -263,7 +263,7 @@ as $$
                                from (select t.mes, t.missoes as n from public.missoes_por_mes t where t.jogador_id = j.id
                                      union all
                                      select date_trunc('month', o.contou_em)::date, count(*) from public.missoes_dia o
-                                      where o.jogador_id = j.id and o.contou_em is not null group by 1) q
+                                      where o.jogador_id = j.id and o.contou_em is not null and o.status = 'concluida' group by 1) q
                               group by q.mes) s
                       order by s.n desc, s.mes desc limit 1)))
     from public.jogadores j
@@ -379,7 +379,7 @@ begin
   -- O recorde do mês não diminui.
   insert into public.missoes_por_mes as t (jogador_id, mes, guilda_id, missoes)
   select p_jogador_id, date_trunc('month', contou_em)::date, v_guilda, count(*)
-    from public.missoes_dia where id = any (v_missoes) and contou_em is not null group by 2
+    from public.missoes_dia where id = any (v_missoes) and contou_em is not null and status = 'concluida' group by 2
   on conflict (jogador_id, mes) do update set missoes = t.missoes + excluded.missoes;
 
   -- O XP de cada missão sai junto com ela.

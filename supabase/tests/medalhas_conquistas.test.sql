@@ -89,7 +89,7 @@ select throws_ok($$select public.elogiar_missao(pg_temp.id(1), repeat('a', 281))
 select throws_ok($$select public.elogiar_missao(pg_temp.id(1), null)$$, 'P0001', 'recado_invalido', 'sem recado');
 select public.elogiar_missao(pg_temp.id(1), ' Que  orgulho de você! ');
 select public.elogiar_missao(pg_temp.id(1), 'Que orgulho de você!');
-select results_eq($$select texto from public.novidades where tipo = 'elogio'$$, $$values ('Recado de Mãe Ana: “Que orgulho de você!”')$$, 'chega uma vez só');
+select results_eq($$select texto from public.novidades where tipo = 'elogio'$$, $$values ('Recado · Mãe Ana: “Que orgulho de você!”')$$, 'chega uma vez só');
 select throws_ok($$select public.elogiar_missao(pg_temp.id(1), 'Outro recado')$$, 'P0001', 'missao_ja_elogiada', 'um recado por missão');
 select ok(public.meus_dados()::text like '%elogiou_missao%', 'o elogio vai nos dados do Guardião');
 select pg_temp.entra('lia');
@@ -178,6 +178,9 @@ select is((select jsonb_path_query_first(j, '$.dias[1]') - 'dia' - 'estrela' fro
 select is(public.meu_diario() ->> 'hoje', public.hoje_sp()::text, 'sem mês, abre no atual');
 select is(public.meu_diario((public.hoje_sp() + interval '2 months')::date) -> 'dias', '[]'::jsonb, 'mês que não chegou, vazio');
 
+select pg_temp.oc(n, pg_temp.lia(), pg_temp.mes() + 2, 'aguardando') from generate_series(500, 540) n;
+select is(public.minhas_conquistas() #> '{recordes,melhor_mes,missoes}', '37'::jsonb, 'o recorde do mês só conta missão confirmada');
+
 -- Quem vê --------------------------------------------------------------------
 select pg_temp.entra('theo');
 select is((select count(*)::int from public.medalhas_jogador), 0, 'Theo não vê as medalhas da Lia');
@@ -195,5 +198,7 @@ select is((select count(*)::int from public.medalhas_jogador) + (select count(*)
 reset role;
 delete from public.jogadores where id = pg_temp.lia();
 select is((select count(*)::int from public.medalhas_jogador) + (select count(*)::int from public.missoes_por_mes), 0, 'excluir o jogador leva tudo');
+select pg_temp.oc(600, pg_temp.theo(), public.hoje_sp(), 'concluida');
+select is((select texto from public.novidades where jogador_id = pg_temp.theo() and tipo = 'medalha'), 'Medalha nova: Primeira missão', 'no 11+, sem exclamação');
 select * from finish();
 rollback;
