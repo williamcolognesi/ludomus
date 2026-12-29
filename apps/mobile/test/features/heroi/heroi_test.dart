@@ -419,8 +419,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Olá, Lia!'), findsOneWidget);
 
-      await _tocar(tester, 'Loja');
-      expect(find.text('Loja chega em breve.'), findsOneWidget);
+      await _tocar(tester, 'Conquistas');
+      expect(find.text('Conquistas chega em breve.'), findsOneWidget);
       await _fechar(tester, c);
     });
 

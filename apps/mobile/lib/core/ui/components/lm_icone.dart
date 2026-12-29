@@ -47,6 +47,12 @@ enum LmIcones {
   descer,
   ordem,
   escola,
+  desfazer,
+  recompensaTela,
+  recompensaDiversao,
+  recompensaComida,
+  recompensaAmigos,
+  recompensaPasseio,
 }
 
 /// Ícone de traço. Sem cor, usa a do `IconTheme`, como o `Icon` do Flutter.

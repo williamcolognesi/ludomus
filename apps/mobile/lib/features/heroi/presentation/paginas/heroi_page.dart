@@ -12,7 +12,6 @@ import '../../../../core/ui/theme/ludomus_theme.dart';
 import '../../domain/entidades/heroi_do_jogador.dart';
 import '../heroi_providers.dart';
 import '../textos_heroi.dart';
-import '../widgets/escolha.dart';
 import '../widgets/item_card.dart';
 import '../widgets/nivel_card.dart';
 import '../widgets/palco_do_heroi.dart';
@@ -143,7 +142,7 @@ class _HeroiPageState extends ConsumerState<HeroiPage> {
           spacing: LmTokens.spacePx2,
           children: [
             for (final v in VisualDoHeroi.values)
-              Escolha(
+              LmEscolha(
                 texto: v == VisualDoHeroi.fofo ? 'Fofo' : 'Radical',
                 escolhida: v == heroi.visual,
                 aoTocar: () => _trocarVisual(v),
@@ -158,7 +157,7 @@ class _HeroiPageState extends ConsumerState<HeroiPage> {
       spacing: LmTokens.space3,
       children: [
         for (final raros in [false, true])
-          Escolha(
+          LmEscolha(
             texto: raros ? 'Raros' : 'Acessórios',
             escolhida: raros == _raros,
             aoTocar: () => setState(() {
@@ -202,19 +201,7 @@ class _HeroiPageState extends ConsumerState<HeroiPage> {
           NivelCard(heroi: heroi, textos: textos),
           if (heroi.novo) ...[
             const SizedBox(height: LmTokens.space6),
-            LmCard(
-              cor: c.primariaMaisSuave,
-              larguraDaBorda: 1,
-              raio: LmTokens.radiusCard,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: LmTokens.space1,
-                children: [
-                  Text(textos.novoTitulo, style: t.titleSmall?.copyWith(color: c.primariaEscura)),
-                  Text(textos.novoTexto(heroi.itens.first), style: t.bodyMedium?.copyWith(color: c.textoSuave)),
-                ],
-              ),
-            ),
+            AvisoDeComeco(titulo: textos.novoTitulo, texto: textos.novoTexto(heroi.itens.first)),
           ],
           const SizedBox(height: LmTokens.space4),
           if (grande) ...[

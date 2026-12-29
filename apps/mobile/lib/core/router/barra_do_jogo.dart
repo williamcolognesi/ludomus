@@ -7,7 +7,7 @@ import 'rotas.dart';
 enum AbaDoJogo {
   hoje('Hoje', LmIcones.hoje, Rotas.meuDia),
   heroi('Herói', LmIcones.heroi, Rotas.heroi),
-  loja('Loja', LmIcones.loja, null),
+  loja('Loja', LmIcones.loja, Rotas.loja),
   conquistas('Conquistas', LmIcones.conquistas, null);
 
   const AbaDoJogo(this.nome, this.icone, this.rota);

@@ -9,33 +9,69 @@ Future<bool> confirmarTroca(
   required Widget figura,
   required String nome,
   required String texto,
+}) => confirmar(
+  context,
+  figura: figura,
+  titulo: 'Trocar por $nome?',
+  texto: texto,
+  nao: 'Agora não',
+  sim: 'Confirmar troca',
+);
+
+/// Pergunta com dois botões. Fechar sem escolher conta como não.
+Future<bool> confirmar(
+  BuildContext context, {
+  required Widget figura,
+  required String titulo,
+  required String texto,
+  required String nao,
+  required String sim,
+  bool perigo = false,
 }) async =>
     await showDialog<bool>(
       context: context,
-      builder: (context) => _ConfirmarTroca(figura: figura, nome: nome, texto: texto),
+      builder: (context) =>
+          _Confirmacao(figura: figura, titulo: titulo, texto: texto, nao: nao, sim: sim, perigo: perigo),
     ) ??
     false;
 
-class _ConfirmarTroca extends StatelessWidget {
-  const _ConfirmarTroca({required this.figura, required this.nome, required this.texto});
+class _Confirmacao extends StatelessWidget {
+  const _Confirmacao({
+    required this.figura,
+    required this.titulo,
+    required this.texto,
+    required this.nao,
+    required this.sim,
+    required this.perigo,
+  });
 
   final Widget figura;
-  final String nome;
+  final String titulo;
   final String texto;
+  final String nao;
+  final String sim;
+
+  /// O "sim" em vermelho.
+  final bool perigo;
 
   @override
   Widget build(BuildContext context) {
     final c = context.cores;
     final t = Theme.of(context).textTheme;
-    final nao = OutlinedButton(
+    final botaoNao = OutlinedButton(
       onPressed: () => Navigator.pop(context, false),
       style: OutlinedButton.styleFrom(minimumSize: const Size(0, LmTokens.spacePx48), padding: _folga),
-      child: const Text('Agora não', textAlign: TextAlign.center),
+      child: Text(nao, textAlign: TextAlign.center),
     );
-    final sim = FilledButton(
+    final botaoSim = FilledButton(
       onPressed: () => Navigator.pop(context, true),
-      style: FilledButton.styleFrom(minimumSize: const Size(0, LmTokens.spacePx48), padding: _folga),
-      child: const Text('Confirmar troca', textAlign: TextAlign.center),
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(0, LmTokens.spacePx48),
+        padding: _folga,
+        backgroundColor: perigo ? c.perigoAcao : null,
+        foregroundColor: perigo ? c.sobrePerigoAcao : null,
+      ),
+      child: Text(sim, textAlign: TextAlign.center),
     );
     return Dialog(
       backgroundColor: c.superficie,
@@ -54,7 +90,7 @@ class _ConfirmarTroca extends StatelessWidget {
             const SizedBox(height: LmTokens.space7),
             Semantics(
               header: true,
-              child: Text('Trocar por $nome?', textAlign: TextAlign.center, style: t.titleLarge),
+              child: Text(titulo, textAlign: TextAlign.center, style: t.titleLarge),
             ),
             const SizedBox(height: LmTokens.space4),
             Text(
@@ -64,15 +100,15 @@ class _ConfirmarTroca extends StatelessWidget {
             ),
             const SizedBox(height: LmTokens.spacePx18),
             if (context.letraGrande) ...[
-              sim,
+              botaoSim,
               const SizedBox(height: LmTokens.space4),
-              nao,
+              botaoNao,
             ] else
               Row(
                 spacing: LmTokens.space4,
                 children: [
-                  Expanded(flex: 5, child: nao),
-                  Expanded(flex: 7, child: sim),
+                  Expanded(flex: 5, child: botaoNao),
+                  Expanded(flex: 7, child: botaoSim),
                 ],
               ),
           ],

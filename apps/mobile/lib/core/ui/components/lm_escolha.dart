@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/ui/components/componentes.dart';
+import '../theme/lm_cores.dart';
+import '../tokens/ludomus_tokens.g.dart';
 
-/// Pílula que se escolhe entre outras: Fofo ou Radical, Acessórios ou Raros.
-class Escolha extends StatelessWidget {
-  const Escolha({
+/// Pílula que se escolhe entre outras: Fofo ou Radical, filtros da Loja.
+class LmEscolha extends StatelessWidget {
+  const LmEscolha({
     super.key,
     required this.texto,
     required this.escolhida,
