@@ -329,3 +329,46 @@
 .campoMoedas[aria-invalid='true'] {
   border-color: var(--lm-color-status-danger-action);
 }
+
+.abas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lm-space-4);
+  margin-bottom: var(--lm-space-8);
+}
+
+.aba {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lm-space-4);
+  min-height: var(--lm-a11y-min-touch);
+  padding: 0 var(--lm-space-8);
+  border: var(--lm-space-px1) solid var(--lm-color-web-border);
+  border-radius: var(--lm-radius-pill);
+  background: var(--lm-color-web-surface);
+  color: var(--lm-color-web-text);
+  font: inherit;
+  font-weight: var(--lm-font-weight-black);
+  cursor: pointer;
+}
+
+.aba[aria-selected='true'] {
+  border-color: var(--lm-color-web-text);
+  background: var(--lm-color-web-text);
+  color: var(--lm-color-web-surface);
+}
+
+.numeroAba {
+  min-width: var(--lm-space-px22);
+  padding: 0 var(--lm-space-3);
+  border-radius: var(--lm-radius-pill);
+  background: var(--lm-color-web-action);
+  color: var(--lm-color-web-on-action);
+  text-align: center;
+}
+
+.painel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lm-space-8);
+}
