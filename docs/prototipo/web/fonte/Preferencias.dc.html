@@ -150,7 +150,7 @@ class Component extends DCLogic {
       p: pv,
       saved: st.savedMsg || 'Salvo. ' + sel + ' vê assim no próximo acesso, em qualquer aparelho.',
       reset: () => this.setState({ prefs: { ...prefs, [sel]: { ...DEF } }, savedMsg: 'Preferências de ' + sel + ' voltaram ao padrão.' }),
-      copyOther: () => this.setState({ prefs: { ...prefs, [other]: { ...p } }, savedMsg: (other === 'Lia' ? 'Agora a Lia usa as mesmas preferências do Theo.' : 'Agora o Theo usa as mesmas preferências da Lia.') })
+      copyOther: () => this.setState({ prefs: { ...prefs, [other]: { ...p } }, savedMsg: (other === 'Lia' ? 'Agora a Lia usa as mesmas preferências de Theo.' : 'Agora o Theo usa as mesmas preferências de Lia.') })
     };
   }
 }
