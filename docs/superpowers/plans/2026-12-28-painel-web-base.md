@@ -110,7 +110,7 @@
 **Interfaces:**
 - Produces:
   - `destinoDaRota({ logado: boolean, caminho: string }): string | null` — `null` = segue.
-  - `interface GuildaResumo { id: string; nome: string }`; `interface Jogador { id: string; nome: string; faixa: 'ate_10' | 'onze_mais' }` (mapear do enum real de `faixa_idade`, conferir em `database.types.ts`)
+  - `interface GuildaResumo { id: string; nome: string }`; `interface Jogador { id: string; nome: string; faixa: '6_8' | '9_10' | '11_13' | '14_18' }` (enum `faixa_idade` do banco)
   - `interface RepositorioGuilda { minhasGuildas(): Promise<GuildaResumo[]>; jogadores(guildaId: string): Promise<Jogador[]>; contarValidar(guildaId: string): Promise<number>; alertas(guildaId: string): Promise<{ precisa: unknown[]; saber: { novo: boolean }[] }> }`
   - `guildaInicial(guildas: GuildaResumo[]): string` — caminho `/g/<id>` da primeira por nome (pt-BR, `localeCompare`), ou `/sem-guilda`.
 
@@ -146,7 +146,7 @@
 - Consumes: `RepositorioGuilda.jogadores`, `ITENS_DO_MENU`.
 - Produces: `<ListaJogadores jogadores />`; `[secao]` aceita só os segmentos de `ITENS_DO_MENU` mais `minha-conta` e `nova-guilda` (`generateStaticParams` não; checagem em runtime, outro → `notFound()`).
 
-- [ ] **Step 1: teste** `ListaJogadores`: título "Jogadores"; cada jogador com nome e faixa "até 10 anos" / "11 anos ou mais"; lista vazia → "Nenhum jogador ainda." ; jest-axe sem violações.
+- [ ] **Step 1: teste** `ListaJogadores`: título "Jogadores"; cada jogador com nome e faixa ("6 a 8 anos", "9 a 10 anos", "11 a 13 anos", "14 a 18 anos"); lista vazia → "Nenhum jogador ainda." ; jest-axe sem violações.
 - [ ] **Step 2:** FAIL → implementar → PASS.
 - [ ] **Step 3:** `page.tsx` da guilda: `<h1>` "Visão geral" com o nome da guilda e `ListaJogadores`. `[secao]/page.tsx`: `<h1>` com o rótulo do item e `EmConstrucao` ("Esta parte do painel ainda está sendo feita.").
 - [ ] **Step 4:** `npm test`, `npm run typecheck` e `npm run build` → sem erros. Commit `feat(web): visão geral com os jogadores da guilda (US-W01)`.
