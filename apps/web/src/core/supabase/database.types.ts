@@ -473,6 +473,52 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"itens_heroi": {
+                  Row: {
+                    "artigo_fofo": string | null,"artigo_radical": string | null,"codigo": string,"lugar": string,"nivel": number,"nome_fofo": string | null,"nome_radical": string | null,"preco": number,"raro": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "artigo_fofo"?: string | null,"artigo_radical"?: string | null,"codigo": string,"lugar": string,"nivel": number,"nome_fofo"?: string | null,"nome_radical"?: string | null,"preco": number,"raro"?: boolean
+                  }
+                  Update: {
+                    "artigo_fofo"?: string | null,"artigo_radical"?: string | null,"codigo"?: string,"lugar"?: string,"nivel"?: number,"nome_fofo"?: string | null,"nome_radical"?: string | null,"preco"?: number,"raro"?: boolean
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"itens_jogador": {
+                  Row: {
+                    "comprado_em": string,"guilda_id": string,"item": string,"jogador_id": string,"usando": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "comprado_em"?: string,"guilda_id": string,"item": string,"jogador_id": string,"usando"?: boolean
+                  }
+                  Update: {
+                    "comprado_em"?: string,"guilda_id"?: string,"item"?: string,"jogador_id"?: string,"usando"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "itens_jogador_item_fkey"
+      columns: ["item"]
+isOneToOne: false
+      referencedRelation: "itens_heroi"
+      referencedColumns: ["codigo"]
+    },{
+      foreignKeyName: "itens_jogador_jogador_id_guilda_id_fkey"
+      columns: ["jogador_id","guilda_id"]
+isOneToOne: false
+      referencedRelation: "jogadores"
+      referencedColumns: ["id","guilda_id"]
+    },{
+      foreignKeyName: "itens_jogador_jogador_id_guilda_id_fkey"
+      columns: ["jogador_id","guilda_id"]
+isOneToOne: false
+      referencedRelation: "xp_por_habilidade"
+      referencedColumns: ["jogador_id","guilda_id"]
+    }
+                  ]
                 },"jogadores": {
                   Row: {
                     "criado_em": string,"criado_por": string | null,"estilo_heroi": Database["public"]['Enums']["estilo_heroi"],"faixa_idade": Database["public"]['Enums']["faixa_idade"],"guilda_id": string,"id": string,"modo_entrada": Database["public"]['Enums']["modo_entrada"],"nome": string,"versao": string
@@ -495,14 +541,14 @@ isOneToOne: false
                   ]
                 },"lancamentos_estrelas": {
                   Row: {
-                    "chefe_semana_id": string | null,"criado_em": string,"data": string | null,"guilda_id": string,"id": string,"jogador_id": string,"tipo": Database["public"]['Enums']["tipo_lancamento_estrela"],"valor": number
+                    "chefe_semana_id": string | null,"criado_em": string,"data": string | null,"guilda_id": string,"id": string,"item": string | null,"jogador_id": string,"tipo": Database["public"]['Enums']["tipo_lancamento_estrela"],"valor": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "chefe_semana_id"?: string | null,"criado_em"?: string,"data"?: string | null,"guilda_id": string,"id"?: string,"jogador_id": string,"tipo": Database["public"]['Enums']["tipo_lancamento_estrela"],"valor": number
+                    "chefe_semana_id"?: string | null,"criado_em"?: string,"data"?: string | null,"guilda_id": string,"id"?: string,"item"?: string | null,"jogador_id": string,"tipo": Database["public"]['Enums']["tipo_lancamento_estrela"],"valor": number
                   }
                   Update: {
-                    "chefe_semana_id"?: string | null,"criado_em"?: string,"data"?: string | null,"guilda_id"?: string,"id"?: string,"jogador_id"?: string,"tipo"?: Database["public"]['Enums']["tipo_lancamento_estrela"],"valor"?: number
+                    "chefe_semana_id"?: string | null,"criado_em"?: string,"data"?: string | null,"guilda_id"?: string,"id"?: string,"item"?: string | null,"jogador_id"?: string,"tipo"?: Database["public"]['Enums']["tipo_lancamento_estrela"],"valor"?: number
                   }
                   Relationships: [
                     {
@@ -523,6 +569,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "xp_por_habilidade"
       referencedColumns: ["jogador_id","guilda_id"]
+    },{
+      foreignKeyName: "lancamentos_estrelas_jogador_id_item_fkey"
+      columns: ["jogador_id","item"]
+isOneToOne: false
+      referencedRelation: "itens_jogador"
+      referencedColumns: ["jogador_id","item"]
     }
                   ]
                 },"lancamentos_moedas": {
@@ -565,14 +617,14 @@ isOneToOne: false
                   ]
                 },"lancamentos_xp": {
                   Row: {
-                    "criado_em": string,"guilda_id": string,"habilidade": string,"id": string,"jogador_id": string,"ocorrencia_id": string | null,"xp": number
+                    "criado_em": string,"guilda_id": string,"habilidade": string,"id": string,"jogador_id": string,"missoes": number,"ocorrencia_id": string | null,"xp": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "criado_em"?: string,"guilda_id": string,"habilidade": string,"id"?: string,"jogador_id": string,"ocorrencia_id"?: string | null,"xp": number
+                    "criado_em"?: string,"guilda_id": string,"habilidade": string,"id"?: string,"jogador_id": string,"missoes"?: number,"ocorrencia_id"?: string | null,"xp": number
                   }
                   Update: {
-                    "criado_em"?: string,"guilda_id"?: string,"habilidade"?: string,"id"?: string,"jogador_id"?: string,"ocorrencia_id"?: string | null,"xp"?: number
+                    "criado_em"?: string,"guilda_id"?: string,"habilidade"?: string,"id"?: string,"jogador_id"?: string,"missoes"?: number,"ocorrencia_id"?: string | null,"xp"?: number
                   }
                   Relationships: [
                     {
@@ -607,16 +659,62 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
-                },"missoes": {
+                },"medalhas": {
                   Row: {
-                    "agenda_id": string | null,"atualizado_em": string | null,"atualizado_por": string | null,"confirmacao": Database["public"]['Enums']["confirmacao_missao"],"criado_em": string,"criado_por": string | null,"data_unica": string | null,"dias_semana": (number)[] | null,"dificuldade": Database["public"]['Enums']["dificuldade_missao"],"etapas": (string)[],"guilda_id": string,"habilidade": string,"horario": string | null,"icone": string,"id": string,"minutos": number | null,"moedas": number,"pedido": string | null,"periodo": Database["public"]['Enums']["periodo_dia"],"removida_em": string | null,"repeticao": Database["public"]['Enums']["repeticao_missao"],"so_neste_dia": boolean,"titulo": string
+                    "codigo": string,"meta": number,"nome_kid": string,"nome_teen": string,"ordem": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "agenda_id"?: string | null,"atualizado_em"?: string | null,"atualizado_por"?: string | null,"confirmacao"?: Database["public"]['Enums']["confirmacao_missao"],"criado_em"?: string,"criado_por"?: string | null,"data_unica"?: string | null,"dias_semana"?: (number)[] | null,"dificuldade"?: Database["public"]['Enums']["dificuldade_missao"],"etapas"?: (string)[],"guilda_id": string,"habilidade"?: string,"horario"?: string | null,"icone": string,"id"?: string,"minutos"?: number | null,"moedas"?: number,"pedido"?: string | null,"periodo": Database["public"]['Enums']["periodo_dia"],"removida_em"?: string | null,"repeticao": Database["public"]['Enums']["repeticao_missao"],"so_neste_dia"?: boolean,"titulo": string
+                    "codigo": string,"meta": number,"nome_kid": string,"nome_teen": string,"ordem": number
                   }
                   Update: {
-                    "agenda_id"?: string | null,"atualizado_em"?: string | null,"atualizado_por"?: string | null,"confirmacao"?: Database["public"]['Enums']["confirmacao_missao"],"criado_em"?: string,"criado_por"?: string | null,"data_unica"?: string | null,"dias_semana"?: (number)[] | null,"dificuldade"?: Database["public"]['Enums']["dificuldade_missao"],"etapas"?: (string)[],"guilda_id"?: string,"habilidade"?: string,"horario"?: string | null,"icone"?: string,"id"?: string,"minutos"?: number | null,"moedas"?: number,"pedido"?: string | null,"periodo"?: Database["public"]['Enums']["periodo_dia"],"removida_em"?: string | null,"repeticao"?: Database["public"]['Enums']["repeticao_missao"],"so_neste_dia"?: boolean,"titulo"?: string
+                    "codigo"?: string,"meta"?: number,"nome_kid"?: string,"nome_teen"?: string,"ordem"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"medalhas_jogador": {
+                  Row: {
+                    "ganha_em": string,"guilda_id": string,"jogador_id": string,"medalha": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ganha_em"?: string,"guilda_id": string,"jogador_id": string,"medalha": string
+                  }
+                  Update: {
+                    "ganha_em"?: string,"guilda_id"?: string,"jogador_id"?: string,"medalha"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "medalhas_jogador_jogador_id_guilda_id_fkey"
+      columns: ["jogador_id","guilda_id"]
+isOneToOne: false
+      referencedRelation: "jogadores"
+      referencedColumns: ["id","guilda_id"]
+    },{
+      foreignKeyName: "medalhas_jogador_jogador_id_guilda_id_fkey"
+      columns: ["jogador_id","guilda_id"]
+isOneToOne: false
+      referencedRelation: "xp_por_habilidade"
+      referencedColumns: ["jogador_id","guilda_id"]
+    },{
+      foreignKeyName: "medalhas_jogador_medalha_fkey"
+      columns: ["medalha"]
+isOneToOne: false
+      referencedRelation: "medalhas"
+      referencedColumns: ["codigo"]
+    }
+                  ]
+                },"missoes": {
+                  Row: {
+                    "agenda_id": string | null,"atualizado_em": string | null,"atualizado_por": string | null,"confirmacao": Database["public"]['Enums']["confirmacao_missao"],"criado_em": string,"criado_por": string | null,"data_unica": string | null,"dias_semana": (number)[] | null,"dificuldade": Database["public"]['Enums']["dificuldade_missao"],"etapas": (string)[],"guilda_id": string,"habilidade": string,"horario": string | null,"icone": string,"id": string,"minutos": number | null,"moedas": number,"opcoes": (string)[],"opcoes_icones": (string)[],"pedido": string | null,"periodo": Database["public"]['Enums']["periodo_dia"],"removida_em": string | null,"repeticao": Database["public"]['Enums']["repeticao_missao"],"so_neste_dia": boolean,"titulo": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agenda_id"?: string | null,"atualizado_em"?: string | null,"atualizado_por"?: string | null,"confirmacao"?: Database["public"]['Enums']["confirmacao_missao"],"criado_em"?: string,"criado_por"?: string | null,"data_unica"?: string | null,"dias_semana"?: (number)[] | null,"dificuldade"?: Database["public"]['Enums']["dificuldade_missao"],"etapas"?: (string)[],"guilda_id": string,"habilidade"?: string,"horario"?: string | null,"icone": string,"id"?: string,"minutos"?: number | null,"moedas"?: number,"opcoes"?: (string)[],"opcoes_icones"?: (string)[],"pedido"?: string | null,"periodo": Database["public"]['Enums']["periodo_dia"],"removida_em"?: string | null,"repeticao": Database["public"]['Enums']["repeticao_missao"],"so_neste_dia"?: boolean,"titulo": string
+                  }
+                  Update: {
+                    "agenda_id"?: string | null,"atualizado_em"?: string | null,"atualizado_por"?: string | null,"confirmacao"?: Database["public"]['Enums']["confirmacao_missao"],"criado_em"?: string,"criado_por"?: string | null,"data_unica"?: string | null,"dias_semana"?: (number)[] | null,"dificuldade"?: Database["public"]['Enums']["dificuldade_missao"],"etapas"?: (string)[],"guilda_id"?: string,"habilidade"?: string,"horario"?: string | null,"icone"?: string,"id"?: string,"minutos"?: number | null,"moedas"?: number,"opcoes"?: (string)[],"opcoes_icones"?: (string)[],"pedido"?: string | null,"periodo"?: Database["public"]['Enums']["periodo_dia"],"removida_em"?: string | null,"repeticao"?: Database["public"]['Enums']["repeticao_missao"],"so_neste_dia"?: boolean,"titulo"?: string
                   }
                   Relationships: [
                     {
@@ -647,14 +745,14 @@ isOneToOne: false
                   ]
                 },"missoes_dia": {
                   Row: {
-                    "aprovado_em": string | null,"aprovado_por": string | null,"autonomia": boolean,"confirmacao": Database["public"]['Enums']["confirmacao_missao"],"contou_em": string | null,"criado_em": string,"data": string,"devolvido_em": string | null,"devolvido_por": string | null,"feita_em": string | null,"frase": string | null,"guilda_id": string,"habilidade": string,"horario": string | null,"icone": string,"id": string,"jogador_id": string,"missao_id": string,"moedas": number,"periodo": Database["public"]['Enums']["periodo_dia"],"prova_caminho": string | null,"prova_enviada_em": string | null,"recado_aprovacao": string | null,"recado_devolucao": string | null,"so_neste_dia": boolean,"status": Database["public"]['Enums']["status_ocorrencia"],"titulo": string,"uma_vez": boolean,"xp": number,"_prova_em_uso": boolean | null,"conta_para_chefe": boolean | null,"prova_expirou": boolean | null,"situacao_missao": string | null
+                    "aprovado_em": string | null,"aprovado_por": string | null,"autonomia": boolean,"confirmacao": Database["public"]['Enums']["confirmacao_missao"],"contou_em": string | null,"criado_em": string,"data": string,"devolvido_em": string | null,"devolvido_por": string | null,"elogiado_em": string | null,"elogiado_por": string | null,"escolha": number | null,"feita_em": string | null,"frase": string | null,"guilda_id": string,"habilidade": string,"horario": string | null,"icone": string,"id": string,"jogador_id": string,"missao_id": string,"moedas": number,"periodo": Database["public"]['Enums']["periodo_dia"],"prova_caminho": string | null,"prova_enviada_em": string | null,"recado_aprovacao": string | null,"recado_devolucao": string | null,"so_neste_dia": boolean,"status": Database["public"]['Enums']["status_ocorrencia"],"titulo": string,"uma_vez": boolean,"xp": number,"_prova_em_uso": boolean | null,"conta_para_chefe": boolean | null,"prova_expirou": boolean | null,"situacao_missao": string | null
                   }
                   ComputedFields: "_prova_em_uso" | "conta_para_chefe" | "prova_expirou" | "situacao_missao"
                   Insert: {
-                    "aprovado_em"?: string | null,"aprovado_por"?: string | null,"autonomia"?: boolean,"confirmacao": Database["public"]['Enums']["confirmacao_missao"],"contou_em"?: string | null,"criado_em"?: string,"data": string,"devolvido_em"?: string | null,"devolvido_por"?: string | null,"feita_em"?: string | null,"frase"?: string | null,"guilda_id": string,"habilidade": string,"horario"?: string | null,"icone": string,"id"?: string,"jogador_id": string,"missao_id": string,"moedas": number,"periodo": Database["public"]['Enums']["periodo_dia"],"prova_caminho"?: string | null,"prova_enviada_em"?: string | null,"recado_aprovacao"?: string | null,"recado_devolucao"?: string | null,"so_neste_dia"?: boolean,"status"?: Database["public"]['Enums']["status_ocorrencia"],"titulo": string,"uma_vez"?: boolean,"xp": number
+                    "aprovado_em"?: string | null,"aprovado_por"?: string | null,"autonomia"?: boolean,"confirmacao": Database["public"]['Enums']["confirmacao_missao"],"contou_em"?: string | null,"criado_em"?: string,"data": string,"devolvido_em"?: string | null,"devolvido_por"?: string | null,"elogiado_em"?: string | null,"elogiado_por"?: string | null,"escolha"?: number | null,"feita_em"?: string | null,"frase"?: string | null,"guilda_id": string,"habilidade": string,"horario"?: string | null,"icone": string,"id"?: string,"jogador_id": string,"missao_id": string,"moedas": number,"periodo": Database["public"]['Enums']["periodo_dia"],"prova_caminho"?: string | null,"prova_enviada_em"?: string | null,"recado_aprovacao"?: string | null,"recado_devolucao"?: string | null,"so_neste_dia"?: boolean,"status"?: Database["public"]['Enums']["status_ocorrencia"],"titulo": string,"uma_vez"?: boolean,"xp": number
                   }
                   Update: {
-                    "aprovado_em"?: string | null,"aprovado_por"?: string | null,"autonomia"?: boolean,"confirmacao"?: Database["public"]['Enums']["confirmacao_missao"],"contou_em"?: string | null,"criado_em"?: string,"data"?: string,"devolvido_em"?: string | null,"devolvido_por"?: string | null,"feita_em"?: string | null,"frase"?: string | null,"guilda_id"?: string,"habilidade"?: string,"horario"?: string | null,"icone"?: string,"id"?: string,"jogador_id"?: string,"missao_id"?: string,"moedas"?: number,"periodo"?: Database["public"]['Enums']["periodo_dia"],"prova_caminho"?: string | null,"prova_enviada_em"?: string | null,"recado_aprovacao"?: string | null,"recado_devolucao"?: string | null,"so_neste_dia"?: boolean,"status"?: Database["public"]['Enums']["status_ocorrencia"],"titulo"?: string,"uma_vez"?: boolean,"xp"?: number
+                    "aprovado_em"?: string | null,"aprovado_por"?: string | null,"autonomia"?: boolean,"confirmacao"?: Database["public"]['Enums']["confirmacao_missao"],"contou_em"?: string | null,"criado_em"?: string,"data"?: string,"devolvido_em"?: string | null,"devolvido_por"?: string | null,"elogiado_em"?: string | null,"elogiado_por"?: string | null,"escolha"?: number | null,"feita_em"?: string | null,"frase"?: string | null,"guilda_id"?: string,"habilidade"?: string,"horario"?: string | null,"icone"?: string,"id"?: string,"jogador_id"?: string,"missao_id"?: string,"moedas"?: number,"periodo"?: Database["public"]['Enums']["periodo_dia"],"prova_caminho"?: string | null,"prova_enviada_em"?: string | null,"recado_aprovacao"?: string | null,"recado_devolucao"?: string | null,"so_neste_dia"?: boolean,"status"?: Database["public"]['Enums']["status_ocorrencia"],"titulo"?: string,"uma_vez"?: boolean,"xp"?: number
                   }
                   Relationships: [
                     {
@@ -721,6 +819,32 @@ isOneToOne: false
       referencedColumns: ["id","guilda_id"]
     }
                   ]
+                },"missoes_por_mes": {
+                  Row: {
+                    "guilda_id": string,"jogador_id": string,"mes": string,"missoes": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "guilda_id": string,"jogador_id": string,"mes": string,"missoes": number
+                  }
+                  Update: {
+                    "guilda_id"?: string,"jogador_id"?: string,"mes"?: string,"missoes"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "missoes_por_mes_jogador_id_guilda_id_fkey"
+      columns: ["jogador_id","guilda_id"]
+isOneToOne: false
+      referencedRelation: "jogadores"
+      referencedColumns: ["id","guilda_id"]
+    },{
+      foreignKeyName: "missoes_por_mes_jogador_id_guilda_id_fkey"
+      columns: ["jogador_id","guilda_id"]
+isOneToOne: false
+      referencedRelation: "xp_por_habilidade"
+      referencedColumns: ["jogador_id","guilda_id"]
+    }
+                  ]
                 },"novidades": {
                   Row: {
                     "criado_em": string,"guilda_id": string,"id": string,"jogador_id": string,"referencia_id": string | null,"texto": string,"tipo": Database["public"]['Enums']["tipo_novidade"],"vista_em": string | null
@@ -753,16 +877,68 @@ isOneToOne: false
       referencedColumns: ["jogador_id"]
     }
                   ]
+                },"ordem_do_dia": {
+                  Row: {
+                    "data": string,"guilda_id": string,"jogador_id": string,"ocorrencias": (string)[],"periodo": Database["public"]['Enums']["periodo_dia"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "data": string,"guilda_id": string,"jogador_id": string,"ocorrencias": (string)[],"periodo": Database["public"]['Enums']["periodo_dia"]
+                  }
+                  Update: {
+                    "data"?: string,"guilda_id"?: string,"jogador_id"?: string,"ocorrencias"?: (string)[],"periodo"?: Database["public"]['Enums']["periodo_dia"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ordem_do_dia_jogador_id_guilda_id_fkey"
+      columns: ["jogador_id","guilda_id"]
+isOneToOne: false
+      referencedRelation: "jogadores"
+      referencedColumns: ["id","guilda_id"]
+    },{
+      foreignKeyName: "ordem_do_dia_jogador_id_guilda_id_fkey"
+      columns: ["jogador_id","guilda_id"]
+isOneToOne: false
+      referencedRelation: "xp_por_habilidade"
+      referencedColumns: ["jogador_id","guilda_id"]
+    }
+                  ]
+                },"ordem_livre": {
+                  Row: {
+                    "criado_em": string,"guilda_id": string,"jogador_id": string,"periodo": Database["public"]['Enums']["periodo_dia"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "criado_em"?: string,"guilda_id": string,"jogador_id": string,"periodo": Database["public"]['Enums']["periodo_dia"]
+                  }
+                  Update: {
+                    "criado_em"?: string,"guilda_id"?: string,"jogador_id"?: string,"periodo"?: Database["public"]['Enums']["periodo_dia"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ordem_livre_jogador_id_guilda_id_fkey"
+      columns: ["jogador_id","guilda_id"]
+isOneToOne: false
+      referencedRelation: "jogadores"
+      referencedColumns: ["id","guilda_id"]
+    },{
+      foreignKeyName: "ordem_livre_jogador_id_guilda_id_fkey"
+      columns: ["jogador_id","guilda_id"]
+isOneToOne: false
+      referencedRelation: "xp_por_habilidade"
+      referencedColumns: ["jogador_id","guilda_id"]
+    }
+                  ]
                 },"pedidos_ajuda": {
                   Row: {
-                    "criado_em": string,"etapa": number | null,"guilda_id": string,"id": string,"jogador_id": string,"motivo": Database["public"]['Enums']["motivo_ajuda"],"ocorrencia_id": string,"recado_caminho": string | null,"recado_enviado_em": string | null,"respondido_em": string | null,"respondido_por": string | null,"resposta": string | null,"_recado_em_uso": boolean | null
+                    "criado_em": string,"escolha": number,"etapa": number | null,"guilda_id": string,"id": string,"jogador_id": string,"motivo": Database["public"]['Enums']["motivo_ajuda"],"ocorrencia_id": string,"recado_caminho": string | null,"recado_enviado_em": string | null,"respondido_em": string | null,"respondido_por": string | null,"resposta": string | null,"_recado_em_uso": boolean | null
                   }
                   ComputedFields: "_recado_em_uso"
                   Insert: {
-                    "criado_em"?: string,"etapa"?: number | null,"guilda_id": string,"id"?: string,"jogador_id": string,"motivo": Database["public"]['Enums']["motivo_ajuda"],"ocorrencia_id": string,"recado_caminho"?: string | null,"recado_enviado_em"?: string | null,"respondido_em"?: string | null,"respondido_por"?: string | null,"resposta"?: string | null
+                    "criado_em"?: string,"escolha"?: number,"etapa"?: number | null,"guilda_id": string,"id"?: string,"jogador_id": string,"motivo": Database["public"]['Enums']["motivo_ajuda"],"ocorrencia_id": string,"recado_caminho"?: string | null,"recado_enviado_em"?: string | null,"respondido_em"?: string | null,"respondido_por"?: string | null,"resposta"?: string | null
                   }
                   Update: {
-                    "criado_em"?: string,"etapa"?: number | null,"guilda_id"?: string,"id"?: string,"jogador_id"?: string,"motivo"?: Database["public"]['Enums']["motivo_ajuda"],"ocorrencia_id"?: string,"recado_caminho"?: string | null,"recado_enviado_em"?: string | null,"respondido_em"?: string | null,"respondido_por"?: string | null,"resposta"?: string | null
+                    "criado_em"?: string,"escolha"?: number,"etapa"?: number | null,"guilda_id"?: string,"id"?: string,"jogador_id"?: string,"motivo"?: Database["public"]['Enums']["motivo_ajuda"],"ocorrencia_id"?: string,"recado_caminho"?: string | null,"recado_enviado_em"?: string | null,"respondido_em"?: string | null,"respondido_por"?: string | null,"resposta"?: string | null
                   }
                   Relationships: [
                     {
@@ -1079,6 +1255,12 @@ isOneToOne: false
 "_conferir_estudo":
 { Args: { "a": Omit<Database["public"]['Tables']["agenda_escolar"]['Row'], Database["public"]['Tables']["agenda_escolar"]['ComputedFields']>,"p_criar": boolean,"p_titulo_antigo": string }; Returns: undefined
                            },
+"_conferir_medalhas":
+{ Args: { "p_jogador_id": string }; Returns: undefined
+                           },
+"_contar_missoes":
+{ Args: { "p_ate": string,"p_de": string,"p_jogador_id": string }; Returns: Json
+                           },
 "_criar_aparelho":
 { Args: { "p_conectado_por": string,"p_guilda_id": string,"p_nome": string,"p_uso": Database["public"]['Enums']["uso_aparelho"] }; Returns: Record<string, unknown>
                            },
@@ -1092,8 +1274,49 @@ isOneToOne: false
 { Args: { "p_data": string }; Returns: string
                            },
 "_dica_do_guardiao":
-{ Args: { "p_jogador_id": string,"p_missao_id": string }; Returns: Json
+{ Args: { "p_jogador_id": string,"p_missao_id": string,"p_titulo": string }; Returns: Json
                            },
+"_do_periodo":
+{ Args: { "p_jogador_id": string,"p_periodo": Database["public"]['Enums']["periodo_dia"] }; Returns: {
+              "aprovado_em": string | null,
+"aprovado_por": string | null,
+"autonomia": boolean,
+"confirmacao": Database["public"]['Enums']["confirmacao_missao"],
+"contou_em": string | null,
+"criado_em": string,
+"data": string,
+"devolvido_em": string | null,
+"devolvido_por": string | null,
+"elogiado_em": string | null,
+"elogiado_por": string | null,
+"escolha": number | null,
+"feita_em": string | null,
+"frase": string | null,
+"guilda_id": string,
+"habilidade": string,
+"horario": string | null,
+"icone": string,
+"id": string,
+"jogador_id": string,
+"missao_id": string,
+"moedas": number,
+"periodo": Database["public"]['Enums']["periodo_dia"],
+"prova_caminho": string | null,
+"prova_enviada_em": string | null,
+"recado_aprovacao": string | null,
+"recado_devolucao": string | null,
+"so_neste_dia": boolean,
+"status": Database["public"]['Enums']["status_ocorrencia"],
+"titulo": string,
+"uma_vez": boolean,
+"xp": number
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "missoes_dia"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
 "_email_logado":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
@@ -1121,6 +1344,12 @@ isOneToOne: false
 "_hash_token":
 { Args: { "p_token": string }; Returns: string
                            },
+"_icones_validos":
+{ Args: { "p_icones": (string)[] }; Returns: boolean
+                           },
+"_itens_em_uso":
+{ Args: { "p_jogador_id": string }; Returns: Json
+                           },
 "_lancar_pontos":
 { Args: { "p_autor": string,"p_ocorrencia_id": string }; Returns: undefined
                            },
@@ -1133,8 +1362,16 @@ isOneToOne: false
 "_limpar_texto":
 { Args: { "p_texto": string }; Returns: string
                            },
+"_missoes_dos_dias":
+{ Args: { "p_ate": string,"p_de": string,"p_jogador_id": string }; Returns: {
+              "dia": string,"feita": boolean,"horario": string,"icone": string,"id": string,"periodo": Database["public"]['Enums']["periodo_dia"],"situacao": string,"titulo": string
+            }[]
+                           },
 "_normalizar_segredo":
 { Args: { "p_modo": Database["public"]['Enums']["modo_entrada"],"p_segredo": string }; Returns: string
+                           },
+"_opcoes_validas":
+{ Args: { "p_opcoes": (string)[] }; Returns: boolean
                            },
 "_para_baixar":
 { Args: { "p_linha": Json }; Returns: Json
@@ -1142,17 +1379,28 @@ isOneToOne: false
 "_pode_enviar_prova":
 { Args: { "p_caminho": string }; Returns: boolean
                            },
+"_pode_ordenar":
+{ Args: { "p_jogador_id": string,"p_periodo": Database["public"]['Enums']["periodo_dia"] }; Returns: boolean
+                           },
 "_pode_ver_prova":
 { Args: { "p_caminho": string }; Returns: boolean
                            },
 "_preferencias_do_jogador":
 { Args: { "p_jogador_id": string }; Returns: Json
                            },
+"_progresso_das_medalhas":
+{ Args: { "p_jogador_id": string }; Returns: {
+              "feitas": number,"medalha": string,"meta": number
+            }[]
+                           },
 "_prova_em_uso":
 { Args: { "o": Omit<Database["public"]['Tables']["missoes_dia"]['Row'], Database["public"]['Tables']["missoes_dia"]['ComputedFields']> }; Returns: boolean
                            },
 "_quando_e":
 { Args: { "p_data": string }; Returns: string
+                           },
+"_quem_fez":
+{ Args: { "p_guilda_id": string,"p_usuario_id": string }; Returns: string
                            },
 "_recado_em_uso":
 { Args: { "a": Omit<Database["public"]['Tables']["pedidos_ajuda"]['Row'], Database["public"]['Tables']["pedidos_ajuda"]['ComputedFields']> }; Returns: boolean
@@ -1213,6 +1461,9 @@ isOneToOne: false
 "_uma_vez_concluida":
 { Args: { "p_missao_id": string }; Returns: boolean
                            },
+"_vestir":
+{ Args: { "p_item": string,"p_jogador_id": string }; Returns: undefined
+                           },
 "_vezes_sem_ajuda":
 { Args: { "p_jogador_id": string,"p_missao_id": string }; Returns: number
                            },
@@ -1221,6 +1472,9 @@ isOneToOne: false
                            },
 "aceitar_convite":
 { Args: { "p_codigo"?: string,"p_token"?: string }; Returns: string
+                           },
+"acompanhamento":
+{ Args: { "p_guilda_id": string,"p_jogador_id"?: string,"p_semana"?: string }; Returns: Json
                            },
 "agenda_da_guilda":
 { Args: { "p_guilda_id": string }; Returns: Json
@@ -1252,6 +1506,9 @@ isOneToOne: false
 { Args: { "p_jogador_id": string,"p_semana"?: string }; Returns: {
               "bau_aberto": boolean,"chefe": string,"habilidade": string,"id": string,"missoes": number,"nome": string,"semana": string,"situacao": string,"vez": number,"vida": number,"vida_total": number
             }[]
+                           },
+"comprar_item":
+{ Args: { "p_item": string }; Returns: number
                            },
 "concluir_missao":
 { Args: { "p_frase"?: string,"p_ha_segundos"?: number,"p_ocorrencia_id": string,"p_prova"?: string }; Returns: Database["public"]['Enums']["status_ocorrencia"]
@@ -1310,6 +1567,9 @@ isOneToOne: false
 "eh_guardiao":
 { Args: { "p_guilda_id": string }; Returns: boolean
                            },
+"elogiar_missao":
+{ Args: { "p_ocorrencia_id": string,"p_recado": string }; Returns: undefined
+                           },
 "encerrar_combinado":
 { Args: { "p_combinado_id": string }; Returns: undefined
                            },
@@ -1327,6 +1587,9 @@ isOneToOne: false
 { Args: { "p_pedido_id": string }; Returns: {
               "ja_estava_resolvido": boolean,"resolvido_em": string,"resolvido_por": string,"status": Database["public"]['Enums']["status_pedido"]
             }[]
+                           },
+"escolher_opcao":
+{ Args: { "p_ocorrencia_id": string,"p_opcao": number }; Returns: undefined
                            },
 "estrela_do_dia":
 { Args: { "p_data"?: string,"p_jogador_id": string }; Returns: {
@@ -1409,11 +1672,17 @@ isOneToOne: false
 "meu_dia":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"meu_diario":
+{ Args: { "p_mes"?: string }; Returns: Json
+                           },
 "meu_email_confirmado":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
 "meu_extrato":
 { Args: { "p_semanas_atras"?: number }; Returns: Json
+                           },
+"meu_heroi":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "meu_jogador_id":
 { Args: Record<PropertyKey, never>; Returns: string
@@ -1422,6 +1691,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "meus_dados":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"minhas_conquistas":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "minhas_ideias":
@@ -1449,6 +1721,9 @@ isOneToOne: false
                            },
 "moedas_por_dia":
 { Args: { "p_jogador_id": string }; Returns: number
+                           },
+"mudar_ordem":
+{ Args: { "p_ocorrencias": (string)[],"p_periodo": Database["public"]['Enums']["periodo_dia"] }; Returns: undefined
                            },
 "nivel_do_heroi":
 { Args: { "p_jogador_id": string }; Returns: {
@@ -1566,7 +1841,10 @@ isOneToOne: false
 { Args: { "p_combinado_id"?: string,"p_consequencia": string,"p_criterios": (string)[],"p_guilda_id": string,"p_jogador_id": string,"p_mostrar_antes"?: boolean,"p_titulo": string }; Returns: string
                            },
 "salvar_missao":
-{ Args: { "p_autonomia"?: boolean,"p_confirmacao"?: Database["public"]['Enums']["confirmacao_missao"],"p_data_unica"?: string,"p_dias_semana"?: (number)[],"p_dificuldade"?: Database["public"]['Enums']["dificuldade_missao"],"p_etapas"?: (string)[],"p_guilda_id": string,"p_habilidade"?: string,"p_horario"?: string,"p_icone": string,"p_jogadores": (string)[],"p_minutos"?: number,"p_missao_id"?: string,"p_moedas"?: number,"p_pedido"?: string,"p_periodo": Database["public"]['Enums']["periodo_dia"],"p_repeticao": Database["public"]['Enums']["repeticao_missao"],"p_so_neste_dia"?: boolean,"p_titulo": string }; Returns: string
+{ Args: { "p_autonomia"?: boolean,"p_confirmacao"?: Database["public"]['Enums']["confirmacao_missao"],"p_data_unica"?: string,"p_dias_semana"?: (number)[],"p_dificuldade"?: Database["public"]['Enums']["dificuldade_missao"],"p_etapas"?: (string)[],"p_guilda_id": string,"p_habilidade"?: string,"p_horario"?: string,"p_icone": string,"p_jogadores": (string)[],"p_minutos"?: number,"p_missao_id"?: string,"p_moedas"?: number,"p_opcoes"?: (string)[],"p_opcoes_icones"?: (string)[],"p_pedido"?: string,"p_periodo": Database["public"]['Enums']["periodo_dia"],"p_repeticao": Database["public"]['Enums']["repeticao_missao"],"p_so_neste_dia"?: boolean,"p_titulo": string }; Returns: string
+                           },
+"salvar_ordem_livre":
+{ Args: { "p_guilda_id": string,"p_jogadores": (string)[],"p_periodo": Database["public"]['Enums']["periodo_dia"] }; Returns: undefined
                            },
 "salvar_rascunho":
 { Args: { "p_consequencia"?: string,"p_guilda_id": string,"p_jogador_id": string,"p_rascunho_de"?: string,"p_titulo": string }; Returns: string
@@ -1594,12 +1872,21 @@ isOneToOne: false
 "trocar_recompensa":
 { Args: { "p_preco": number,"p_recompensa_id": string }; Returns: string
                            },
+"trocar_visual":
+{ Args: { "p_estilo": Database["public"]['Enums']["estilo_heroi"] }; Returns: undefined
+                           },
+"usar_item":
+{ Args: { "p_item": string,"p_usar": boolean }; Returns: undefined
+                           },
+"visao_geral":
+{ Args: { "p_guilda_id": string }; Returns: Json
+                           },
 "xp_da_dificuldade":
 { Args: { "p": Database["public"]['Enums']["dificuldade_missao"] }; Returns: number
                            }
           }
           Enums: {
-            "categoria_alerta": "ajuda"|"escola"|"loja"|"combinado"|"missao"|"guilda","categoria_recompensa": "diversao"|"comida"|"passeio"|"tela"|"amigos","confirmacao_missao": "na_hora"|"guardiao"|"foto"|"frase"|"audio","dificuldade_missao": "facil"|"media"|"dificil"|"desafio","estilo_heroi": "fofo"|"radical","faixa_idade": "6_8"|"9_10"|"11_13"|"14_18","limite_trocas": "sem_limite"|"semana"|"mes","modo_entrada": "figuras"|"pin","motivo_ajuda": "nao_sei_fazer"|"nao_acho"|"muito_dificil"|"nao_entendi"|"travei"|"falta_material"|"outra","papel_guardiao": "mae"|"pai"|"avo_fem"|"avo_masc"|"tia"|"tio"|"professora"|"professor"|"outro","periodo_dia": "manha"|"tarde"|"noite","quando_sugestao": "hoje"|"amanha"|"semana","repeticao_missao": "uma_vez"|"todo_dia"|"dias_semana","status_combinado": "rascunho"|"valendo"|"pausado"|"encerrado","status_convite": "pendente"|"aceito"|"recusado"|"cancelado","status_ocorrencia": "pendente"|"aguardando"|"devolvida"|"concluida","status_pedido": "aguardando"|"entregue"|"recusado"|"cancelado","status_sugestao": "esperando"|"virou_missao"|"para_depois","tamanho_letra": "padrao"|"grande"|"maior"|"maximo","tema_app": "claro"|"escuro","tipo_agenda": "prova"|"entrega"|"evento","tipo_lancamento": "missao"|"troca"|"troca_devolvida"|"saldo_anterior","tipo_lancamento_estrela": "dia"|"chefe","tipo_letra": "padrao"|"leituraFacil"|"dislexia","tipo_novidade": "missao_confirmada"|"missao_para_revisar"|"chefe_vencido"|"chefe_novo"|"pedido_entregue"|"pedido_recusado"|"ideia_aprovada"|"ideia_para_depois"|"combinado_novo"|"combinado_mudou"|"combinado_pausado"|"combinado_retomado"|"combinado_conversado"|"ajuda_respondida"|"missao_sozinho"|"lembrete_escola","uso_aparelho": "jogadores"|"so_meu"|"familia"
+            "categoria_alerta": "ajuda"|"escola"|"loja"|"combinado"|"missao"|"guilda","categoria_recompensa": "diversao"|"comida"|"passeio"|"tela"|"amigos","confirmacao_missao": "na_hora"|"guardiao"|"foto"|"frase"|"audio","dificuldade_missao": "facil"|"media"|"dificil"|"desafio","estilo_heroi": "fofo"|"radical","faixa_idade": "6_8"|"9_10"|"11_13"|"14_18","limite_trocas": "sem_limite"|"semana"|"mes","modo_entrada": "figuras"|"pin","motivo_ajuda": "nao_sei_fazer"|"nao_acho"|"muito_dificil"|"nao_entendi"|"travei"|"falta_material"|"outra","papel_guardiao": "mae"|"pai"|"avo_fem"|"avo_masc"|"tia"|"tio"|"professora"|"professor"|"outro","periodo_dia": "manha"|"tarde"|"noite","quando_sugestao": "hoje"|"amanha"|"semana","repeticao_missao": "uma_vez"|"todo_dia"|"dias_semana","status_combinado": "rascunho"|"valendo"|"pausado"|"encerrado","status_convite": "pendente"|"aceito"|"recusado"|"cancelado","status_ocorrencia": "pendente"|"aguardando"|"devolvida"|"concluida","status_pedido": "aguardando"|"entregue"|"recusado"|"cancelado","status_sugestao": "esperando"|"virou_missao"|"para_depois","tamanho_letra": "padrao"|"grande"|"maior"|"maximo","tema_app": "claro"|"escuro","tipo_agenda": "prova"|"entrega"|"evento","tipo_lancamento": "missao"|"troca"|"troca_devolvida"|"saldo_anterior","tipo_lancamento_estrela": "dia"|"chefe"|"item","tipo_letra": "padrao"|"leituraFacil"|"dislexia","tipo_novidade": "missao_confirmada"|"missao_para_revisar"|"chefe_vencido"|"chefe_novo"|"pedido_entregue"|"pedido_recusado"|"ideia_aprovada"|"ideia_para_depois"|"combinado_novo"|"combinado_mudou"|"combinado_pausado"|"combinado_retomado"|"combinado_conversado"|"ajuda_respondida"|"missao_sozinho"|"lembrete_escola"|"medalha"|"elogio","uso_aparelho": "jogadores"|"so_meu"|"familia"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1719,7 +2006,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "categoria_alerta": ["ajuda", "escola", "loja", "combinado", "missao", "guilda"],"categoria_recompensa": ["diversao", "comida", "passeio", "tela", "amigos"],"confirmacao_missao": ["na_hora", "guardiao", "foto", "frase", "audio"],"dificuldade_missao": ["facil", "media", "dificil", "desafio"],"estilo_heroi": ["fofo", "radical"],"faixa_idade": ["6_8", "9_10", "11_13", "14_18"],"limite_trocas": ["sem_limite", "semana", "mes"],"modo_entrada": ["figuras", "pin"],"motivo_ajuda": ["nao_sei_fazer", "nao_acho", "muito_dificil", "nao_entendi", "travei", "falta_material", "outra"],"papel_guardiao": ["mae", "pai", "avo_fem", "avo_masc", "tia", "tio", "professora", "professor", "outro"],"periodo_dia": ["manha", "tarde", "noite"],"quando_sugestao": ["hoje", "amanha", "semana"],"repeticao_missao": ["uma_vez", "todo_dia", "dias_semana"],"status_combinado": ["rascunho", "valendo", "pausado", "encerrado"],"status_convite": ["pendente", "aceito", "recusado", "cancelado"],"status_ocorrencia": ["pendente", "aguardando", "devolvida", "concluida"],"status_pedido": ["aguardando", "entregue", "recusado", "cancelado"],"status_sugestao": ["esperando", "virou_missao", "para_depois"],"tamanho_letra": ["padrao", "grande", "maior", "maximo"],"tema_app": ["claro", "escuro"],"tipo_agenda": ["prova", "entrega", "evento"],"tipo_lancamento": ["missao", "troca", "troca_devolvida", "saldo_anterior"],"tipo_lancamento_estrela": ["dia", "chefe"],"tipo_letra": ["padrao", "leituraFacil", "dislexia"],"tipo_novidade": ["missao_confirmada", "missao_para_revisar", "chefe_vencido", "chefe_novo", "pedido_entregue", "pedido_recusado", "ideia_aprovada", "ideia_para_depois", "combinado_novo", "combinado_mudou", "combinado_pausado", "combinado_retomado", "combinado_conversado", "ajuda_respondida", "missao_sozinho", "lembrete_escola"],"uso_aparelho": ["jogadores", "so_meu", "familia"]
+            "categoria_alerta": ["ajuda", "escola", "loja", "combinado", "missao", "guilda"],"categoria_recompensa": ["diversao", "comida", "passeio", "tela", "amigos"],"confirmacao_missao": ["na_hora", "guardiao", "foto", "frase", "audio"],"dificuldade_missao": ["facil", "media", "dificil", "desafio"],"estilo_heroi": ["fofo", "radical"],"faixa_idade": ["6_8", "9_10", "11_13", "14_18"],"limite_trocas": ["sem_limite", "semana", "mes"],"modo_entrada": ["figuras", "pin"],"motivo_ajuda": ["nao_sei_fazer", "nao_acho", "muito_dificil", "nao_entendi", "travei", "falta_material", "outra"],"papel_guardiao": ["mae", "pai", "avo_fem", "avo_masc", "tia", "tio", "professora", "professor", "outro"],"periodo_dia": ["manha", "tarde", "noite"],"quando_sugestao": ["hoje", "amanha", "semana"],"repeticao_missao": ["uma_vez", "todo_dia", "dias_semana"],"status_combinado": ["rascunho", "valendo", "pausado", "encerrado"],"status_convite": ["pendente", "aceito", "recusado", "cancelado"],"status_ocorrencia": ["pendente", "aguardando", "devolvida", "concluida"],"status_pedido": ["aguardando", "entregue", "recusado", "cancelado"],"status_sugestao": ["esperando", "virou_missao", "para_depois"],"tamanho_letra": ["padrao", "grande", "maior", "maximo"],"tema_app": ["claro", "escuro"],"tipo_agenda": ["prova", "entrega", "evento"],"tipo_lancamento": ["missao", "troca", "troca_devolvida", "saldo_anterior"],"tipo_lancamento_estrela": ["dia", "chefe", "item"],"tipo_letra": ["padrao", "leituraFacil", "dislexia"],"tipo_novidade": ["missao_confirmada", "missao_para_revisar", "chefe_vencido", "chefe_novo", "pedido_entregue", "pedido_recusado", "ideia_aprovada", "ideia_para_depois", "combinado_novo", "combinado_mudou", "combinado_pausado", "combinado_retomado", "combinado_conversado", "ajuda_respondida", "missao_sozinho", "lembrete_escola", "medalha", "elogio"],"uso_aparelho": ["jogadores", "so_meu", "familia"]
           }
         }
 } as const
