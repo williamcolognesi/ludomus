@@ -1,0 +1,42 @@
+@import '../core/ui/tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--lm-color-web-background);
+  color: var(--lm-color-web-text);
+  font-family: 'Nunito Variable', var(--lm-font-family), var(--lm-font-fallback);
+  font-size: var(--lm-font-size-base);
+  font-weight: var(--lm-font-weight-regular);
+  line-height: 1.5;
+}
+
+a {
+  color: var(--lm-color-web-action);
+}
+
+:focus-visible {
+  outline: var(--lm-shadow-focus-ring) solid var(--lm-color-web-primary);
+  outline-offset: var(--lm-space-px2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

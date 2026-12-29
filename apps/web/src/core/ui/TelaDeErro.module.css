@@ -1,0 +1,31 @@
+.cartao {
+  max-width: calc(var(--lm-size-web-sidebar-max) * 2);
+  margin: var(--lm-space-px32) auto;
+  padding: var(--lm-space-px32);
+  border: var(--lm-space-px1) solid var(--lm-color-web-border);
+  border-radius: var(--lm-radius-panel);
+  background: var(--lm-color-web-surface);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--lm-font-size-5xl);
+  font-weight: var(--lm-font-weight-black);
+}
+
+.texto {
+  margin: var(--lm-space-4) 0 var(--lm-space-9);
+  color: var(--lm-color-web-text-muted);
+}
+
+.botao {
+  min-height: var(--lm-a11y-min-touch);
+  padding: 0 var(--lm-space-9);
+  border: 0;
+  border-radius: var(--lm-radius-pill);
+  background: var(--lm-color-web-action);
+  color: var(--lm-color-web-on-action);
+  font: inherit;
+  font-weight: var(--lm-font-weight-black);
+  cursor: pointer;
+}

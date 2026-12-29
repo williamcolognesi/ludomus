@@ -1,0 +1,53 @@
+.cartao {
+  padding: var(--lm-space-8);
+  border: var(--lm-space-px1) solid var(--lm-color-web-border);
+  border-radius: var(--lm-radius-3xl);
+  background: var(--lm-color-web-surface);
+}
+
+.titulo {
+  margin: 0 0 var(--lm-space-6);
+  font-size: var(--lm-font-size-2xl);
+  font-weight: var(--lm-font-weight-black);
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jogador {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lm-space-1);
+  padding: var(--lm-space-7) 0;
+  border-top: var(--lm-space-px1) solid var(--lm-color-web-surface-alt);
+}
+
+.nomeKid,
+.nomeTeen {
+  font-size: var(--lm-font-size-lg);
+  font-weight: var(--lm-font-weight-black);
+}
+
+.nomeKid {
+  color: var(--lm-color-web-player-kid-text);
+}
+
+.nomeTeen {
+  color: var(--lm-color-web-primary-dark);
+}
+
+.faixa {
+  font-size: var(--lm-font-size-sm);
+  font-weight: var(--lm-font-weight-extrabold);
+  color: var(--lm-color-web-text-muted);
+}
+
+.vazio {
+  margin: 0;
+  color: var(--lm-color-web-text-muted);
+}
