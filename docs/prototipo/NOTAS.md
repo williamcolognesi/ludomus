@@ -103,6 +103,7 @@ Nomes no app: Meu dia, Herói, Loja, Conquistas, Meu diário, Minhas ideias, Com
 • Autonomia: só para missão que se repete, vale para todos os jogadores dela e de hoje em diante (o já enviado mantém as moedas). No Meu dia mostra o XP no lugar das moedas. Desfazer volta a dar moedas e tira só o selo, sem aviso.
 • Quase lá: das últimas 14 vezes que a missão veio, quantas foram feitas no dia sem ajuda; aparece a partir de 10.
 • Medalhas: 8, ganhas uma vez e guardadas para sempre; contam só missões confirmadas.
+• Mudar a ordem: com 2 ou mais missões por fazer no período (o Eu escolho conta; missão de uma vez só que ficou de antes, “Quando puder”, não conta e fica por último). Se o período começar ou o Guardião desligar com a tela aberta: “Agora não dá para mudar a ordem…” e “Voltar para o Meu dia”. Setas de 44 × 44; número 1 na cor de ação. Exemplo da noite: Lia (Tomar banho, Guardar os brinquedos, Vestir o pijama) e Theo (Tomar banho, Ler 10 páginas, Separar a roupa de amanhã); ícones banho e roupa no seletor do painel.
 
 ## web
 
