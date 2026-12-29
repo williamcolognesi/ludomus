@@ -76,7 +76,7 @@ a{color:#5a44b8}a:hover{color:#43328f}
 <path class="ok" fill="#fff1c9" d="M-15,-22 Q-20,-36 -10,-38 Q-10,-30 -6,-24 Z"/><path class="ok" fill="#fff1c9" d="M15,-22 Q20,-36 10,-38 Q10,-30 6,-24 Z"/><path class="ok" fill="#6a52c4" d="M-5,-27 L0,-36 L5,-27 Z"/>
 <ellipse class="ok" fill="#9b80ec" cx="0" cy="-4" rx="31" ry="24"/><ellipse fill="#b9a6f2" cx="0" cy="4" rx="13" ry="8"/>
 <ellipse fill="#6a52c4" cx="-4" cy="2" rx="1.5" ry="1.1"/><ellipse fill="#6a52c4" cx="4" cy="2" rx="1.5" ry="1.1"/>
-<path class="ok" fill="#15151b" d="M-24,-13 L-3,-13 Q-3,-2 -13,-2 Q-23,-2 -24,-13 Z M3,-13 L24,-13 Q23,-2 13,-2 Q3,-2 3,-13 Z M-3,-12 L3,-12"/><path d="M-20,-10 L-14,-10 M7,-10 L13,-10" stroke="#8fd9ff" stroke-width="1.8" stroke-linecap="round"/><path d="M-5,9 Q1,13 8,7" fill="none" stroke="#262626" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M-18,-8 Q-13,-12 -8,-8" fill="none" stroke="#262626" stroke-width="2.6" stroke-linecap="round"/><ellipse fill="#262626" cx="13" cy="-8" rx="3.2" ry="3.8"/><circle fill="#fff" cx="14.2" cy="-9.4" r="1.1"/><path d="M-5,9 Q1,13 8,7" fill="none" stroke="#262626" stroke-width="2.2" stroke-linecap="round"/>
 
 
 
@@ -130,7 +130,7 @@ a{color:#5a44b8}a:hover{color:#43328f}
 <div style="flex: 1; min-width: 0">
 <div style="font-size: 12px; font-weight: 800; color: #5a44b8">{{now.tag}}</div>
 <div style="font-size: 18px; font-weight: 800; line-height: 1.2">{{now.title}}</div>
-<div style="font-size: 12px; font-weight: 700; color: #66627a; margin-top: 2px">{{now.meta}}</div>
+<div style="font-size: 12px; font-weight: 700; color: #66627a; margin-top: 2px">{{now.meta}}</div><sc-if value="{{now.canSwap}}" hint-placeholder-val="{{ false }}"><button onClick="{{now.swap}}" style="margin-top: 4px; padding: 0; border: none; background: none; font: inherit; font-size: 13px; font-weight: 900; color: #43328f; text-decoration: underline; cursor: pointer; min-height: 24px">Escolher outra</button></sc-if>
 </div>
 <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 3px">
 <span style="font-size: 12px; font-weight: 800; color: #3d6fb0; background: #eef5fd; border-radius: 999px; padding: 1px 8px">+{{now.xp}} XP</span>
@@ -359,14 +359,17 @@ class Component extends DCLogic {
       { title: 'Organizar a mochila', auto: true, per: 'manha', sk: 'ordem', xp: 10, coins: 5, proof: 'none', ask: '', ic: 'bag', steps: 0, min: 5 },
       { title: 'Estudar matemática 30 min', per: 'tarde', sk: 'intelecto', xp: 25, coins: 20, proof: 'foto', ask: 'Tira uma foto do caderno com os exercícios.', ic: 'calc', steps: 3, min: 30 },
       null,
-      { title: 'Ler 10 páginas', per: 'noite', sk: 'intelecto', xp: 15, coins: 10, proof: 'texto', ask: 'Conta em uma frase do que você mais curtiu na leitura.', ic: 'book', steps: 0, min: 20 }
+      { title: 'Tomar banho', per: 'noite', sk: 'vigor', xp: 10, coins: 5, proof: 'none', ask: '', ic: 'bath', steps: 0, min: 15 },
+      { title: 'Ler 10 páginas', per: 'noite', sk: 'intelecto', xp: 15, coins: 10, proof: 'texto', ask: 'Conta em uma frase do que você mais curtiu na leitura.', ic: 'book', steps: 0, min: 20 },
+      { title: 'Separar a roupa de amanhã', per: 'noite', sk: 'ordem', xp: 10, coins: 5, proof: 'none', ask: '', ic: 'shirt', steps: 0, min: 5 }
     ];
-    const EVENTS = [{ per: 'tarde', title: 'Prova de Ciências', when: 'quinta' }];
+    const EVENTS = [{ title: 'Prova de Ciências', when: 'em 3 dias' }];
     const PER = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' };
     const PERD = { manha: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5', tarde: 'M3 18h18M6 18a6 6 0 0 1 12 0M12 7V4M5.5 11.5L4 10M18.5 11.5L20 10', noite: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z' };
-    const ICONS = {"tooth": "M8 3C5.5 3 4 4.8 4 7.2c0 2.8 1.4 4 1.9 6.8.4 2.4.9 7 2.6 7 1.6 0 1.6-4 2.4-5.8.4-.8.7-1 1.1-1s.7.2 1.1 1c.8 1.8.8 5.8 2.4 5.8 1.7 0 2.2-4.6 2.6-7 .5-2.8 1.9-4 1.9-6.8C20 4.8 18.5 3 16 3c-1.8 0-2.6.9-4 .9S9.8 3 8 3z", "bed": "M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5M7 11.5h.01", "book": "M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2M8 7h7", "plant": "M12 21v-8M12 13c0-4-3-6-7-6 0 4 3 6 7 6zM12 11c0-3 2-5 6-5 0 3-2 5-6 5z", "puzzle": "M9 4h4a2 2 0 1 1 4 0h3v5a2 2 0 1 0 0 4v7h-6a2 2 0 1 0-4 0H4v-6a2 2 0 1 0 0-4V4z", "box": "M4 9h16v11H4zM3 5h18v4H3zM10 13h4", "choice": "M7 4h10M7 12h10M7 20h10M3 4h.01M3 12h.01M3 20h.01", "school": "M3 9l9-5 9 5-9 5zM7 11v5c3 2 7 2 10 0v-5", "bag": "M6 9a6 6 0 0 1 12 0v11H6zM9 5V3.5h6V5M9 14h6", "calc": "M5 3h14v18H5zM8 7h8M8 12h1M12 12h1M16 12h0M8 16h1M12 16h1M16 16h0", "run": "M14 4.5a1.5 1.5 0 1 0 0-.01M8 21l3-6 3 2v4M6 12l4-4 4 1 3 3M10 8l-1 5", "bike": "M6 17a3 3 0 1 0 0-.01M18 17a3 3 0 1 0 0-.01M6 17l4-8h5l3 8M9 6h3", "gym": "M4 9v6M8 7v10M16 7v10M20 9v6M8 12h8"};
+    const ICONS = {"tooth": "M8 3C5.5 3 4 4.8 4 7.2c0 2.8 1.4 4 1.9 6.8.4 2.4.9 7 2.6 7 1.6 0 1.6-4 2.4-5.8.4-.8.7-1 1.1-1s.7.2 1.1 1c.8 1.8.8 5.8 2.4 5.8 1.7 0 2.2-4.6 2.6-7 .5-2.8 1.9-4 1.9-6.8C20 4.8 18.5 3 16 3c-1.8 0-2.6.9-4 .9S9.8 3 8 3z", "bed": "M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5M7 11.5h.01", "book": "M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2M8 7h7", "plant": "M12 21v-8M12 13c0-4-3-6-7-6 0 4 3 6 7 6zM12 11c0-3 2-5 6-5 0 3-2 5-6 5z", "puzzle": "M9 4h4a2 2 0 1 1 4 0h3v5a2 2 0 1 0 0 4v7h-6a2 2 0 1 0-4 0H4v-6a2 2 0 1 0 0-4V4z", "box": "M4 9h16v11H4zM3 5h18v4H3zM10 13h4", "choice": "M7 4h10M7 12h10M7 20h10M3 4h.01M3 12h.01M3 20h.01", "school": "M3 9l9-5 9 5-9 5zM7 11v5c3 2 7 2 10 0v-5", "bag": "M6 9a6 6 0 0 1 12 0v11H6zM9 5V3.5h6V5M9 14h6", "calc": "M5 3h14v18H5zM8 7h8M8 12h1M12 12h1M16 12h0M8 16h1M12 16h1M16 16h0", "run": "M14 4.5a1.5 1.5 0 1 0 0-.01M8 21l3-6 3 2v4M6 12l4-4 4 1 3 3M10 8l-1 5", "bike": "M3 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0M15 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0M6 17l4-8h5l3 8M9 6h3", "gym": "M4 9v6M8 7v10M16 7v10M20 9v6M8 12h8", "bath": "M4 12h16v3a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM6 12V6a2 2 0 0 1 4 0M8 20l-1 2M16 20l1 2", "shirt": "M8 3h8l3 4-3 2v12H8V9L5 7zM12 3v4"};
     const showKind = this.props.provaAberta || '';
-    const pick = st.pick ?? (CHOICES.findIndex(x => x.proof === showKind) >= 0 ? CHOICES.findIndex(x => x.proof === showKind) : null);
+    const pick0 = st.pick ?? (CHOICES.findIndex(x => x.proof === showKind) >= 0 ? CHOICES.findIndex(x => x.proof === showKind) : null);
+    const pick = pick0 === -1 ? null : pick0;
     const CHO = { title: 'Eu escolho', per: 'tarde', sk: CHOICES[0].sk, xp: CHOICES[0].xp, coins: CHOICES[0].coins, proof: 'none', ask: '', ic: 'choice', steps: 0, min: 0, isChoice: true };
     const base = FIXED.map(t => t || (pick != null ? { ...CHOICES[pick], per: 'tarde', chosen: true } : CHO));
     const done = st.done || [true, false, false, false];
@@ -384,7 +387,7 @@ class Component extends DCLogic {
     const PROOFTXT = { none: '', foto: ' · pede foto', audio: ' · pede áudio', texto: ' · pede uma frase' };
     const cur = curI != null ? base[curI] : null;
     const now = cur ? {
-      task: !cur.isChoice, choose: !!cur.isChoice, empty: false, tag: 'Agora · ' + PER[per] + (cur.chosen ? ' · você escolheu' : '') + (cur.sk === 'ordem' ? ' · conta para o chefe' : ''), title: cur.title, d: ICONS[cur.ic],
+      task: !cur.isChoice, canSwap: !!cur.chosen, swap: () => this.setState({ pick: -1 }), choose: !!cur.isChoice, empty: false, tag: 'Agora · ' + PER[per] + (cur.chosen ? ' · você escolheu' : '') + (cur.sk === 'ordem' ? ' · conta para o chefe' : ''), title: cur.title, d: ICONS[cur.ic],
       meta: (cur.steps ? cur.steps + ' etapas · ' : '') + 'uns ' + cur.min + ' min' + PROOFTXT[cur.proof],
       xp: cur.xp, coins: cur.coins, auto: !!cur.auto, paid: !cur.auto, guided: !cur.isChoice && cur.steps > 0, simple: !cur.isChoice && !cur.steps,
       doneBtn: cur.proof === 'none' ? 'Terminei' : 'Terminei e mandar' + (cur.proof === 'foto' ? ' foto' : cur.proof === 'audio' ? ' áudio' : ' frase'),
@@ -392,12 +395,12 @@ class Component extends DCLogic {
     } : { task: false, choose: false, empty: true, tag: '', title: '{P} concluída. Mandou bem.'.replace('{p}', per === 'manha' ? 'de manhã' : per === 'tarde' ? 'à tarde' : 'à noite').replace('{P}', PER[per]), d: '', meta: '', xp: 0, coins: 0, guided: false, simple: false, doneBtn: '', doneAria: '', toggle: () => {} };
     const choices = CHOICES.map((o, k) => ({ title: o.title, d: ICONS[o.ic], pick: () => this.setState({ pick: k }) }));
     const rest = idx.filter(i => i !== curI).map(i => ({ title: base[i].title, d: ICONS[base[i].ic], note: done[i] ? 'Enviada pra validar' : 'depois', bg: done[i] ? '#f3f0fd' : '#ffffff', dot: done[i] ? '#6a52c4' : '#c9c4d6', icColor: done[i] ? '#5a44b8' : '#66627a', strike: 'none' }))
-      .concat(EVENTS.filter(e => e.per === per).map(e => ({ title: e.title, d: ICONS.school, note: e.when, bg: '#fff6dc', dot: '#f2a900', icColor: '#8a5d00', strike: 'none' })));
+      .concat(EVENTS.map(e => ({ title: e.title, d: ICONS.school, note: e.when, bg: '#fff6dc', dot: '#f2a900', icColor: '#8a5d00', strike: 'none' })));
     const tl = { pers, now, choices, rest, noRest: rest.length === 0, nowAria: 'Atividade em destaque', listAria: 'Resto da ' + PER[per].toLowerCase() };
     const segs = Array.from({ length: meta }, (_, i) => i).map(i => ({ bg: i < count ? '#ffc93c' : (i < meta ? '#ffffff' : '#f3f1fa') }));
     const msg = got ? 'Estrela do dia garantida. Mandou bem.' : (falta === 1 ? 'Falta 1. Tá quase.' : 'De boa. ' + falta + ' missões e a estrela é sua.');
-    const NEWS = [{"t": "Sugestão aprovada", "s": "“Organizar a playlist da viagem” virou missão. Quem aprovou: Pai Carlos.", "when": "hoje", "k": "ok", "link": "IdeiasTeen.dc.html", "linkTxt": "Minhas ideias"}, {"t": "Missão confirmada", "s": "Organizar a mochila · +5 moedas e +10 XP.", "when": "hoje", "k": "ok"}, {"t": "Pedido recusado", "s": "Pizza no sábado. Recado: “Sábado a gente janta na vó. Que tal domingo?” As moedas voltaram.", "when": "hoje", "k": "volta", "link": "LojaTeen.dc.html", "linkTxt": "Loja"}, {"t": "Missão para revisar", "s": "Pai Carlos: “Faltou a foto da página 43.” Nada foi tirado.", "when": "ontem", "k": "rev"}, {"t": "Novo selo “Já sei fazer sozinho”", "s": "Organizar a mochila. Ela continua no seu dia e dá XP.", "when": "ontem", "k": "selo", "link": "ConquistasTeen.dc.html", "linkTxt": "Conquistas"}];
-    const NK = { selo: ['#5bb34a', '#f2faee', 'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.5 14L7 21l5-3 5 3-1.5-7'], ok: ['#5bb34a', '#f2faee', 'M5 12.5l4.5 4.5L19 7.5'], loja: ['#f2a900', '#fff6dc', 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2'], volta: ['#3d7ccf', '#eef5fd', 'M4 12a8 8 0 1 0 3-6.2M4 4v4h4'], rev: ['#e08a2e', '#ffeede', 'M12 8v5M12 16.5v.5M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'] };
+    const NEWS = [{"t": "Sugestão aprovada", "s": "“Organizar a playlist da viagem” virou missão. Quem aprovou: Pai Carlos.", "when": "hoje", "k": "ok", "link": "IdeiasTeen.dc.html", "linkTxt": "Minhas ideias"}, {"t": "Missão confirmada", "s": "Organizar a mochila · +5 moedas e +10 XP.", "when": "hoje", "k": "ok"}, {"t": "Pedido recusado", "s": "Pizza no sábado. Recado: “Sábado a gente janta na vó. Que tal domingo?” As moedas voltaram.", "when": "hoje", "k": "volta", "link": "LojaTeen.dc.html", "linkTxt": "Loja"}, {"t": "Missão para revisar", "s": "Pai Carlos: “Faltou a foto da página 43.” Nada foi tirado.", "when": "ontem", "k": "rev"}, {"t": "Novo selo “Já sei fazer sozinho”", "s": "Organizar a mochila. Ela continua no seu dia e dá XP.", "when": "ontem", "k": "selo", "link": "ConquistasTeen.dc.html", "linkTxt": "Conquistas"}, {"t": "Recado · Pai Carlos", "s": "“Mandou bem na matemática essa semana.”", "when": "hoje", "k": "recado"}, {"t": "Medalha nova: 7 estrelas.", "s": "Está em Conquistas.", "when": "ontem", "k": "selo", "link": "ConquistasTeen.dc.html", "linkTxt": "Conquistas"}];
+    const NK = { recado: ['#e0a000', '#fff6dc', 'M4 5h16v11H9l-5 4z'], selo: ['#5bb34a', '#f2faee', 'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.5 14L7 21l5-3 5 3-1.5-7'], ok: ['#5bb34a', '#f2faee', 'M5 12.5l4.5 4.5L19 7.5'], loja: ['#f2a900', '#fff6dc', 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2'], volta: ['#3d7ccf', '#eef5fd', 'M4 12a8 8 0 1 0 3-6.2M4 4v4h4'], rev: ['#e08a2e', '#ffeede', 'M12 8v5M12 16.5v.5M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'] };
     const newsSeen = !!st.newsSeen;
     const newsOpen = st.newsOpen ?? !!this.props.novidades;
     const nv = { news: NEWS.map(n => ({ ...n, dot: NK[n.k][0], bg: NK[n.k][1], d: NK[n.k][2], hasLink: !!n.link })), newsOpen, hasNews: !newsSeen, newsCount: NEWS.length,
@@ -463,7 +466,7 @@ class Component extends DCLogic {
     };
     const bossAria = 'Cogumelo do Depois, ' + (face.conv ? 'convencido' : face.preoc ? 'preocupado' : face.assust ? 'assustado' : 'tonto e derrotado');
     const bossLine = hp === 0 ? 'Cogumelo derrotado.' : 'Cogumelo do Depois';
-    const lean = { canOrder: per === 'noite' && !base.some((t, i) => t.per === 'noite' && done[i]), maisOpen: !!st.mais, openMais: () => this.setState({ mais: true }), closeMais: () => this.setState({ mais: false }), sugerirMais: () => this.setState({ mais: false, sheet: true, okMsg: false }) };
+    const lean = { canOrder: per === 'noite' && !base.some((t, i) => t.per === 'noite' && done[i]) && base.filter(t => t.per === 'noite').length >= 2, maisOpen: !!st.mais, openMais: () => this.setState({ mais: true }), closeMais: () => this.setState({ mais: false }), sugerirMais: () => this.setState({ mais: false, sheet: true, okMsg: false }) };
     return { ...nv, ...sug, ...bau, ...lean, pf, bossTag: defeated ? 'Chefe da semana' : 'Chefe · só missões de Ordem tiram vida', face, bossAria, poseIdle: !got, poseParty: got, hp, hpMax, hpPct: (hp / hpMax * 100) + '%', bossLine, ...tl, segs, msg, count, countShown: Math.min(count, meta), meta, starCount: 12 + (got ? 1 : 0) + bonus, starFill: got ? '#ffc93c' : '#ffffff', starStroke: got ? '#e0a816' : '#c9c4d6' };
   }
 }

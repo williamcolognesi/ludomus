@@ -8,6 +8,7 @@ import '../../domain/entidades/missao.dart';
 import '../textos_meu_dia.dart';
 import 'icone_missao.dart';
 import 'nota_da_missao.dart';
+import 'opcoes_da_escolha.dart';
 
 /// Moldura do destaque: a missão da vez ou o "tudo feito" do período.
 class _Destaque extends StatelessWidget {
@@ -36,6 +37,9 @@ class MissaoAtualCard extends StatelessWidget {
     required this.aoJaFiz,
     this.ajuda,
     this.ocupado = false,
+    this.trocando = false,
+    this.aoEscolher,
+    this.aoTrocar,
   });
 
   final Missao missao;
@@ -47,6 +51,11 @@ class MissaoAtualCard extends StatelessWidget {
   final VoidCallback aoComecar;
   final VoidCallback aoJaFiz;
   final bool ocupado;
+
+  /// Eu escolho: o jogador tocou em "Escolher outra" e as opções voltaram.
+  final bool trocando;
+  final ValueChanged<int>? aoEscolher;
+  final VoidCallback? aoTrocar;
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +72,42 @@ class MissaoAtualCard extends StatelessWidget {
           child: LmEtiqueta(texto: '+${missao.moedas}', tipo: LmEtiquetaTipo.moeda, icone: const LmMoeda(tamanho: 13)),
         ),
     ];
+
+    final etiquetas = [
+      if (missao.status == StatusMissao.devolvida)
+        Padding(
+          padding: const EdgeInsets.only(bottom: LmTokens.space1),
+          child: LmEtiqueta(texto: textos.paraRevisar, tipo: LmEtiquetaTipo.info),
+        ),
+      if (missao.soHoje)
+        Padding(
+          padding: const EdgeInsets.only(bottom: LmTokens.space1),
+          child: LmEtiqueta(texto: textos.soHoje, tipo: LmEtiquetaTipo.espera),
+        ),
+      if (missao.ficouDeAntes)
+        Padding(
+          padding: const EdgeInsets.only(bottom: LmTokens.space1),
+          child: LmEtiqueta(
+            texto: '${textos.quandoPuder}${missao.contaParaChefe ? ' · conta para o chefe' : ''}',
+            tipo: LmEtiquetaTipo.espera,
+          ),
+        )
+      else
+        Text(textos.agora(missao, periodo), style: t.labelMedium?.copyWith(color: c.primariaEscura)),
+    ];
+
+    final aoEscolher = this.aoEscolher;
+    if (aoEscolher != null && _mostraOpcoes(missao, trocando)) {
+      return _Destaque(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final e in etiquetas) Align(alignment: AlignmentDirectional.centerStart, child: e),
+            OpcoesDaEscolha(missao: missao, faixa: faixa, aoEscolher: aoEscolher, ocupado: ocupado),
+          ],
+        ),
+      );
+    }
 
     return _Destaque(
       child: Column(
@@ -94,32 +139,12 @@ class MissaoAtualCard extends StatelessWidget {
                           tipo: LmEtiquetaTipo.espera,
                         ),
                       ),
-                    if (missao.status == StatusMissao.devolvida)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: LmTokens.space1),
-                        child: LmEtiqueta(texto: textos.paraRevisar, tipo: LmEtiquetaTipo.info),
-                      ),
-                    if (missao.soHoje)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: LmTokens.space1),
-                        child: LmEtiqueta(texto: textos.soHoje, tipo: LmEtiquetaTipo.espera),
-                      ),
-                    if (missao.ficouDeAntes)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: LmTokens.space1),
-                        child: LmEtiqueta(
-                          texto: '${textos.quandoPuder}${missao.contaParaChefe ? ' · conta para o chefe' : ''}',
-                          tipo: LmEtiquetaTipo.espera,
-                        ),
-                      )
-                    else
-                      Text(
-                        'Agora · ${textos.periodo(periodo)}${missao.contaParaChefe ? ' · conta para o chefe' : ''}',
-                        style: t.labelMedium?.copyWith(color: c.primariaEscura),
-                      ),
+                    ...etiquetas,
                     Text(missao.titulo, style: t.titleMedium),
                     const SizedBox(height: LmTokens.spacePx2),
                     Text(textos.detalhes(missao), style: t.bodySmall),
+                    if (missao.podeTrocarEscolha && aoTrocar != null)
+                      _EscolherOutra(texto: textos.escolherOutra, aoTocar: ocupado ? null : aoTrocar),
                   ],
                 ),
               ),
@@ -160,6 +185,30 @@ class MissaoAtualCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// As opções aparecem antes da primeira escolha e quando o jogador quer trocar.
+bool _mostraOpcoes(Missao m, bool trocando) => m.pendente && (m.faltaEscolher || (trocando && m.podeTrocarEscolha));
+
+class _EscolherOutra extends StatelessWidget {
+  const _EscolherOutra({required this.texto, required this.aoTocar});
+
+  final String texto;
+  final VoidCallback? aoTocar;
+
+  @override
+  Widget build(BuildContext context) => TextButton(
+    onPressed: aoTocar,
+    style: TextButton.styleFrom(
+      minimumSize: const Size(LmTokens.a11yMinTouch, LmTokens.a11yMinTouch),
+      padding: EdgeInsets.zero,
+      foregroundColor: context.cores.primariaEscura,
+      textStyle: Theme.of(context).textTheme.labelLarge
+          ?.apply(fontSizeFactor: LmTokens.fontSizeMd / LmTokens.fontSizeBase)
+          .copyWith(fontWeight: LmTokens.weightBlack, decoration: TextDecoration.underline),
+    ),
+    child: Text(texto),
+  );
 }
 
 /// "Começar" e "Já fiz", ou o botão único das missões sem etapas.
@@ -246,6 +295,9 @@ class MissaoSemPressaCard extends StatelessWidget {
     required this.aoJaFiz,
     this.ajuda,
     this.ocupado = false,
+    this.trocando = false,
+    this.aoEscolher,
+    this.aoTrocar,
   });
 
   final Missao missao;
@@ -254,6 +306,11 @@ class MissaoSemPressaCard extends StatelessWidget {
   final VoidCallback aoComecar;
   final VoidCallback aoJaFiz;
   final bool ocupado;
+
+  /// Eu escolho: o jogador tocou em "Escolher outra" e as opções voltaram.
+  final bool trocando;
+  final ValueChanged<int>? aoEscolher;
+  final VoidCallback? aoTrocar;
 
   @override
   Widget build(BuildContext context) {
@@ -264,6 +321,26 @@ class MissaoSemPressaCard extends StatelessWidget {
     final apoio = t.bodyMedium
         ?.apply(fontSizeFactor: LmTokens.fontSizeMd / LmTokens.fontSizeBase)
         .copyWith(color: c.textoSuave);
+    final aoEscolher = this.aoEscolher;
+    if (aoEscolher != null && _mostraOpcoes(missao, trocando)) {
+      return LmCard(
+        larguraDaBorda: 1,
+        raio: LmTokens.radius3xl,
+        padding: const EdgeInsets.symmetric(horizontal: LmTokens.spacePx16, vertical: LmTokens.space7),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: LmTokens.space3,
+          children: [
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: LmEtiqueta(texto: textos.quandoPuder, tipo: LmEtiquetaTipo.espera),
+            ),
+            OpcoesDaEscolha(missao: missao, faixa: faixa, aoEscolher: aoEscolher, ocupado: ocupado),
+            Text(textos.semPressaTexto, style: apoio),
+          ],
+        ),
+      );
+    }
     return LmCard(
       larguraDaBorda: 1,
       raio: LmTokens.radius3xl,
@@ -310,6 +387,8 @@ class MissaoSemPressaCard extends StatelessWidget {
                       ),
                     ),
                     Text(textos.detalhesComRecompensa(missao), style: apoio),
+                    if (missao.podeTrocarEscolha && aoTrocar != null)
+                      _EscolherOutra(texto: textos.escolherOutra, aoTocar: ocupado ? null : aoTrocar),
                   ],
                 ),
               ),

@@ -136,7 +136,7 @@ void main() {
         (w) =>
             w is SvgPicture &&
             w.bytesLoader is SvgAssetLoader &&
-            (w.bytesLoader as SvgAssetLoader).assetName.contains('faisca_festa'),
+            (w.bytesLoader as SvgAssetLoader).assetName.contains('fofo/corpo_festa'),
       ),
       findsOneWidget,
     );

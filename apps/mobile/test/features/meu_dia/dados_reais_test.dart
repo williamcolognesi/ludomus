@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ludomus/core/heroi/visual_do_heroi.dart';
 import 'package:ludomus/core/erros/falha.dart';
 import 'package:ludomus/core/sessao/cofre.dart';
 import 'package:ludomus/core/sessao/faixa.dart';
@@ -32,12 +33,17 @@ Map<String, dynamic> _missaoJson([Map<String, dynamic> muda = const {}]) => {
   'recado': null,
   'dica': null,
   'pedido': null,
+  'opcoes': <String>[],
+  'escolha': null,
+  'opcoes_icones': <String>[],
   ...muda,
 };
 
 /// Igual à resposta de `meu_dia()` (supabase/tests/meu_dia.test.sql).
 Map<String, dynamic> _diaJson({List<Map<String, dynamic>>? missoes, int missoesDoChefe = 5, int vidaTotal = 4}) => {
   'jogador': {'id': 'lia', 'nome': 'Lia', 'versao': 'kid'},
+  'heroi': {'estilo': 'fofo', 'usando': <String>[]},
+  'agenda': <Map<String, dynamic>>[],
   'data': '2026-12-24',
   'estrelas': 3,
   'moedas': 40,
@@ -258,6 +264,101 @@ void main() {
     test('erro técnico não aparece para a criança', () {
       final f = falhaDoBanco(const PostgrestException(message: 'column x does not exist', code: '42703'));
       expect((f.chave, f.mensagem.contains('column')), ('erro_interno', false));
+    });
+  });
+
+  test('ícones de banho e roupa', () async {
+    expect((await ler({'icone': 'bath'})).icone, IconeMissao.banho);
+    expect((await ler({'icone': 'shirt'})).icone, IconeMissao.roupa);
+  });
+
+  test('o visual, os acessórios e a agenda vêm do banco', () async {
+    banco.respostas['meu_dia'] = () => {
+      ..._diaJson(),
+      'heroi': {
+        'estilo': 'radical',
+        'usando': ['bone', 'espada'],
+      },
+      'agenda': [
+        {
+          'id': 'a1',
+          'tipo': 'prova',
+          'titulo': 'Prova de Ciências',
+          'data': '2026-12-25',
+          'horario': '08:00:00',
+          'faltam_dias': 1,
+        },
+        {
+          'id': 'a2',
+          'tipo': 'entrega',
+          'titulo': 'Levar uma foto',
+          'data': '2026-12-29',
+          'horario': null,
+          'faltam_dias': 5,
+        },
+      ],
+    };
+    final dia = await repo.carregarDia('lia');
+    expect((dia.faixa, dia.heroi.visual), (Faixa.kid, VisualDoHeroi.radical), reason: 'o visual não depende da idade');
+    expect(dia.heroi.usando, ['bone', 'espada']);
+    expect(
+      [for (final a in dia.agenda) (a.titulo, a.horario, a.faltamDias)],
+      [('Prova de Ciências', '08:00', 1), ('Levar uma foto', null, 5)],
+    );
+  });
+
+  group('Mudar a ordem', () {
+    test('os períodos liberados vêm do banco', () async {
+      banco.respostas['meu_dia'] = () => {
+        ..._diaJson(
+          missoes: [
+            _missaoJson(const {'id': 'a'}),
+            _missaoJson(const {'id': 'b'}),
+          ],
+        ),
+        'pode_ordenar': ['noite', 'manha'],
+      };
+      expect((await repo.carregarDia('lia')).podeOrdenar, {Periodo.manha, Periodo.noite});
+    });
+
+    test('salvar manda o período e os ids na ordem, e recarrega o dia', () async {
+      await repo.mudarOrdem(jogadorId: 'lia', periodo: Periodo.noite, missoes: ['b', 'a']);
+      expect(banco.nomes, ['mudar_ordem', 'meu_dia']);
+      expect(banco.chamadas.first.$2, {
+        'p_periodo': 'noite',
+        'p_ocorrencias': ['b', 'a'],
+      });
+    });
+  });
+
+  group('Eu escolho', () {
+    const opcoes = ['Ler', 'Regar as plantas', 'Quebra-cabeça'];
+
+    test('as opções e a escolha vêm do banco', () async {
+      final sem = await ler({
+        'titulo': 'Eu escolho',
+        'icone': 'choice',
+        'opcoes': opcoes,
+        'opcoes_icones': ['book', 'plant', 'novo'],
+      });
+      expect([for (final o in sem.opcoes) o.titulo], opcoes);
+      expect([for (final o in sem.opcoes) o.icone], [IconeMissao.livro, IconeMissao.planta, IconeMissao.generico]);
+      expect((sem.icone, sem.faltaEscolher), (IconeMissao.escolha, true));
+      final com = await ler({'titulo': 'Ler', 'icone': 'book', 'opcoes': opcoes, 'escolha': 1});
+      expect((com.escolha, com.podeTrocarEscolha, com.icone), (1, true, IconeMissao.livro));
+    });
+
+    test('escolher avisa o banco e recarrega o dia', () async {
+      await repo.escolherOpcao(jogadorId: 'lia', missaoId: 'm1', opcao: 2);
+      expect(banco.nomes, ['escolher_opcao', 'meu_dia']);
+      expect(banco.chamadas.first.$2, {'p_ocorrencia_id': 'm1', 'p_opcao': 2});
+    });
+
+    test('já feita em outro celular: mostra o dia como está; outros erros aparecem', () async {
+      banco.respostas['escolher_opcao'] = () => throw const Falha('missao_nao_pendente', 'x');
+      expect((await repo.escolherOpcao(jogadorId: 'lia', missaoId: 'm1', opcao: 2)).jogadorNome, 'Lia');
+      banco.respostas['escolher_opcao'] = () => throw const Falha('escolha_invalida', 'x');
+      await expectLater(repo.escolherOpcao(jogadorId: 'lia', missaoId: 'm1', opcao: 2), _falha('escolha_invalida'));
     });
   });
 

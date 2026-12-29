@@ -49,6 +49,23 @@ class MeuDiaRepositorySupabase implements MeuDiaRepository {
   }
 
   @override
+  Future<Dia> escolherOpcao({required String jogadorId, required String missaoId, required int opcao}) async {
+    try {
+      await _chamar('escolher_opcao', {'p_ocorrencia_id': missaoId, 'p_opcao': opcao});
+    } on Falha catch (f) {
+      // Já foi feita (em outro celular, por exemplo): mostra o dia como está.
+      if (f.chave != 'missao_nao_pendente') rethrow;
+    }
+    return carregarDia(jogadorId);
+  }
+
+  @override
+  Future<Dia> mudarOrdem({required String jogadorId, required Periodo periodo, required List<String> missoes}) async {
+    await _chamar('mudar_ordem', {'p_periodo': periodo.name, 'p_ocorrencias': missoes});
+    return carregarDia(jogadorId);
+  }
+
+  @override
   Future<void> marcarChefeVisto(String chefeId) => _chamar('marcar_chefe_visto', {'p_chefe_semana_id': chefeId});
 
   @override

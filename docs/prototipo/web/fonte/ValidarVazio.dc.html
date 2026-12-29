@@ -66,14 +66,15 @@ class Component extends DCLogic {
       { id: 't2', kid: 'Lia', task: 'Ler um livrinho por 15 min', kind: 'audio', skill: 'Estudos', xp: 20, coins: 15, when: 'hoje, 09:58', proof: '' },
       { id: 't3', kid: 'Theo', task: 'Ler 10 páginas', kind: 'texto', skill: 'Intelecto', xp: 15, coins: 10, when: 'hoje, 09:40', proof: 'O garoto descobre que o mapa era do avô dele e decide ir atrás do tesouro.' },
       { id: 't4', kid: 'Theo', task: 'Estudar matemática 30 min', kind: 'foto', skill: 'Intelecto', xp: 25, coins: 20, when: 'seg passada, 08:30', expired: true, proof: '' },
-      { id: 't5', kid: 'Theo', task: 'Caminhada de 20 min', kind: 'marcar', skill: 'Vigor', xp: 20, coins: 10, when: 'hoje, 07:50', proof: '', by: 'Carlos', byAt: '10:20' }
+      { id: 't5', kid: 'Theo', task: 'Caminhada de 20 min', kind: 'marcar', skill: 'Vigor', xp: 20, coins: 10, when: 'hoje, 07:50', proof: '', by: 'Carlos', byAt: '10:20', byNote: 'Arrasou na caminhada!' }
     ];
     const QUICK = ['Quase lá! Falta só um pedacinho.', 'Tenta de novo com mais calma?', 'Manda outra foto, essa ficou escura.'];
     const ex = !!this.props.exemploRecado;
     const st0 = this.state || {};
     const st = ex && !st0.touched ? { status: { t1: 'ok' }, praiseOpen: 't1', praiseNote: 'Vi que você arrumou a cama sozinha, mesmo com a parte difícil!', histOpen: true, ...st0 } : st0;
     const PRAISE = ['Mandou muito bem!', 'Que orgulho de você!', 'Valeu pelo capricho!'];
-    const praise = st.praise || {};
+    const praise0 = st.praise || {};
+    const praise = new Proxy(praise0, { get: (o, k) => o[k] || (TASKS.find(x => x.id === k) || {}).byNote });
     const praiseOpen = st.praiseOpen || '';
     const praiseNote = st.praiseNote ?? '';
     const tab = st.tab || (this.props.recusarPedido ? 'loja' : 'tarefas');
@@ -147,7 +148,7 @@ class Component extends DCLogic {
       toggleAll: () => { const all = selectable.length > 0 && selIds.length === selectable.length; const n = {}; if (!all) selectable.forEach(id => { n[id] = true; }); this.setState({ sel: n }); },
       approveSel: () => { if (!selIds.length) return; const ns = { ...status }; selIds.forEach(id => { ns[id] = 'ok'; }); this.setState({ status: ns, sel: {}, bulkMsg: '', last: '', lastBatch: selIds, toast: selIds.length + (selIds.length === 1 ? ' missão aprovada' : ' missões aprovadas') + selWho(selIds, TASKS) + '.' }); },
       bulkMsg: st.bulkMsg || '', hasBulkMsg: !!st.bulkMsg, onNote: (e) => this.setState({ note: e.target.value }),
-      praiseNote, onPraise: (e) => this.setState({ praiseNote: e.target.value }), praiseCant: (praiseNote || '').trim().length < 2, praiseBg: (praiseNote || '').trim().length < 2 ? '#c9c4d6' : '#6a52c4',
+      praiseNote, onPraise: (e) => this.setState({ praiseNote: e.target.value }), praiseCant: (praiseNote || '').trim().length < 2 || (praiseNote || '').trim().length > 280, praiseBg: (praiseNote || '').trim().length < 2 ? '#c9c4d6' : '#6a52c4',
       showTasks: tab === 'tarefas', showShop: tab === 'loja', showSug: tab === 'sugestoes',
       allDone: pending === 0,
       shopOpen: shopState === 'aguardando' || shopState === 'recusar', shopIdle: shopState === 'aguardando', shopRefusing: shopState === 'recusar', shopEmpty: shopState === 'entregue' || shopState === 'recusado',

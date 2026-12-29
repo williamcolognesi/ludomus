@@ -1,3 +1,4 @@
+import '../../../core/heroi/visual_do_heroi.dart';
 import '../../../core/sessao/faixa.dart';
 import '../domain/entidades/dia.dart';
 import '../domain/entidades/missao.dart';
@@ -7,6 +8,7 @@ Dia diaDeJson(Map<String, dynamic> j) {
   final jogador = j['jogador'] as Map<String, dynamic>;
   final estrela = j['estrela'] as Map<String, dynamic>;
   final nivel = j['nivel'] as Map<String, dynamic>;
+  final heroi = j['heroi'] as Map<String, dynamic>;
   return Dia(
     jogadorId: jogador['id'] as String,
     jogadorNome: jogador['nome'] as String,
@@ -37,6 +39,21 @@ Dia diaDeJson(Map<String, dynamic> j) {
       ),
       _ => null,
     },
+    heroi: Heroi(
+      visual: VisualDoHeroi.values.byName(heroi['estilo'] as String),
+      usando: (heroi['usando'] as List<dynamic>).cast<String>(),
+    ),
+    agenda: [
+      for (final a in (j['agenda'] as List<dynamic>).cast<Map<String, dynamic>>())
+        ItemDaAgenda(
+          id: a['id'] as String,
+          titulo: a['titulo'] as String,
+          faltamDias: a['faltam_dias'] as int,
+          // O banco manda "08:00:00".
+          horario: (a['horario'] as String?)?.substring(0, 5),
+        ),
+    ],
+    podeOrdenar: {for (final p in j['pode_ordenar'] as List<dynamic>? ?? const []) Periodo.values.byName(p as String)},
     missoes: [for (final m in j['missoes'] as List<dynamic>) _missao(m as Map<String, dynamic>)],
   );
 }
@@ -69,7 +86,14 @@ Missao _missao(Map<String, dynamic> j) => Missao(
   recado: _recado(j['recado']),
   dica: _recado(j['dica']),
   pedido: j['pedido'] as String?,
+  opcoes: _opcoes(j['opcoes'] as List<dynamic>, j['opcoes_icones'] as List<dynamic>? ?? const []),
+  escolha: j['escolha'] as int?,
 );
+
+List<OpcaoDeMissao> _opcoes(List<dynamic> titulos, List<dynamic> icones) => [
+  for (final (i, titulo) in titulos.indexed)
+    OpcaoDeMissao(titulo as String, _icones[icones.elementAtOrNull(i)] ?? IconeMissao.generico),
+];
 
 Recado? _recado(Object? j) => switch (j) {
   {'texto': final String texto, 'de': final de} => Recado(texto: texto, de: de as String?),
@@ -89,4 +113,7 @@ const _icones = {
   'bike': IconeMissao.bicicleta,
   'gym': IconeMissao.treino,
   'puzzle': IconeMissao.quebraCabeca,
+  'bath': IconeMissao.banho,
+  'shirt': IconeMissao.roupa,
+  'choice': IconeMissao.escolha,
 };

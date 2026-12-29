@@ -37,6 +37,9 @@ class ConcluirMissao {
   static const limiteDaFrase = 140;
 
   Future<Dia> call({required String jogadorId, required Missao missao, String? frase, Uint8List? arquivo}) async {
+    if (missao.faltaEscolher) {
+      throw const Falha('escolha_obrigatoria', 'Escolha primeiro qual das 3 você quer fazer.');
+    }
     final texto = frase?.trim() ?? '';
     if (missao.prova == Prova.frase && texto.isEmpty) {
       throw const Falha('frase_obrigatoria', 'Escreva uma frase contando o que você fez.');
@@ -55,6 +58,30 @@ class ConcluirMissao {
       frase: missao.prova == Prova.frase ? texto : null,
       arquivo: comArquivo ? arquivo : null,
     );
+  }
+}
+
+class EscolherOpcao {
+  const EscolherOpcao(this._repo);
+  final MeuDiaRepository _repo;
+
+  Future<Dia> call({required String jogadorId, required Missao missao, required int opcao}) async {
+    if (opcao < 1 || opcao > missao.opcoes.length) {
+      throw const Falha('escolha_invalida', 'Escolha uma das 3 opções.');
+    }
+    return _repo.escolherOpcao(jogadorId: jogadorId, missaoId: missao.id, opcao: opcao);
+  }
+}
+
+class MudarOrdem {
+  const MudarOrdem(this._repo);
+  final MeuDiaRepository _repo;
+
+  Future<Dia> call({required String jogadorId, required Periodo periodo, required List<String> missoes}) async {
+    if (missoes.length < 2 || missoes.toSet().length != missoes.length) {
+      throw const Falha('ordem_invalida', 'Para mudar a ordem, precisa de 2 missões ou mais.');
+    }
+    return _repo.mudarOrdem(jogadorId: jogadorId, periodo: periodo, missoes: missoes);
   }
 }
 

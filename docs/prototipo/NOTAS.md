@@ -84,7 +84,7 @@ Aparelhos e acesso
 • A conta pode ter várias guildas; o aparelho tem uma só (escolhida na configuração ou trazida pelo QR code).
 • Jogador entra com senha de figuras (até 10) ou PIN de 4 números (11+), só num aparelho conectado.
 • Área do Guardião: o botão fica no mesmo lugar em todo celular, inclusive no do jogador. Abre com o PIN de 6 números do Guardião, que é da conta (criado uma vez, vale em qualquer celular da guilda). Mostra só a guilda do aparelho; só Guardiões dessa guilda entram.
-• Tipos de celular: “Só meu” (notificações dos Guardiões e biometria), “Também das crianças” (sem notificações nem biometria), do jogador (sem notificações; a área só troca o jogador ou desconecta — validar e alertas ficam no celular do Guardião ou na web).
+• Tipos de celular: “Só meu” (com biometria), “Também das crianças” (só PIN), do jogador (a área só troca o jogador ou desconecta — validar e alertas ficam no celular do Guardião ou na web).
 • Área do Guardião no app espelha o Validar: aba Confirmar com missões (Ver abre foto, Aprovar ou Devolver com recado) e pedidos da loja (Entregue ou Recusar com recado); resolvidos saem da fila com aviso “Desfazer” por 5 segundos; o histórico do que já foi validado fica só na web. Aba Alertas com “Precisa de você” e “Para saber”. Sugestões de missão, alertas anteriores e histórico ficam na web.
 • Sair: Fechar (tranca a área), Sair da minha conta neste celular, Desconectar da guilda. QR vale 10 minutos; QR de outra guilda pede o PIN de um Guardião da guilda atual.
 • Sem internet: a missão fica guardada e vai sozinha; falha no envio não perde nada.
@@ -103,6 +103,8 @@ Nomes no app: Meu dia, Herói, Loja, Conquistas, Meu diário, Minhas ideias, Com
 • Autonomia: só para missão que se repete, vale para todos os jogadores dela e de hoje em diante (o já enviado mantém as moedas). No Meu dia mostra o XP no lugar das moedas. Desfazer volta a dar moedas e tira só o selo, sem aviso.
 • Quase lá: das últimas 14 vezes que a missão veio, quantas foram feitas no dia sem ajuda; aparece a partir de 10.
 • Medalhas: 8, ganhas uma vez e guardadas para sempre; contam só missões confirmadas.
+• Mudar a ordem: com 2 ou mais missões por fazer no período (o Eu escolho conta; missão de uma vez só que ficou de antes, “Quando puder”, não conta e fica por último). Se o período começar ou o Guardião desligar com a tela aberta: “Agora não dá para mudar a ordem…” e “Voltar para o Meu dia”. Setas de 44 × 44; número 1 na cor de ação. Exemplo da noite: Lia (Tomar banho, Guardar os brinquedos, Vestir o pijama) e Theo (Tomar banho, Ler 10 páginas, Separar a roupa de amanhã); ícones banho e roupa no seletor do painel.
+• Agenda no Meu dia: no fim da lista em todos os períodos, no dia livre e no dia sem pressa; título sem “Escola:”; data “hoje”, “amanhã” ou “em N dias” (hora só hoje e amanhã). Herói com os itens em uso; sem óculos, o Brasa comemora com uma piscadinha.
 
 ## web
 
@@ -116,7 +118,7 @@ Entrada: Boas-vindas → Criar conta (aceite LGPD, código no e-mail) → Sua gu
 Principais regras do painel
 • Jogador: só nome e faixa de idade; consentimento do responsável legal ao cadastrar; conectar aparelho por QR code ou código.
 • Validar: a fila mostra só o que espera; aprovado ou devolvido sai da fila e vai para “Validadas hoje” (fechado), com Elogiar. O “Desfazer” fica só 5 segundos no aviso; depois, a aprovação é definitiva. Em lote; aprovação dupla conta uma vez; missão esperando há mais de 7 dias mostra “A prova expirou” (ainda dá para aprovar ou devolver).
-• Alertas: “Precisa de você” (ajuda sem resposta, Quero conversar), “Para saber” (escola, pedido cancelado; somem ao marcar lido ou quando a data passa) e “Anteriores” fechado, últimos 7 dias. Missões e pedidos esperando não viram alerta: ficam no Validar e na Visão geral. Sem “Resumo de hoje” nem “Como receber” (pedido de ajuda sempre avisa; notificação depende do celular “Só meu”).
+• Alertas: “Precisa de você” (ajuda sem resposta, Quero conversar), “Para saber” (escola, pedido cancelado; somem ao marcar lido ou quando a data passa) e “Anteriores” fechado, últimos 7 dias. No topo, “Esperando você”: o mesmo resumo da Visão geral (ajuda, missões, loja, sugestões), também na Área do Guardião do celular. Missões e pedidos esperando não viram alerta: ficam no Validar. Sem notificação push nesta versão (é opcional no hackathon); tudo fica na central, em tempo real.
 • Agenda escolar: próximos dias com Editar e Remover; “Já passaram” (fechado, últimos 30 dias) com “Usar de novo”. Mudar a data de uma prova move as missões de estudo.
 • Visão geral: cartão do chefe com vida (3 a 10), derrotado ou semana de descanso.
 • Missões: tela focada no cadastro; essencial à vista, resto em Mais opções. Editar vale daqui para frente.

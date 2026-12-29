@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/erros/falha.dart';
+import '../../../../core/router/rotas.dart';
 import '../../../../core/sessao/sessao_jogador.dart';
 import '../../../../core/tempo/fuso.dart';
 import '../../../../core/ui/components/componentes.dart';
@@ -18,6 +20,7 @@ import '../widgets/chefe_card.dart';
 import '../widgets/estado_especial_card.dart';
 import '../widgets/heroi_card.dart';
 import '../widgets/missao_atual_card.dart';
+import '../widgets/mudar_ordem_link.dart';
 import '../rascunho_da_prova.dart';
 import '../widgets/envio_falhou.dart';
 import '../widgets/periodos_tabs.dart';
@@ -37,7 +40,11 @@ class MeuDiaPage extends ConsumerStatefulWidget {
 class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
   bool _ocupado = false;
 
-  final _rascunhos = <String, RascunhoDaProva>{};
+  /// Eu escolho: a missão em que o jogador tocou em "Escolher outra".
+  String? _trocandoEscolha;
+
+  /// Um por missão e, no Eu escolho, por opção: a foto de uma nunca vai na outra.
+  final _rascunhos = <(String, int?), RascunhoDaProva>{};
   late final AppLifecycleListener _ciclo;
 
   @override
@@ -100,12 +107,18 @@ class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
     }
   }
 
+  Future<void> _escolher(Missao m, int opcao) async {
+    // Tocar na que já estava escolhida só fecha as opções.
+    final deuCerto = m.escolha == opcao || await _executar(() => ref.read(meuDiaProvider.notifier).escolher(m, opcao));
+    if (deuCerto && mounted) setState(() => _trocandoEscolha = null);
+  }
+
   Future<void> _jaFiz(Dia dia, Missao m) async {
     if (m.prova == Prova.nenhuma) {
       await _executar(() => ref.read(meuDiaProvider.notifier).concluir(m));
       return;
     }
-    final rascunho = _rascunhos[m.id] ??= RascunhoDaProva();
+    final rascunho = _rascunhos[(m.id, m.escolha)] ??= RascunhoDaProva();
     if (m.prova == Prova.frase) {
       final frase = await pedirFrase(context, missao: m, faixa: dia.faixa, rascunho: rascunho.frase);
       if (frase == null || !mounted) return;
@@ -231,6 +244,10 @@ class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
   List<Widget> _areaDasMissoes(Dia dia) {
     final textos = TextosMeuDia(dia.faixa);
 
+    final agenda = [
+      if (dia.agenda.isNotEmpty) ...[const SizedBox(height: LmTokens.space5), AgendaDaEscola(agenda: dia.agenda)],
+    ];
+
     if (dia.missoes.isEmpty) {
       return [
         EstadoEspecialCard(
@@ -240,6 +257,7 @@ class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
           acao: 'Sugerir uma missão',
           aoAgir: () => _emBreve('Sugerir missão'),
         ),
+        ...agenda,
       ];
     }
 
@@ -254,8 +272,12 @@ class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
             ocupado: _ocupado,
             aoComecar: () => _comecar(dia, m),
             aoJaFiz: () => _jaFiz(dia, m),
+            trocando: _trocandoEscolha == m.id,
+            aoEscolher: (opcao) => _escolher(m, opcao),
+            aoTrocar: () => setState(() => _trocandoEscolha = m.id),
           ),
         ],
+        ...agenda,
       ];
     }
 
@@ -302,11 +324,21 @@ class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
           ocupado: _ocupado,
           aoComecar: () => _comecar(dia, atual),
           aoJaFiz: () => _jaFiz(dia, atual),
+          trocando: _trocandoEscolha == atual.id,
+          aoEscolher: (opcao) => _escolher(atual, opcao),
+          aoTrocar: () => setState(() => _trocandoEscolha = atual.id),
         ),
-      if (resto.isNotEmpty) ...[
+      if (dia.podeMudarOrdem(periodo)) ...[
+        const SizedBox(height: LmTokens.space4),
+        MudarOrdemLink(
+          texto: textos.mudarOrdem(periodo),
+          aoTocar: _ocupado ? null : () => context.go(Rotas.ordem(periodo.name)),
+        ),
+      ],
+      if (resto.isNotEmpty || dia.agenda.isNotEmpty) ...[
         const SizedBox(height: LmTokens.space5),
         // A chave fecha a lista ao trocar de aba.
-        RestoDoPeriodo(key: ValueKey(periodo), missoes: resto, periodo: periodo, faixa: dia.faixa),
+        RestoDoPeriodo(key: ValueKey(periodo), missoes: resto, agenda: dia.agenda, periodo: periodo, faixa: dia.faixa),
       ],
     ];
   }

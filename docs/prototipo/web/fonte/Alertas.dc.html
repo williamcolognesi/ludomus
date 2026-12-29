@@ -51,9 +51,17 @@ a{color:#5a44b8}a:hover{color:#43328f}
 <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 32px 40px">
 <div style="max-width: 1200px; margin: 0 auto">
 <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
-<div><h1 style="margin: 0; font-size: 30px; font-weight: 900">Alertas</h1><p style="margin: 2px 0 0; font-size: 15px; font-weight: 600; color: #66627a">O que precisa de você e os avisos da guilda. Missões e pedidos da loja esperando ficam no Validar.</p></div>
+<div><h1 style="margin: 0; font-size: 30px; font-weight: 900">Alertas</h1><p style="margin: 2px 0 0; font-size: 15px; font-weight: 600; color: #66627a">O que está esperando, o que precisa de você e os avisos da guilda.</p></div>
 <button onClick="{{readAll}}" style="height: 42px; padding: 0 16px; border-radius: 999px; border: 1px solid #e7e4f0; background: #fff; color: #22202e; font: inherit; font-size: 14px; font-weight: 900; cursor: pointer">Marcar tudo como lido</button>
 </div>
+<section aria-labelledby="al-sum" style="margin-top: 18px; background: #ece8fb; border-radius: 24px; padding: 16px 18px">
+<h2 id="al-sum" style="margin: 0 0 10px; font-size: 17px; font-weight: 900">Esperando você</h2>
+<sc-if value="{{noSummary}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; font-weight: 800; color: #2c5a21">Nada esperando agora.</p></sc-if>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px">
+<sc-for list="{{summary}}" as="x" hint-placeholder-count="4"><a href="{{x.href}}" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: #fff; border: 1px solid #e7e4f0; text-decoration: none; color: #22202e"><span style="width: 36px; height: 36px; flex: none; border-radius: 12px; background: {{x.bg}}; color: {{x.fg}}; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{x.d}}"/></svg></span><span style="flex: 1; min-width: 0; font-size: 14px; font-weight: 900">{{x.t}}</span><span style="font-size: 13px; font-weight: 900; color: #5a44b8">{{x.cta}} ›</span></a></sc-for>
+</div>
+<p style="margin: 10px 0 0; font-size: 12px; font-weight: 700; color: #4d4866">O mesmo resumo da Visão geral. Missões, pedidos da loja e sugestões se resolvem no Validar e não entram na lista abaixo.</p>
+</section>
 <div style="display: flex; flex-direction: column; gap: 20px; margin-top: 20px">
 <section aria-label="Lista de alertas" style="min-width: 0">
 <div role="group" aria-label="Filtrar alertas" style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{filters}}" as="o" hint-placeholder-count="5"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid {{o.border}}; background: {{o.bg}}; color: {{o.color}}; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer">{{o.label}}</button></sc-for></div>
@@ -126,7 +134,7 @@ a{color:#5a44b8}a:hover{color:#43328f}
 <aside style="display: flex; flex-direction: column; gap: 14px">
 <section style="background: #fff; border: 1px solid #e7e4f0; border-radius: 22px; padding: 18px 20px; font-size: 13px; font-weight: 700; color: #4d4866; line-height: 1.5">
 <h2 style="margin: 0 0 6px; font-size: 17px; font-weight: 900; color: #22202e">Pedido de ajuda</h2>
-Quando um jogador pede ajuda, todos os Guardiões veem aqui e no app, com notificação no celular marcado como “Só meu”. Quem responder primeiro aparece para os outros, e o jogador recebe a resposta no app. O pedido fica em “Precisa de você” até alguém responder ou marcar como resolvido, mesmo depois de 7 dias; o recado de voz é apagado depois de 7 dias sem resposta. “Lido” vale só para você; “resolvido” vale para todos. Pedir ajuda nunca desconta pontos.
+Quando um jogador pede ajuda, todos os Guardiões veem aqui e no app, atualizado na hora com o painel ou o app abertos. Quem responder primeiro aparece para os outros, e o jogador recebe a resposta no app. O pedido fica em “Precisa de você” até alguém responder ou marcar como resolvido, mesmo depois de 7 dias; o recado de voz é apagado depois de 7 dias sem resposta. “Lido” vale só para você; “resolvido” vale para todos. Pedir ajuda nunca desconta pontos.
 </section>
 </aside>
 </div>
@@ -140,10 +148,10 @@ class Component extends DCLogic {
     const st = this.state || {};
     const D = { hand: 'M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10V4.5a1.5 1.5 0 0 1 3 0V11M14 10.5V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7-3 0-4.5-1.5-6-4l-1.6-2.8a1.5 1.5 0 0 1 2.6-1.5L8 13', check: 'M5 12.5l4.5 4.5L19 7.5', school: 'M3 9l9-5 9 5-9 5zM7 11v5c3 2 7 2 10 0v-5', bag: 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2', cal: 'M4 5h16v15H4zM8 3v4M16 3v4M4 10h16' };
     const A0 = [
-      { id: 'h1', act: true, kind: 'ajuda', d: D.hand, bg: '#fde8e6', fg: '#a12f2a', title: 'Lia pediu ajuda em Arrumar a cama', body: 'Etapa 2, “Arrume o travesseiro”: “Não sei fazer essa parte”.', when: 'hoje, 10:05 · no celular da guilda', help: true, voice: 'Ouvir recado da Lia', tag: 'Já terminou a missão' },
+      { id: 'h1', act: true, kind: 'ajuda', d: D.hand, bg: '#fde8e6', fg: '#a12f2a', title: 'Lia pediu ajuda em Arrumar a cama', body: 'Etapa 2, “Arrume o travesseiro”: “Não sei fazer essa parte”.', when: 'hoje, 10:05 · no celular da guilda', help: true, voice: 'Ouvir recado de Lia', tag: 'Já terminou a missão' },
       { id: 'h2', act: true, kind: 'ajuda', d: D.hand, bg: '#fde8e6', fg: '#a12f2a', title: 'Theo pediu ajuda em Organizar a mochila', body: 'Etapa 3, “Confira o horário de amanhã”: mandou um recado de voz.', when: 'quinta passada, 18:40 · há 8 dias', help: true, voiceGone: true },
       { id: 'k1', act: true, kind: 'combinado', d: 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5', bg: '#dff4f1', fg: '#1f6b65', title: 'Theo quer conversar sobre um combinado', body: '“Celular só depois da lição”. Ele tocou em Quero conversar no app. Boa hora para combinar junto, sem pressa.', when: 'hoje, 09:30', href: 'Combinados.dc.html', cta: 'Ver combinado' },
-      { id: 'c1', kind: 'conf', d: D.check, bg: '#ece8fb', fg: '#5a44b8', title: '4 missões esperando você', body: '2 da Lia e 2 do Theo. O número muda conforme vocês confirmam, e o aviso some quando não sobrar nenhuma ou quando o dia acabar.', when: 'lembrete de sexta, 07:00', href: 'Validar.dc.html', cta: 'Validar' },
+      { id: 'c1', kind: 'conf', d: D.check, bg: '#ece8fb', fg: '#5a44b8', title: '4 missões esperando você', body: '2 de Lia e 2 de Theo. O número muda conforme vocês confirmam, e o aviso some quando não sobrar nenhuma ou quando o dia acabar.', when: 'lembrete de sexta, 07:00', href: 'Validar.dc.html', cta: 'Validar' },
       { id: 's1', kind: 'escola', d: D.school, bg: '#fff1c2', fg: '#6b4a00', title: 'Amanhã: Levar uma foto da família', body: 'Entrega de Lia. Já aparece no Meu dia.', when: 'aviso de 1 dia antes', href: 'Agenda.dc.html', cta: 'Agenda' },
       { id: 's2', kind: 'escola', d: D.school, bg: '#fff1c2', fg: '#6b4a00', title: 'Quinta: Prova de Ciências', body: 'Prova de Theo. A missão “Estudar: Prova de Ciências” entra amanhã e quarta, à tarde.', when: 'aviso de 2 dias antes', href: 'Agenda.dc.html', cta: 'Agenda' },
       { id: 'l1', auto: true, kind: 'loja', d: D.bag, bg: '#ffeede', fg: '#a24f12', title: 'Lia trocou 120 moedas', body: 'Sorvete no fim de semana. Falta entregar ou recusar.', when: 'hoje, 11:05', href: 'Validar.dc.html', cta: 'Ver pedido' },
@@ -173,19 +181,20 @@ class Component extends DCLogic {
     const F = [['todos', 'Todos'], ['ajuda', 'Pedidos de ajuda'], ['escola', 'Escola'], ['loja', 'Loja'], ['combinado', 'Combinados']];
     const filters = F.map(([id, l]) => ({ label: l, on: flt === id, bg: flt === id ? '#22202e' : '#fff', color: flt === id ? '#fff' : '#22202e', border: flt === id ? '#22202e' : '#e7e4f0', pick: () => this.setState({ flt: id }) }));
     const helpOpen = reply.h1 ? 0 : 1;
+    const nHelp = need.filter(a => a.help).length;
     const summary = [
-      { n: helpOpen, t: 'pedido de ajuda', d: D.hand, bg: '#fde8e6', fg: '#a12f2a', href: '#' },
-      { n: 4, t: 'aguardando confirmação', d: D.check, bg: '#ece8fb', fg: '#5a44b8', href: 'Validar.dc.html' },
-      { n: 1, t: 'pedido da loja', d: D.bag, bg: '#ffeede', fg: '#a24f12', href: 'Validar.dc.html' },
-      { n: 2, t: 'da escola esta semana', d: D.school, bg: '#fff1c2', fg: '#6b4a00', href: 'Agenda.dc.html' }
-    ];
-    const pr = st.pr || { help: true, daily: true, push: false };
+      { n: nHelp, t: nHelp === 1 ? '1 pedido de ajuda' : nHelp + ' pedidos de ajuda', d: D.hand, bg: '#fde8e6', fg: '#a12f2a', href: '#al-n', cta: 'Responder' },
+      { n: 4, t: '4 missões para validar', d: D.check, bg: '#ece8fb', fg: '#5a44b8', href: 'Validar.dc.html', cta: 'Validar' },
+      { n: 1, t: '1 pedido da loja', d: D.bag, bg: '#ffeede', fg: '#a24f12', href: 'Validar.dc.html', cta: 'Ver' },
+      { n: 1, t: '1 sugestão de missão', d: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z', bg: '#e8f5e1', fg: '#2c5a21', href: 'Validar.dc.html', cta: 'Ver' }
+    ].filter(x => x.n > 0);
+    const pr = st.pr || { help: true, daily: true };
     const sw = (key, id, label, desc) => { const on = !!pr[key]; return { id, label, desc, on, track: on ? '#6a52c4' : '#c9c4d6', side: on ? 'flex-end' : 'flex-start', toggle: () => this.setState({ pr: { ...pr, [key]: !on } }) }; };
     const grpVals = { need, info, prev, nNeed: need.length, nInfo: info.length, nPrev: prev.length, noNeed: need.length === 0, noInfo: info.length === 0, emptyX: false, prevOpen, prevLabel: prevOpen ? 'Fechar' : 'Ver', togglePrev: () => this.setState({ prevOpen: !prevOpen }) };
     return { ...grpVals,
-      summary, filters, alerts, empty: alerts.length === 0,
+      summary, noSummary: summary.length === 0, filters, alerts, empty: alerts.length === 0,
       readAll: () => { const r = {}; const dn = { ...done }; A0.forEach(a => { r[a.id] = true; if (!a.act && !a.help) dn[a.id] = true; }); this.setState({ done: dn, read: r }); },
-      prefs: [sw('help', 'p-h', 'Pedidos de ajuda na hora', 'Aparece no topo assim que o jogador pede.'), sw('daily', 'p-d', 'Resumo do dia às 19h', 'Pendências, escola de amanhã e trocas.'), sw('push', 'p-p', 'Notificação no celular', 'Só nos celulares “Só meu”. Pede permissão do aparelho.')]
+      prefs: [sw('help', 'p-h', 'Pedidos de ajuda na hora', 'Aparece no topo assim que o jogador pede.'), sw('daily', 'p-d', 'Resumo do dia às 19h', 'Pendências, escola de amanhã e trocas.')]
     };
   }
 }

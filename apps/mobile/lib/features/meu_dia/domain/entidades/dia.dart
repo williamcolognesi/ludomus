@@ -1,3 +1,4 @@
+import '../../../../core/heroi/visual_do_heroi.dart';
 import '../../../../core/sessao/faixa.dart';
 import 'missao.dart';
 
@@ -22,6 +23,30 @@ class NivelDoHeroi {
   final String titulo;
   final int xp;
   final int xpDoProximo;
+}
+
+/// Como o herói está hoje: o visual que o jogador escolheu e os acessórios em uso.
+class Heroi {
+  const Heroi({required this.visual, this.usando = const []});
+
+  final VisualDoHeroi visual;
+
+  /// Códigos dos itens, como no banco.
+  final List<String> usando;
+}
+
+/// Prova, entrega ou evento da escola nos próximos 7 dias.
+class ItemDaAgenda {
+  const ItemDaAgenda({required this.id, required this.titulo, required this.faltamDias, this.horario});
+
+  final String id;
+  final String titulo;
+
+  /// 0 é hoje.
+  final int faltamDias;
+
+  /// "08:00". Nulo quando o Guardião não disse a hora.
+  final String? horario;
 }
 
 /// Cara do chefe, conforme a vida que resta.
@@ -97,7 +122,13 @@ class Dia {
     this.nivel,
     this.chefe,
     this.ajuda,
-  });
+    this.podeOrdenar = const {},
+    this.agenda = const [],
+    Heroi? heroi,
+  }) : heroi = heroi ?? (faixa == Faixa.kid ? _faisca : _brasa);
+
+  static const _faisca = Heroi(visual: VisualDoHeroi.fofo);
+  static const _brasa = Heroi(visual: VisualDoHeroi.radical);
 
   final String jogadorId;
   final String jogadorNome;
@@ -119,6 +150,15 @@ class Dia {
   /// `null` = semana de descanso, sem chefe.
   final Chefe? chefe;
   final PedidoDeAjuda? ajuda;
+
+  /// Períodos em que o Guardião deixa o jogador escolher a ordem e que ainda não começaram.
+  final Set<Periodo> podeOrdenar;
+
+  /// O que vem da escola nos próximos 7 dias, do mais perto para o mais longe.
+  final List<ItemDaAgenda> agenda;
+
+  /// Sem dizer nada, o da faixa, sem acessórios.
+  final Heroi heroi;
 
   EstadoDoDia get estado {
     if (ajuda != null) return EstadoDoDia.esperandoAjuda;
@@ -146,6 +186,15 @@ class Dia {
     return [...doPeriodo.where((m) => !m.ficouDeAntes), ...doPeriodo.where((m) => m.ficouDeAntes)];
   }
 
+  /// As que o jogador pode pôr em ordem. As que ficaram de antes são sem pressa e continuam por último.
+  List<Missao> paraOrdenar(Periodo p) => [
+    for (final m in missoes)
+      if (m.periodo == p && m.pendente && !m.ficouDeAntes) m,
+  ];
+
+  /// "Mudar a ordem" só faz sentido com 2 missões ou mais por fazer.
+  bool podeMudarOrdem(Periodo p) => podeOrdenar.contains(p) && paraOrdenar(p).length > 1;
+
   Dia copyWith({
     int? estrelas,
     int? moedas,
@@ -154,6 +203,9 @@ class Dia {
     Chefe? chefe,
     PedidoDeAjuda? ajuda,
     bool limparAjuda = false,
+    Set<Periodo>? podeOrdenar,
+    List<ItemDaAgenda>? agenda,
+    Heroi? heroi,
   }) => Dia(
     jogadorId: jogadorId,
     jogadorNome: jogadorNome,
@@ -167,5 +219,8 @@ class Dia {
     nivel: nivel,
     chefe: chefe ?? this.chefe,
     ajuda: limparAjuda ? null : (ajuda ?? this.ajuda),
+    podeOrdenar: podeOrdenar ?? this.podeOrdenar,
+    agenda: agenda ?? this.agenda,
+    heroi: heroi ?? this.heroi,
   );
 }

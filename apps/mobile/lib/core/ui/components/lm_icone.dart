@@ -34,12 +34,19 @@ enum LmIcones {
   bicicleta,
   treino,
   quebraCabeca,
+  banho,
+  roupa,
+  escolha,
   dica,
   camera,
   microfone,
   parar,
   casa,
   voltar,
+  subir,
+  descer,
+  ordem,
+  escola,
 }
 
 /// Ícone de traço. Sem cor, usa a do `IconTheme`, como o `Icon` do Flutter.

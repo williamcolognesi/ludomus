@@ -97,7 +97,7 @@ a{color:#5a44b8}a:hover{color:#43328f}
 <sc-if value="{{t.praising}}" hint-placeholder-val="{{ false }}">
 <label style="font-size: 13px; font-weight: 800" for="praise">Recado de parabéns para {{t.kid}}</label>
 <div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{t.praiseQuick}}" as="q" hint-placeholder-count="3"><button onClick="{{q.pick}}" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #e7e4f0; background: #f6f5fa; color: #22202e; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer">{{q.q}}</button></sc-for></div>
-<textarea id="praise" value="{{praiseNote}}" onChange="{{onPraise}}" placeholder="Ex.: Vi que você arrumou a cama sozinha!" style="height: 70px; resize: none; border-radius: 14px; border: 1px solid #e7e4f0; background: #fbfafc; padding: 10px 12px; font: inherit; font-size: 14px; font-weight: 600"></textarea>
+<textarea maxlength="280" id="praise" value="{{praiseNote}}" onChange="{{onPraise}}" placeholder="Ex.: Vi que você arrumou a cama sozinha!" style="height: 70px; resize: none; border-radius: 14px; border: 1px solid #e7e4f0; background: #fbfafc; padding: 10px 12px; font: inherit; font-size: 14px; font-weight: 600"></textarea>
 <div style="display: flex; gap: 8px"><button onClick="{{t.cancelPraise}}" style="height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid #e7e4f0; background: #fff; color: #22202e; font: inherit; font-size: 14px; font-weight: 900; cursor: pointer">Agora não</button><button onClick="{{t.sendPraise}}" disabled="{{praiseCant}}" style="height: 44px; padding: 0 18px; border-radius: 999px; border: none; background: {{praiseBg}}; color: #fff; font: inherit; font-size: 14px; font-weight: 900; cursor: pointer">Enviar recado</button></div>
 </sc-if>
 <sc-if value="{{t.praised}}" hint-placeholder-val="{{ false }}"><div style="background: #fff6dc; border-radius: 14px; padding: 10px 14px; font-size: 14px; font-weight: 800; color: #6b4a00; line-height: 1.4">Recado enviado: “{{t.praiseText}}” {{t.kid}} vê em Conquistas.</div></sc-if>
@@ -123,7 +123,7 @@ a{color:#5a44b8}a:hover{color:#43328f}
 <sc-if value="{{d.praised}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 6px; font-size: 13px; font-weight: 700; color: #6b4a00">Recado enviado: “{{d.praiseText}}” {{d.kid}} vê em Conquistas.</div></sc-if>
 <sc-if value="{{d.praising}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 8px; display: flex; flex-direction: column; gap: 8px; max-width: 560px">
 <div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{d.praiseQuick}}" as="q" hint-placeholder-count="3"><button onClick="{{q.pick}}" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #e7e4f0; background: #f6f5fa; color: #22202e; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer">{{q.q}}</button></sc-for></div>
-<textarea aria-label="Recado de parabéns" value="{{praiseNote}}" onChange="{{onPraise}}" placeholder="Ex.: Vi que você arrumou a cama sozinha!" style="height: 60px; resize: none; border-radius: 14px; border: 1px solid #e7e4f0; background: #fbfafc; padding: 10px 12px; font: inherit; font-size: 14px; font-weight: 600">{{praiseNote}}</textarea>
+<textarea maxlength="280" aria-label="Recado de parabéns" value="{{praiseNote}}" onChange="{{onPraise}}" placeholder="Ex.: Vi que você arrumou a cama sozinha!" style="height: 60px; resize: none; border-radius: 14px; border: 1px solid #e7e4f0; background: #fbfafc; padding: 10px 12px; font: inherit; font-size: 14px; font-weight: 600">{{praiseNote}}</textarea>
 <div style="display: flex; gap: 8px"><button onClick="{{d.cancelPraise}}" style="height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #e7e4f0; background: #fff; color: #22202e; font: inherit; font-size: 14px; font-weight: 900; cursor: pointer">Agora não</button><button onClick="{{d.sendPraise}}" disabled="{{praiseCant}}" style="height: 40px; padding: 0 16px; border-radius: 999px; border: none; background: {{praiseBg}}; color: #fff; font: inherit; font-size: 14px; font-weight: 900; cursor: pointer">Enviar recado</button></div>
 </div></sc-if>
 </li></sc-for>
@@ -211,14 +211,15 @@ class Component extends DCLogic {
       { id: 't2', kid: 'Lia', task: 'Ler um livrinho por 15 min', kind: 'audio', skill: 'Estudos', xp: 20, coins: 15, when: 'hoje, 09:58', proof: '' },
       { id: 't3', kid: 'Theo', task: 'Ler 10 páginas', kind: 'texto', skill: 'Intelecto', xp: 15, coins: 10, when: 'hoje, 09:40', proof: 'O garoto descobre que o mapa era do avô dele e decide ir atrás do tesouro.' },
       { id: 't4', kid: 'Theo', task: 'Estudar matemática 30 min', kind: 'foto', skill: 'Intelecto', xp: 25, coins: 20, when: 'seg passada, 08:30', expired: true, proof: '' },
-      { id: 't5', kid: 'Theo', task: 'Caminhada de 20 min', kind: 'marcar', skill: 'Vigor', xp: 20, coins: 10, when: 'hoje, 07:50', proof: '', by: 'Carlos', byAt: '10:20' }
+      { id: 't5', kid: 'Theo', task: 'Caminhada de 20 min', kind: 'marcar', skill: 'Vigor', xp: 20, coins: 10, when: 'hoje, 07:50', proof: '', by: 'Carlos', byAt: '10:20', byNote: 'Arrasou na caminhada!' }
     ];
     const QUICK = ['Quase lá! Falta só um pedacinho.', 'Tenta de novo com mais calma?', 'Manda outra foto, essa ficou escura.'];
     const ex = this.props.exemploRecado ?? true;
     const st0 = this.state || {};
     const st = ex && !st0.touched ? { status: { t1: 'ok' }, praiseOpen: 't1', praiseNote: 'Vi que você arrumou a cama sozinha, mesmo com a parte difícil!', histOpen: true, ...st0 } : st0;
     const PRAISE = ['Mandou muito bem!', 'Que orgulho de você!', 'Valeu pelo capricho!'];
-    const praise = st.praise || {};
+    const praise0 = st.praise || {};
+    const praise = new Proxy(praise0, { get: (o, k) => o[k] || (TASKS.find(x => x.id === k) || {}).byNote });
     const praiseOpen = st.praiseOpen || '';
     const praiseNote = st.praiseNote ?? '';
     const tab = st.tab || (this.props.recusarPedido ? 'loja' : 'tarefas');
@@ -292,7 +293,7 @@ class Component extends DCLogic {
       toggleAll: () => { const all = selectable.length > 0 && selIds.length === selectable.length; const n = {}; if (!all) selectable.forEach(id => { n[id] = true; }); this.setState({ sel: n }); },
       approveSel: () => { if (!selIds.length) return; const ns = { ...status }; selIds.forEach(id => { ns[id] = 'ok'; }); this.setState({ status: ns, sel: {}, bulkMsg: '', last: '', lastBatch: selIds, toast: selIds.length + (selIds.length === 1 ? ' missão aprovada' : ' missões aprovadas') + selWho(selIds, TASKS) + '.' }); },
       bulkMsg: st.bulkMsg || '', hasBulkMsg: !!st.bulkMsg, onNote: (e) => this.setState({ note: e.target.value }),
-      praiseNote, onPraise: (e) => this.setState({ praiseNote: e.target.value }), praiseCant: (praiseNote || '').trim().length < 2, praiseBg: (praiseNote || '').trim().length < 2 ? '#c9c4d6' : '#6a52c4',
+      praiseNote, onPraise: (e) => this.setState({ praiseNote: e.target.value }), praiseCant: (praiseNote || '').trim().length < 2 || (praiseNote || '').trim().length > 280, praiseBg: (praiseNote || '').trim().length < 2 ? '#c9c4d6' : '#6a52c4',
       showTasks: tab === 'tarefas', showShop: tab === 'loja', showSug: tab === 'sugestoes',
       allDone: pending === 0,
       shopOpen: shopState === 'aguardando' || shopState === 'recusar', shopIdle: shopState === 'aguardando', shopRefusing: shopState === 'recusar', shopEmpty: shopState === 'entregue' || shopState === 'recusado',

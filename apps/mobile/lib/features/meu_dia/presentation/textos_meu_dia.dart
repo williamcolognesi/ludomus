@@ -76,6 +76,13 @@ class TextosMeuDia {
     Periodo.noite => 'Ver o resto da noite',
   };
 
+  /// "hoje às 08:00", "amanhã", "em 5 dias". A hora só ajuda quando está perto.
+  static String quando(ItemDaAgenda a) {
+    if (a.faltamDias > 1) return 'em ${a.faltamDias} dias';
+    final dia = a.faltamDias == 1 ? 'amanhã' : 'hoje';
+    return a.horario == null ? dia : '$dia às ${a.horario}';
+  }
+
   String detalhes(Missao m) {
     final partes = <String>[
       if (m.etapas > 0) '${m.etapas} ${m.etapas == 1 ? 'etapa' : 'etapas'}',
@@ -123,6 +130,36 @@ class TextosMeuDia {
     Prova.audio => 'Terminei e mandar áudio',
     Prova.frase => 'Terminei e mandar frase',
   };
+  String get qualVoceEscolhe => _teen ? 'Você escolhe: qual vai ser hoje?' : 'Eu escolho: qual você quer fazer hoje?';
+  String get escolherOutra => 'Escolher outra';
+
+  String mudarOrdem(Periodo p) => switch (p) {
+    Periodo.manha => 'Mudar a ordem da manhã',
+    Periodo.tarde => 'Mudar a ordem da tarde',
+    Periodo.noite => 'Mudar a ordem da noite',
+  };
+  static const emQueOrdem = 'Em que ordem você quer fazer?';
+  static const ordemFechada =
+      'Agora não dá para mudar a ordem. Dá para mudar antes de começar, quando o seu Guardião deixa.';
+  String get comoOrdenar =>
+      'Use as setas. A primeira vira a atividade em destaque.${_teen ? ' Dá para mudar até começar.' : ''}';
+  String agoraEhANumero(Missao m, int numero) => '${m.titulo} agora é a número $numero.';
+
+  /// "Combinado! Primeiro: tomar banho."
+  String ordemCombinada(Missao primeira) =>
+      'Combinado! Primeiro: ${_noMeioDaFrase(primeira.titulo)}. Você pode mudar a ordem até começar.';
+
+  /// Só a primeira letra muda, para não estragar nomes; siglas ("TV") ficam como estão.
+  static String _noMeioDaFrase(String s) =>
+      s.length > 1 && s[1] == s[1].toLowerCase() ? s[0].toLowerCase() + s.substring(1) : s;
+
+  /// "Agora · Tarde · você escolheu · conta para o chefe".
+  String agora(Missao m, Periodo p) => [
+    'Agora',
+    periodo(p),
+    if (m.escolha != null) 'você escolheu',
+    if (m.contaParaChefe) 'conta para o chefe',
+  ].join(' · ');
   String get paraRevisar => 'Para revisar';
   String get nadaFoiTirado => _teen ? 'Nada foi tirado. Refaz quando der.' : 'Nada foi tirado. Refaça quando puder.';
   String deQuemEhADica(Recado d) => d.de == null ? 'Dica do Guardião' : 'Dica · ${d.de}';
