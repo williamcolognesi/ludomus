@@ -14,6 +14,7 @@ insert into public.sessoes_jogador (aparelho_id, id, guilda_id, jogador_id, expi
    'c0000000-0000-4000-8000-000000000002', now() + interval '1 hour');
 insert into auth.users (id, email, email_confirmed_at) values ('fc000000-0000-4000-8000-000000000009', 'outra-esc@teste.dev', now());
 delete from public.chefes_semana; delete from public.missoes; delete from public.novidades; delete from public.historico_guilda;
+delete from public.ordem_livre;
 
 create function pg_temp.lia() returns uuid language sql immutable as $$ select 'c0000000-0000-4000-8000-000000000001'::uuid $$;
 create function pg_temp.theo() returns uuid language sql immutable as $$ select 'c0000000-0000-4000-8000-000000000002'::uuid $$;
