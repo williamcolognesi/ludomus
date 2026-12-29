@@ -264,6 +264,35 @@ void main() {
     });
   });
 
+  test('ícones de banho e roupa', () async {
+    expect((await ler({'icone': 'bath'})).icone, IconeMissao.banho);
+    expect((await ler({'icone': 'shirt'})).icone, IconeMissao.roupa);
+  });
+
+  group('Mudar a ordem', () {
+    test('os períodos liberados vêm do banco', () async {
+      banco.respostas['meu_dia'] = () => {
+        ..._diaJson(
+          missoes: [
+            _missaoJson(const {'id': 'a'}),
+            _missaoJson(const {'id': 'b'}),
+          ],
+        ),
+        'pode_ordenar': ['noite', 'manha'],
+      };
+      expect((await repo.carregarDia('lia')).podeOrdenar, {Periodo.manha, Periodo.noite});
+    });
+
+    test('salvar manda o período e os ids na ordem, e recarrega o dia', () async {
+      await repo.mudarOrdem(jogadorId: 'lia', periodo: Periodo.noite, missoes: ['b', 'a']);
+      expect(banco.nomes, ['mudar_ordem', 'meu_dia']);
+      expect(banco.chamadas.first.$2, {
+        'p_periodo': 'noite',
+        'p_ocorrencias': ['b', 'a'],
+      });
+    });
+  });
+
   group('Eu escolho', () {
     const opcoes = ['Ler', 'Regar as plantas', 'Quebra-cabeça'];
 

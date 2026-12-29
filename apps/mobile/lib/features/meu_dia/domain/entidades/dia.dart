@@ -97,6 +97,7 @@ class Dia {
     this.nivel,
     this.chefe,
     this.ajuda,
+    this.podeOrdenar = const {},
   });
 
   final String jogadorId;
@@ -119,6 +120,9 @@ class Dia {
   /// `null` = semana de descanso, sem chefe.
   final Chefe? chefe;
   final PedidoDeAjuda? ajuda;
+
+  /// Períodos em que o Guardião deixa o jogador escolher a ordem e que ainda não começaram.
+  final Set<Periodo> podeOrdenar;
 
   EstadoDoDia get estado {
     if (ajuda != null) return EstadoDoDia.esperandoAjuda;
@@ -146,6 +150,15 @@ class Dia {
     return [...doPeriodo.where((m) => !m.ficouDeAntes), ...doPeriodo.where((m) => m.ficouDeAntes)];
   }
 
+  /// As que o jogador pode pôr em ordem. As que ficaram de antes são sem pressa e continuam por último.
+  List<Missao> paraOrdenar(Periodo p) => [
+    for (final m in missoes)
+      if (m.periodo == p && m.pendente && !m.ficouDeAntes) m,
+  ];
+
+  /// "Mudar a ordem" só faz sentido com 2 missões ou mais por fazer.
+  bool podeMudarOrdem(Periodo p) => podeOrdenar.contains(p) && paraOrdenar(p).length > 1;
+
   Dia copyWith({
     int? estrelas,
     int? moedas,
@@ -154,6 +167,7 @@ class Dia {
     Chefe? chefe,
     PedidoDeAjuda? ajuda,
     bool limparAjuda = false,
+    Set<Periodo>? podeOrdenar,
   }) => Dia(
     jogadorId: jogadorId,
     jogadorNome: jogadorNome,
@@ -167,5 +181,6 @@ class Dia {
     nivel: nivel,
     chefe: chefe ?? this.chefe,
     ajuda: limparAjuda ? null : (ajuda ?? this.ajuda),
+    podeOrdenar: podeOrdenar ?? this.podeOrdenar,
   );
 }

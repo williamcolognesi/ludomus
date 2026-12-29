@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/erros/falha.dart';
+import '../../../../core/router/rotas.dart';
 import '../../../../core/sessao/sessao_jogador.dart';
 import '../../../../core/tempo/fuso.dart';
 import '../../../../core/ui/components/componentes.dart';
@@ -18,6 +20,7 @@ import '../widgets/chefe_card.dart';
 import '../widgets/estado_especial_card.dart';
 import '../widgets/heroi_card.dart';
 import '../widgets/missao_atual_card.dart';
+import '../widgets/mudar_ordem_link.dart';
 import '../rascunho_da_prova.dart';
 import '../widgets/envio_falhou.dart';
 import '../widgets/periodos_tabs.dart';
@@ -319,6 +322,13 @@ class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
           aoEscolher: (opcao) => _escolher(atual, opcao),
           aoTrocar: () => setState(() => _trocandoEscolha = atual.id),
         ),
+      if (dia.podeMudarOrdem(periodo)) ...[
+        const SizedBox(height: LmTokens.space4),
+        MudarOrdemLink(
+          texto: textos.mudarOrdem(periodo),
+          aoTocar: _ocupado ? null : () => context.go(Rotas.ordem(periodo.name)),
+        ),
+      ],
       if (resto.isNotEmpty) ...[
         const SizedBox(height: LmTokens.space5),
         // A chave fecha a lista ao trocar de aba.

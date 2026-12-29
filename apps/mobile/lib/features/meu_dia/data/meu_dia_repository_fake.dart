@@ -14,7 +14,7 @@ import '../domain/repositorios/meu_dia_repository.dart';
 class MeuDiaRepositoryFake implements MeuDiaRepository {
   /// [soFicouDeAntes] mostra o dia em que só há uma missão de uma vez só que ficou de antes;
   /// [comUmaSoHoje], o dia que começa com uma missão que vale só hoje; [paraRevisar], uma missão que voltou
-  /// com recado; [comDica], a Dica do Guardião; [comEscolha], um Eu escolho (1 de 3).
+  /// com recado; [comDica], a Dica do Guardião; [comEscolha], um Eu escolho (1 de 3); [comOrdem], a noite em que o jogador escolhe a ordem.
   MeuDiaRepositoryFake({
     this.atraso = const Duration(milliseconds: 300),
     bool soFicouDeAntes = false,
@@ -22,6 +22,7 @@ class MeuDiaRepositoryFake implements MeuDiaRepository {
     bool paraRevisar = false,
     bool comDica = false,
     bool comEscolha = false,
+    bool comOrdem = false,
   }) {
     Dia preparar(Dia dia) => soFicouDeAntes
         ? _comUmaDeAntes(dia)
@@ -31,6 +32,8 @@ class MeuDiaRepositoryFake implements MeuDiaRepository {
         ? _comRecado(dia, dica: comDica)
         : comEscolha
         ? _comEscolha(dia)
+        : comOrdem
+        ? _comOrdem(dia)
         : dia;
     _dias[lia] = preparar(_lia());
     _dias[theo] = preparar(_theo());
@@ -74,6 +77,7 @@ class MeuDiaRepositoryFake implements MeuDiaRepository {
     final chefe = dia.chefe;
     return _dias[jogadorId] = dia.copyWith(
       missoes: missoes,
+      podeOrdenar: {...dia.podeOrdenar}..remove(missao.periodo),
       moedas: precisaGuardiao ? dia.moedas : dia.moedas + missao.moedas,
       estrelas: dia.estrelas + (ganhou && !dia.estrela.ganhou ? 1 : 0),
       estrela: EstrelaDoDia(feitas: feitas, meta: dia.estrela.meta, ganhou: ganhou),
@@ -101,6 +105,16 @@ class MeuDiaRepositoryFake implements MeuDiaRepository {
               ? m.copyWith(titulo: m.opcoes[opcao - 1].titulo, icone: m.opcoes[opcao - 1].icone, escolha: opcao)
               : m,
       ],
+    );
+  }
+
+  @override
+  Future<Dia> mudarOrdem({required String jogadorId, required Periodo periodo, required List<String> missoes}) async {
+    await Future<void>.delayed(atraso);
+    final dia = _dia(jogadorId);
+    final escolhidas = [for (final id in missoes) ...dia.missoes.where((m) => m.id == id)];
+    return _dias[jogadorId] = dia.copyWith(
+      missoes: [...escolhidas, ...dia.missoes.where((m) => !escolhidas.contains(m))],
     );
   }
 
@@ -172,6 +186,68 @@ class MeuDiaRepositoryFake implements MeuDiaRepository {
                 ],
         ),
         ...dia.missoes,
+      ],
+    );
+  }
+
+  static Dia _comOrdem(Dia dia) {
+    const banho = Missao(
+      id: 'banho',
+      titulo: 'Tomar banho',
+      icone: IconeMissao.banho,
+      periodo: Periodo.noite,
+      etapas: 0,
+      minutos: 15,
+      xp: 10,
+      moedas: 5,
+    );
+    Missao roupa(String titulo) => Missao(
+      id: 'roupa',
+      titulo: titulo,
+      icone: IconeMissao.roupa,
+      periodo: Periodo.noite,
+      etapas: 0,
+      minutos: 5,
+      xp: 10,
+      moedas: 5,
+    );
+    final noite = dia.faixa == Faixa.kid
+        ? [
+            banho,
+            const Missao(
+              id: 'brinquedos',
+              titulo: 'Guardar os brinquedos',
+              icone: IconeMissao.brinquedos,
+              periodo: Periodo.noite,
+              etapas: 3,
+              minutos: 10,
+              xp: 15,
+              moedas: 10,
+            ),
+            roupa('Vestir o pijama'),
+          ]
+        : [
+            banho,
+            const Missao(
+              id: 'leitura',
+              titulo: 'Ler 10 páginas',
+              icone: IconeMissao.livro,
+              periodo: Periodo.noite,
+              etapas: 0,
+              minutos: 20,
+              prova: Prova.frase,
+              pedido: 'Conta em uma frase do que você mais curtiu na leitura.',
+              xp: 15,
+              moedas: 10,
+            ),
+            roupa('Separar a roupa de amanhã'),
+          ];
+    return dia.copyWith(
+      podeOrdenar: {Periodo.noite},
+      missoes: [
+        // A leitura do Theo passa para a noite.
+        ...dia.missoes.where((m) => m.periodo != Periodo.noite && m.titulo != 'Ler 10 páginas'),
+        ...noite,
       ],
     );
   }

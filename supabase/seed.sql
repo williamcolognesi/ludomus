@@ -12,7 +12,7 @@
 --   Lia (até 10, kid)    c0000000-0000-4000-8000-000000000001
 --   Theo (11+, teen)     c0000000-0000-4000-8000-000000000002
 --   Convite pendente      d0000000-0000-4000-8000-000000000001
---   Missões               e1000000-0000-4000-8000-00000000000N (1 a 3 da Lia, 4 a 6 do Theo)
+--   Missões               e1000000-0000-4000-8000-00000000000N (1, 2, 3, 7 e 8 da Lia; 4, 5, 6, 9 e 10 do Theo)
 
 -- Guardiões no Auth (o gatilho criar_perfil_guardiao cria o perfil em public.guardioes).
 insert into auth.users (
@@ -92,8 +92,24 @@ insert into public.missoes (id, guilda_id, titulo, icone, habilidade, dificuldad
    'estudos', 'media', 10, 'frase', 'noite', null, 'todo_dia', null, '{}', null,
    'a0000000-0000-4000-8000-000000000001');
 
+-- A noite tem 3 missões, para mudar a ordem (US-J10). O banho vem primeiro: a ordem é a de criação.
+insert into public.missoes (id, guilda_id, titulo, icone, habilidade, dificuldade, moedas, confirmacao, periodo,
+                            repeticao, dias_semana, criado_por, criado_em)
+select ('e1000000-0000-4000-8000-0000000000' || m.n)::uuid, 'b0000000-0000-4000-8000-000000000001', m.titulo, m.icone,
+       m.habilidade, 'facil', 5, 'na_hora', 'noite', m.repeticao::public.repeticao_missao, m.dias::smallint[],
+       'a0000000-0000-4000-8000-000000000001', now() - m.antes
+from (values
+  ('07', 'Tomar banho', 'bath', 'cuidado', 'todo_dia', null, interval '1 day'),
+  ('08', 'Vestir o pijama', 'shirt', 'cuidado', 'todo_dia', null, interval '0'),
+  ('09', 'Tomar banho', 'bath', 'cuidado', 'todo_dia', null, interval '1 day'),
+  ('10', 'Separar a roupa de amanhã', 'shirt', 'organizacao', 'dias_semana', '{0,1,2,3,4}', interval '0')
+) as m (n, titulo, icone, habilidade, repeticao, dias, antes);
+
+insert into public.ordem_livre (jogador_id, periodo, guilda_id)
+select j.id, 'noite', j.guilda_id from public.jogadores j where j.guilda_id = 'b0000000-0000-4000-8000-000000000001';
+
 insert into public.missoes_jogadores (missao_id, jogador_id, guilda_id)
-select m.id, case when right(m.id::text, 1)::int <= 3
+select m.id, case when right(m.id::text, 2) in ('01', '02', '03', '07', '08')
                   then 'c0000000-0000-4000-8000-000000000001'::uuid
                   else 'c0000000-0000-4000-8000-000000000002'::uuid end,
        'b0000000-0000-4000-8000-000000000001'
