@@ -8,6 +8,8 @@ import '../../features/entrada/presentation/paginas/celular_conectado_page.dart'
 import '../../features/entrada/presentation/paginas/quem_vai_jogar_page.dart';
 import '../../features/entrada/presentation/paginas/segredo_page.dart';
 import '../../features/heroi/presentation/paginas/heroi_page.dart';
+import '../../features/loja/presentation/paginas/loja_page.dart';
+import '../../features/loja/presentation/paginas/minhas_moedas_page.dart';
 import '../../features/meu_dia/presentation/paginas/meu_dia_page.dart';
 import '../../features/meu_dia/presentation/paginas/ordem_page.dart';
 import '../sessao/sessao_jogador.dart';
@@ -26,7 +28,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     refreshListenable: mudou,
     redirect: (context, state) {
       final temJogador = ref.read(sessaoJogadorProvider) != null;
-      final noJogo = const [Rotas.meuDia, Rotas.heroi].any(state.matchedLocation.startsWith);
+      final noJogo = const [Rotas.meuDia, Rotas.heroi, Rotas.loja].any(state.matchedLocation.startsWith);
       if (!temJogador && noJogo) return Rotas.quemVaiJogar;
       if (temJogador && !noJogo) return Rotas.meuDia;
       return null;
@@ -64,6 +66,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Rotas.heroi,
         pageBuilder: (context, state) => const NoTransitionPage(child: HeroiPage()),
+      ),
+      GoRoute(
+        path: Rotas.loja,
+        pageBuilder: (context, state) => const NoTransitionPage(child: LojaPage()),
+        routes: [GoRoute(path: 'moedas', builder: (context, state) => const MinhasMoedasPage())],
       ),
     ],
   );
