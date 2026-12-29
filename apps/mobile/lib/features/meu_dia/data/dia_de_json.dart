@@ -69,6 +69,8 @@ Missao _missao(Map<String, dynamic> j) => Missao(
   recado: _recado(j['recado']),
   dica: _recado(j['dica']),
   pedido: j['pedido'] as String?,
+  opcoes: (j['opcoes'] as List<dynamic>).cast<String>(),
+  escolha: j['escolha'] as int?,
 );
 
 Recado? _recado(Object? j) => switch (j) {
@@ -89,4 +91,5 @@ const _icones = {
   'bike': IconeMissao.bicicleta,
   'gym': IconeMissao.treino,
   'puzzle': IconeMissao.quebraCabeca,
+  'choice': IconeMissao.escolha,
 };

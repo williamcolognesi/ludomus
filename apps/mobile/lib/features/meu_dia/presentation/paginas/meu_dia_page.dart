@@ -37,7 +37,11 @@ class MeuDiaPage extends ConsumerStatefulWidget {
 class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
   bool _ocupado = false;
 
-  final _rascunhos = <String, RascunhoDaProva>{};
+  /// Eu escolho: a missão em que o jogador tocou em "Escolher outra".
+  String? _trocandoEscolha;
+
+  /// Um por missão e, no Eu escolho, por opção: a foto de uma nunca vai na outra.
+  final _rascunhos = <(String, int?), RascunhoDaProva>{};
   late final AppLifecycleListener _ciclo;
 
   @override
@@ -100,12 +104,18 @@ class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
     }
   }
 
+  Future<void> _escolher(Missao m, int opcao) async {
+    // Tocar na que já estava escolhida só fecha as opções.
+    final deuCerto = m.escolha == opcao || await _executar(() => ref.read(meuDiaProvider.notifier).escolher(m, opcao));
+    if (deuCerto && mounted) setState(() => _trocandoEscolha = null);
+  }
+
   Future<void> _jaFiz(Dia dia, Missao m) async {
     if (m.prova == Prova.nenhuma) {
       await _executar(() => ref.read(meuDiaProvider.notifier).concluir(m));
       return;
     }
-    final rascunho = _rascunhos[m.id] ??= RascunhoDaProva();
+    final rascunho = _rascunhos[(m.id, m.escolha)] ??= RascunhoDaProva();
     if (m.prova == Prova.frase) {
       final frase = await pedirFrase(context, missao: m, faixa: dia.faixa, rascunho: rascunho.frase);
       if (frase == null || !mounted) return;
@@ -254,6 +264,9 @@ class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
             ocupado: _ocupado,
             aoComecar: () => _comecar(dia, m),
             aoJaFiz: () => _jaFiz(dia, m),
+            trocando: _trocandoEscolha == m.id,
+            aoEscolher: (opcao) => _escolher(m, opcao),
+            aoTrocar: () => setState(() => _trocandoEscolha = m.id),
           ),
         ],
       ];
@@ -302,6 +315,9 @@ class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
           ocupado: _ocupado,
           aoComecar: () => _comecar(dia, atual),
           aoJaFiz: () => _jaFiz(dia, atual),
+          trocando: _trocandoEscolha == atual.id,
+          aoEscolher: (opcao) => _escolher(atual, opcao),
+          aoTrocar: () => setState(() => _trocandoEscolha = atual.id),
         ),
       if (resto.isNotEmpty) ...[
         const SizedBox(height: LmTokens.space5),

@@ -21,6 +21,7 @@ enum IconeMissao {
   bicicleta,
   treino,
   quebraCabeca,
+  escolha,
   generico,
 }
 
@@ -52,6 +53,8 @@ class Missao {
     this.recado,
     this.dica,
     this.pedido,
+    this.opcoes = const [],
+    this.escolha,
   });
 
   final String id;
@@ -87,11 +90,23 @@ class Missao {
   /// O que o Guardião pediu na prova. Nulo: o app usa o texto padrão.
   final String? pedido;
 
+  /// Eu escolho: as 3 opções, enquanto dá para escolher. Vazia na missão comum e depois de feita.
+  final List<String> opcoes;
+
+  /// Eu escolho: a opção de hoje, de 1 a 3. O título da missão passa a ser o dela.
+  final int? escolha;
+
+  /// Eu escolho, ainda sem opção: antes de fazer, o jogador escolhe.
+  bool get faltaEscolher => opcoes.isNotEmpty && escolha == null;
+
+  /// Dá para "Escolher outra" até terminar ou mandar a prova.
+  bool get podeTrocarEscolha => opcoes.isNotEmpty && escolha != null && status == StatusMissao.aFazer;
+
   bool get pendente => status == StatusMissao.aFazer || status == StatusMissao.devolvida;
 
-  Missao copyWith({StatusMissao? status}) => Missao(
+  Missao copyWith({StatusMissao? status, String? titulo, int? escolha}) => Missao(
     id: id,
-    titulo: titulo,
+    titulo: titulo ?? this.titulo,
     icone: icone,
     periodo: periodo,
     etapas: etapas,
@@ -107,5 +122,7 @@ class Missao {
     recado: status == null || status == StatusMissao.devolvida ? recado : null,
     dica: dica,
     pedido: pedido,
+    opcoes: status == null || status == StatusMissao.aFazer ? opcoes : const [],
+    escolha: escolha ?? this.escolha,
   );
 }

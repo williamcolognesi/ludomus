@@ -20,6 +20,9 @@ abstract interface class MeuDiaRepository {
     Uint8List? arquivo,
   });
 
+  /// Eu escolho: [opcao] vai de 1 a 3. Dá para trocar até terminar.
+  Future<Dia> escolherOpcao({required String jogadorId, required String missaoId, required int opcao});
+
   /// O jogador viu este chefe. Se ele for trocado hoje, Novidades conta.
   Future<void> marcarChefeVisto(String chefeId);
 

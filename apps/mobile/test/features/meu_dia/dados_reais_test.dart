@@ -32,6 +32,8 @@ Map<String, dynamic> _missaoJson([Map<String, dynamic> muda = const {}]) => {
   'recado': null,
   'dica': null,
   'pedido': null,
+  'opcoes': <String>[],
+  'escolha': null,
   ...muda,
 };
 
@@ -258,6 +260,31 @@ void main() {
     test('erro técnico não aparece para a criança', () {
       final f = falhaDoBanco(const PostgrestException(message: 'column x does not exist', code: '42703'));
       expect((f.chave, f.mensagem.contains('column')), ('erro_interno', false));
+    });
+  });
+
+  group('Eu escolho', () {
+    const opcoes = ['Ler', 'Regar as plantas', 'Quebra-cabeça'];
+
+    test('as opções e a escolha vêm do banco', () async {
+      final sem = await ler({'titulo': 'Eu escolho', 'icone': 'choice', 'opcoes': opcoes});
+      expect(sem.opcoes, opcoes);
+      expect((sem.icone, sem.faltaEscolher), (IconeMissao.escolha, true));
+      final com = await ler({'titulo': 'Ler', 'icone': 'choice', 'opcoes': opcoes, 'escolha': 1});
+      expect((com.escolha, com.podeTrocarEscolha), (1, true));
+    });
+
+    test('escolher avisa o banco e recarrega o dia', () async {
+      await repo.escolherOpcao(jogadorId: 'lia', missaoId: 'm1', opcao: 2);
+      expect(banco.nomes, ['escolher_opcao', 'meu_dia']);
+      expect(banco.chamadas.first.$2, {'p_ocorrencia_id': 'm1', 'p_opcao': 2});
+    });
+
+    test('já feita em outro celular: mostra o dia como está; outros erros aparecem', () async {
+      banco.respostas['escolher_opcao'] = () => throw const Falha('missao_nao_pendente', 'x');
+      expect((await repo.escolherOpcao(jogadorId: 'lia', missaoId: 'm1', opcao: 2)).jogadorNome, 'Lia');
+      banco.respostas['escolher_opcao'] = () => throw const Falha('escolha_invalida', 'x');
+      await expectLater(repo.escolherOpcao(jogadorId: 'lia', missaoId: 'm1', opcao: 2), _falha('escolha_invalida'));
     });
   });
 
