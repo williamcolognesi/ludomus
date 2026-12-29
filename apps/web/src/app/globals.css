@@ -15,7 +15,7 @@ body {
 body {
   background: var(--lm-color-web-background);
   color: var(--lm-color-web-text);
-  font-family: var(--font-nunito), var(--lm-font-fallback);
+  font-family: 'Nunito Variable', var(--lm-font-family), var(--lm-font-fallback);
   font-size: var(--lm-font-size-base);
   font-weight: var(--lm-font-weight-regular);
   line-height: 1.5;

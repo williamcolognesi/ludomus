@@ -1,0 +1,8 @@
+.aviso {
+  margin: 0;
+  padding: var(--lm-space-8);
+  border: var(--lm-space-px2) dashed var(--lm-color-web-border);
+  border-radius: var(--lm-radius-3xl);
+  color: var(--lm-color-web-text-muted);
+  font-weight: var(--lm-font-weight-bold);
+}

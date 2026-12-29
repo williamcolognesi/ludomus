@@ -1,0 +1,11 @@
+.titulo {
+  margin: 0 0 var(--lm-space-2);
+  font-size: var(--lm-font-size-7xl);
+  font-weight: var(--lm-font-weight-black);
+}
+
+.subtitulo {
+  margin: 0 0 var(--lm-space-9);
+  color: var(--lm-color-web-text-muted);
+  font-weight: var(--lm-font-weight-bold);
+}

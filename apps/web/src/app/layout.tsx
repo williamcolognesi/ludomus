@@ -1,12 +1,6 @@
 import type { Metadata } from 'next';
-import { Nunito } from 'next/font/google';
+import '@fontsource-variable/nunito/wght.css';
 import './globals.css';
-
-const nunito = Nunito({
-  subsets: ['latin'],
-  weight: ['600', '700', '800', '900'],
-  variable: '--font-nunito',
-});
 
 export const metadata: Metadata = {
   title: 'Ludomus · Painel do Guardião',
@@ -15,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="pt-BR" className={nunito.variable}>
+    <html lang="pt-BR">
       <body>{children}</body>
     </html>
   );
