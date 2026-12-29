@@ -363,11 +363,11 @@ O app do jogador é o coração do Ludomus: cada tela existe em duas versões, a
 
 **US-J07 · Loja e minhas moedas** Como jogador, quero trocar moedas por recompensas combinadas, para ver meu esforço virar algo real.
 
-- Sem saldo: botão desativado e quanto falta, com barrinha.
-- Toda troca pede confirmação e vira pedido “Aguardando o Guardião”; o botão trava depois do toque.
-- Extrato com ganhos e trocas. Trocas mostram o valor que saiu (ex.: −120). Mostra uma semana por vez (segunda a domingo), abrindo em “Esta semana”, com setas até 3 semanas atrás; “Ganhou” e “Trocou” são da semana mostrada e o saldo é sempre o total. Pedido recusado ou cancelado não entra no “Trocou”; no extrato aparecem as duas linhas, a que saiu e a que voltou. O que tem mais de 4 semanas só aparece no Acompanhamento da web.
+- Sem saldo: botão desativado e quanto falta, com barrinha. No limite de trocas: “Trocar” desativado e, ao lado do preço, “volta na segunda” (1 por semana) ou “volta no mês que vem” (1 por mês), sem barrinha. Filtros só das categorias que têm recompensa: Tela e jogos, Diversão, Comidinhas (11+: Comida), Amigos, Passeios (11+: Rolês). Loja sem nenhuma recompensa: no lugar da lista e dos filtros, “Sua loja ainda está vazia” / “Conte para o seu Guardião o que você quer ver aqui. Suas moedas ficam guardadas!” (11+: “A loja ainda está vazia” / “Combine com a família quais recompensas entram aqui. Suas moedas ficam guardadas.”). O aviso “Você ainda não tem moedas” aparece com saldo 0 e nenhum pedido.
+- Toda troca pede confirmação e vira pedido “Aguardando o Guardião”; o botão trava depois do toque. Depois de confirmar, o aviso “Pedido enviado ao seu Guardião.”.
+- Extrato com ganhos e trocas. Trocas mostram o valor que saiu (ex.: −120). Mostra uma semana por vez (segunda a domingo), abrindo em “Esta semana”, com setas até 3 semanas atrás; “Ganhou” e “Trocou” são da semana mostrada e o saldo é sempre o total. Pedido recusado ou cancelado não entra no “Trocou”; no extrato aparecem as duas linhas, a que saiu e a que voltou. O que tem mais de 4 semanas só aparece no Acompanhamento da web. Semana vazia: “Nada nesta semana.” no filtro Tudo e “Nada nesta semana com este filtro.” em Ganhos e Trocas. Sem nada ainda: “Quando o seu Guardião aprovar uma missão, as moedas aparecem nesta lista!” (vale também para quem já gastou tudo). Missão de só marcar mostra só o dia (“dom 13”), nas duas idades.
 - “Seus pedidos” na Loja mostra sempre os que estão esperando, com “Cancelar pedido”. Entregues e recusados aparecem só no dia em que foram resolvidos (o recusado traz o recado do Guardião e avisa que as moedas voltaram) e saem no dia seguinte; o histórico fica em Minhas moedas. Sem nenhum pedido, o card some e fica só o link Minhas moedas.
-- Telas: Loja, Confirmar troca, Minhas moedas.
+- Telas: Loja, Confirmar troca, Loja sem recompensas, Minhas moedas.
 
 **US-J08 · Conquistas, Meu diário e Minhas ideias** (pode ir para Dev 3) Como jogador, quero ver minha evolução, para perceber que estou crescendo.
 
