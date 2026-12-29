@@ -2,7 +2,7 @@
 
 > Cópia em Markdown do doc da equipe, gerada a partir do Claude Doc. Os diagramas aparecem completos no PDF desta mesma pasta. Não edite aqui: as mudanças vão no doc e esta cópia é gerada de novo.
 
-Dec 16, 2026 · @Queity
+16 de dez. de 2026 · @Queity
 
 ## Sobre o Ludomus
 
@@ -144,7 +144,7 @@ ludomus/
 - Tokens de design num JSON único em packages/design-tokens (cores com nome de uso, fontes — Nunito, Atkinson Hyperlegible para leitura facilitada e Lexend para dislexia —, os 4 tamanhos de letra, espaçamentos e os temas claro, escuro e alto contraste claro e escuro), que gera o ThemeData do Flutter e as variáveis CSS do Next.js, por exemplo com Style Dictionary.
 - Contraste: texto sobre cor sempre com 4,5:1 ou mais. Botão e etiqueta com texto usam a cor de ação (`action` nos tokens: verde #38842a no Faísca, roxo #6a52c4 no Brasa, vermelho #b3403a); o verde #5bb34a e o vermelho #e05a3a ficam para barras, ícones e fundos sem texto.
 - Nas telas, toda cor, tamanho de letra, raio e espaço vem dos tokens, nunca de um valor fixo. Heróis, moeda, estrela e baú são arquivos SVG (como no protótipo), não montados com tokens.
-- Biblioteca de componentes em cada app, feita antes das telas: card de missão, barra da estrela do dia, card do chefe, card vazio, folha de baixo, confirmação, sino de Novidades, etiqueta de status, item da loja, linha do extrato e teclado de PIN.
+- Biblioteca de componentes em cada app, feita antes das telas: card de missão, barra da estrela do dia, card do chefe, card vazio, folha de baixo, confirmação, sino de Novidades, etiqueta de status, item da loja, linha do extrato e teclado de PIN. Cada componente tem os estados normal, foco, desabilitado, carregando, erro e sucesso, quando fizer sentido.
 - Uma tela, vários estados: o Meu dia é um componente só com estados (normal, esperando ajuda, dia livre, chefe derrotado, semana de descanso), e não uma cópia por estado como no protótipo. As versões até 10 e 11+ usam os mesmos componentes, com tema e textos diferentes.
 - Textos montados com o nome do jogador usam “de” + nome, sem artigo e sem “dela/dele”, porque o sistema não guarda o gênero (“Celular de Lia”, “Lia entra com a senha de figuras”).
 
@@ -161,13 +161,13 @@ ludomus/
 - Regras: pgTAP no banco, cobrindo estrela do dia, chefe, extrato e autonomia (ex.: nenhuma função gera lançamento negativo fora da troca na loja).
 - Flutter: testes unitários dos casos de uso, de widget e golden dos componentes, e 2 ou 3 fluxos com integration\_test.
 - Next.js: Vitest, Testing Library com jest-axe e Playwright no fluxo criar missão → concluir → aprovar → trocar.
-- Manual: leitura de tela com VoiceOver e TalkBack.
-- CI no GitHub Actions com filtro por pasta; web na Vercel com prévia por PR; app como APK ou build web do Flutter; README com o diagrama das camadas e como rodar.
+- Manual: leitura de tela com TalkBack no app e um fluxo do painel só com teclado; resultados e limitações registrados em docs/acessibilidade.md.
+- CI no GitHub Actions com filtro por pasta; web na Vercel com prévia por PR; app como APK de Android gerado na CI; README com o diagrama das camadas e como rodar.
 
 ### Acessibilidade na parte técnica
 
 - Flutter: Semantics em todo elemento de toque, textScaler respeitando a escala de letra do sistema, temas de alto contraste e escuro vindos dos tokens e animações que desligam com o movimento reduzido.
-- Next.js: atributos ARIA, CSS com as variáveis dos tokens e prefers-reduced-motion.
+- Next.js: atributos ARIA, navegação completa por teclado com foco visível e ordem lógica, CSS com as variáveis dos tokens e prefers-reduced-motion.
 - Preferências salvas por jogador no Supabase (US-B14), valendo em qualquer aparelho.
 
 ### Padrões da equipe
@@ -180,9 +180,11 @@ ludomus/
 ### Entrega do trabalho
 
 - Repositório público.
-- README com o diagrama das camadas e o passo a passo para rodar.
+- README com o diagrama das camadas, o passo a passo para rodar (web, APK e Supabase com migrations e seed), o .env.example sem segredos, a conta de demonstração da Guilda Souza (dados fictícios), a versão entregue (tag) e o link de uma execução da CI que passou.
+- Em docs/regras.md: o diagrama de estados da missão e da troca, 1 cenário feliz e 2 de exceção com o resultado esperado (ex.: missão devolvida e refeita; dois Guardiões aprovando a mesma missão; troca com moedas insuficientes), ligados aos testes que os cobrem.
+- Na plataforma da FIAP: um .txt com o nome do projeto, a equipe, os links do repositório, da versão (tag), do vídeo, da web publicada, do APK e do README.
 - Vídeo de até 15 minutos.
-- O avaliador abre o app pelo APK gerado na CI ou pela versão web do Flutter (decidir qual).
+- O avaliador instala o APK de Android gerado na CI (só Android, dito no README).
 
 ### Pontos de atenção
 
@@ -246,7 +248,7 @@ O backend guarda as regras do jogo e a segurança: os dois apps só chamam funç
 - O arquivo é apagado ao aprovar ou devolver; o recado de voz de ajuda, ao responder ou depois de 7 dias sem resposta (o pedido continua em Alertas).
 - Só o Guardião aprova, sem aprovação automática. A missão esperando continua esperando até ele responder; a estrela do dia e o chefe já contaram no envio, e moedas e XP entram quando ele aprovar. Lembretes ao Guardião na sexta e no domingo de manhã. A prova tem prazo: depois de 7 dias sem resposta, a foto ou o áudio é apagado e a missão continua esperando, com o aviso “A prova expirou” no Validar; o Guardião ainda pode aprovar ou devolver. Rotina diária no Supabase Cron chama uma Edge Function que faz os lembretes, apaga as provas vencidas e apaga pela API do Storage os arquivos que sobraram por erro (aprovados cujo apagamento falhou, uploads abandonados). Nunca apagar só o registro na tabela: o arquivo precisa sair do Storage.
 - Duas rotinas no Supabase Cron, sempre no horário de Brasília:
-  - **Diária às 7h:** avisos da agenda escolar do dia (alerta para os Guardiões e lembrete para o jogador, nunca entre 21h e 7h), lembretes de missões esperando (sexta e domingo de manhã), provas e recados de voz de ajuda esperando há mais de 7 dias apagados, limpeza de arquivos que sobraram no Storage e exclusão de itens da agenda com mais de 30 dias.
+  - **Diária às 7h:** avisos da agenda escolar do dia (alerta para os Guardiões e lembrete no sino do jogador), lembretes de missões esperando (sexta e domingo de manhã), provas e recados de voz de ajuda esperando há mais de 7 dias apagados, limpeza de arquivos que sobraram no Storage e exclusão de itens da agenda com mais de 30 dias.
   - **Semanal no domingo às 23h59:** fechamento da semana (para cada jogador: 1) fecha o chefe da semana e grava no histórico se foi derrotado ou foi embora, com vida e dano, sem tirar nada; 2) escolhe o chefe da semana seguinte no rodízio, pulando a habilidade com menos de 3 missões, ou marca semana de descanso; 3) calcula a vida inicial, 80% das missões dessa habilidade planejadas de segunda a domingo, de 3 a 10). Idempotente: rodar duas vezes não cria dois chefes. Não aprova nada, não mexe em moedas e não encerra missões. Durante a semana, o chefe e a vida são recalculados pela própria função que salva ou remove a missão, sem rotina.
   - **Sem rotina para as missões:** os estados que dependem da data são calculados na consulta, não gravados à meia-noite. “Não feita” é a missão que se repete (ou que vale só naquele dia) cuja data passou sem ser feita; a missão com data futura só aparece no Meu dia quando chega o dia; a de uma vez só com data passada aparece como “Quando puder” até ser feita. O Acompanhamento lê do mesmo jeito.
 - As duas rotinas precisam poder rodar de novo sem duplicar nada (idempotentes): guardar o que já foi feito em cada dia ou semana.
@@ -260,7 +262,7 @@ O backend guarda as regras do jogo e a segurança: os dois apps só chamam funç
 **US-B08 · Alertas em tempo real** Como Guardião, quero ser avisado na hora de pedidos de ajuda e missões para confirmar, para responder rápido.
 
 - Tabela de alertas (ajuda, escola, loja, combinado) com lido, não lido e resolvido; alertas com mais de 7 dias saem da consulta, menos os de “Precisa de você” ainda sem resolver (ajuda e “Quero conversar”), que ficam até alguém resolver.
-- Realtime ligado nessa tabela; notificação só no celular “Só meu” do Guardião.
+- Realtime ligado nessa tabela: alertas e contadores atualizam na hora com o app ou o painel abertos. Sem notificação push nesta versão (ver Próximas versões); pelas regras do hackathon, push é opcional e a central de alertas é o obrigatório.
 
 **US-B09 · Excluir dados** Como Guardião, quero baixar e excluir os dados de um jogador ou da minha conta, para exercer meus direitos da LGPD.
 
@@ -434,7 +436,7 @@ Dev 3 faz tudo o que acontece antes de jogar, além da área do adulto no celula
 
 - Alertas com resposta rápida ao pedido de ajuda.
 - Fila de confirmação, uma a uma ou em lote, com foto e áudio.
-- Mostra só a guilda do aparelho, sem filtro nem etiqueta de guilda. As outras guildas do Guardião ficam no painel web e nos aparelhos delas; pedido de ajuda de outra guilda chega como notificação no celular.
+- Mostra só a guilda do aparelho, sem filtro nem etiqueta de guilda. As outras guildas do Guardião ficam no painel web e nos aparelhos delas; pedido de ajuda de outra guilda aparece no painel web e na Área do Guardião do aparelho daquela guilda.
 - Telas: Área do Guardião (alertas e confirmar).
 - Segue as mesmas regras do Validar e dos Alertas da web. Aba **Confirmar**: missões (Ver abre a foto grande com Aprovar e Devolver com recado obrigatório; seleção em lote, com as mesmas regras do Validar) e **pedidos da loja** (Entregue ou Recusar com recado; as moedas voltam). O que foi resolvido sai da fila com o aviso “Desfazer” por 5 segundos; no app não há “Validadas hoje”, o histórico fica só na web. Aba **Alertas**: “Precisa de você” (ajuda, Quero conversar com “Já conversamos”) e “Para saber” (com “Lido”). Ficam só na web: histórico de validadas, sugestões de missão, alertas anteriores, criar missões e recompensas.
 
@@ -539,7 +541,7 @@ Dev 5 faz as telas que o Guardião usa toda semana: planejar missões, confirmar
 
 **US-D04 · Alertas** Como Guardião, quero uma central de avisos, para não perder um pedido de ajuda.
 
-- Três grupos: “Precisa de você” (pedido de ajuda sem resposta e “Quero conversar”, que sai com “Já conversamos”; ficam até alguém resolver, mesmo depois de 7 dias), “Para saber” (escola, pedido cancelado, lembrete de missões esperando e outros avisos; somem ao marcar como lido ou quando a data passa) e “Anteriores”, fechado, com os respondidos ou lidos dos últimos 7 dias. Missões e pedidos da loja esperando não entram na lista: ficam no Validar e na Visão geral. A única exceção são os lembretes de sexta e domingo: às 7h entra em “Para saber” um aviso só (“4 missões esperando você”), com o número calculado na hora, que leva ao Validar e some quando não há mais nada esperando ou quando o dia acaba. “Lido” é de cada Guardião; “resolvido” (ajuda respondida ou marcada como resolvida, “Já conversamos”) vale para todos, e o card mostra quem resolveu (“Respondido por Pai Carlos”). Se o jogador terminar a missão antes da resposta, o pedido de ajuda continua lá com a etiqueta “Já terminou a missão”, e o Guardião ainda pode responder ou marcar como resolvido. Depois de 7 dias sem resposta, o recado de voz da ajuda é apagado e o card mostra “O recado de voz expirou”. A tela não tem resumo nem preferências de aviso: pedido de ajuda sempre avisa, e a notificação no celular depende do aparelho marcado como “Só meu”. Filtro por ajuda, escola, loja e combinados; lido e não lido.
+- Três grupos: “Precisa de você” (pedido de ajuda sem resposta e “Quero conversar”, que sai com “Já conversamos”; ficam até alguém resolver, mesmo depois de 7 dias), “Para saber” (escola, pedido cancelado, lembrete de missões esperando e outros avisos; somem ao marcar como lido ou quando a data passa) e “Anteriores”, fechado, com os respondidos ou lidos dos últimos 7 dias. Missões e pedidos da loja esperando não entram na lista: ficam no Validar e na Visão geral. A única exceção são os lembretes de sexta e domingo: às 7h entra em “Para saber” um aviso só (“4 missões esperando você”), com o número calculado na hora, que leva ao Validar e some quando não há mais nada esperando ou quando o dia acaba. “Lido” é de cada Guardião; “resolvido” (ajuda respondida ou marcada como resolvida, “Já conversamos”) vale para todos, e o card mostra quem resolveu (“Respondido por Pai Carlos”). Se o jogador terminar a missão antes da resposta, o pedido de ajuda continua lá com a etiqueta “Já terminou a missão”, e o Guardião ainda pode responder ou marcar como resolvido. Depois de 7 dias sem resposta, o recado de voz da ajuda é apagado e o card mostra “O recado de voz expirou”. No topo, um resumo das pendências, o mesmo “Esperando você” da Visão geral (pedidos de ajuda, missões para validar, pedidos da loja e sugestões, com links); o resumo não entra na lista nem tem lido. Ele também aparece na Área do Guardião do celular. A tela não tem preferências de aviso. Filtro por ajuda, escola, loja e combinados; lido e não lido.
 - Resposta rápida ao pedido de ajuda; chega em tempo real.
 
 **US-D05 · Agenda escolar** Como Guardião, quero cadastrar provas e entregas, para o jogador se preparar.
@@ -643,8 +645,8 @@ Esta tabela reúne todas as regras do Ludomus num lugar só. A coluna Frente diz
 | Mais de um Guardião no aparelho: “Quem é você?” antes do PIN, para o histórico saber quem confirmou. Só Guardiões da guilda do aparelho abrem a Área do Guardião; conta de outra guilda recebe aviso e o caminho do convite. O login de quem está em várias guildas não muda a guilda do aparelho. Trocar a guilda ou desconectar pede o PIN de um Guardião da guilda atual | App | Dev 3 | US-E05 |
 | Sessão: no celular da família o jogador sai após 5 min parado; no celular do jogador a senha volta após 1 h fechado. A missão aberta não se perde | App | Dev 3 | US-E02 |
 | Área do Guardião fecha sozinha ao sair | App | Dev 3 | US-E05 |
-| Notificações dos Guardiões só chegam no celular marcado “Só meu”; no celular da família e no do jogador, nunca. Se falharem, tudo fica na central de alertas | App e web | Dev 1, Dev 5 | US-B08, US-D04 |
-| A Área do Guardião mostra só a guilda do aparelho; pedido de ajuda de outra guilda chega como notificação | Celular do Guardião | Dev 3 | US-E06 |
+| Sem notificação push nesta versão: tudo fica na central de alertas, com resumo das pendências no topo e atualizada em tempo real com o app ou o painel abertos | App e web | Dev 1, Dev 5 | US-B08, US-D04 |
+| A Área do Guardião mostra só a guilda do aparelho; pedido de ajuda de outra guilda aparece no painel web | Celular do Guardião | Dev 3 | US-E06 |
 
 ### Dados e privacidade (LGPD e ECA Digital)
 
@@ -676,7 +678,7 @@ Esta tabela reúne todas as regras do Ludomus num lugar só. A coluna Frente diz
 | Ao adicionar jogador, quem cadastra confirma ser responsável legal ou ter autorização (LGPD art. 14); sem isso, não salva | Web | Dev 4 | US-W06 |
 | Guarda dos dados: histórico de missões e moedas, pedidos da loja, ideias respondidas, novidades e alertas por 12 meses (moedas viram “saldo anterior” e XP vira soma por habilidade); registros de segurança (login, PIN, desconexões), códigos de conexão e convites não aceitos por 6 meses; o que está aberto nunca é apagado | Backend | Dev 1 | US-B12 |
 | Sem anúncios, sem ferramentas de análise que criem perfil da criança, sem bibliotecas de terceiros que coletem dados | Tudo | Todas | Definição de pronto |
-| Notificação na tela bloqueada sem conteúdo (frase ou áudio); jogador não recebe notificação entre 21h e 7h nem do tipo “volte para o app” | App | Dev 1, Dev 3 | US-B08 |
+| Sem notificações no celular nesta versão, nem para o jogador; o lembrete da agenda aparece no sino do Meu dia. Nunca há aviso do tipo “volte para o app” | App | Dev 1, Dev 3 | US-B08 |
 | Estrela do dia, prazos e chefe usam a hora do servidor; mudar a data do celular não muda nada | Tudo | Dev 1 | US-B03 |
 | QR code vale 10 minutos e uma vez só | App e web | Dev 1 | US-B07 |
 
@@ -698,6 +700,7 @@ Uma história só está pronta quando passa por todos os itens abaixo, em qualqu
 Fica fora desta entrega, para não aumentar o escopo:
 
 - Entrar com Google (Guardião). Nesta versão, toda conta tem e-mail e senha.
+- Notificações no celular (push, com Firebase Cloud Messaging), no celular “Só meu” do Guardião. Nesta versão, tudo fica na central de alertas; pelas regras do hackathon, push é opcional.
 
 ## Glossário
 

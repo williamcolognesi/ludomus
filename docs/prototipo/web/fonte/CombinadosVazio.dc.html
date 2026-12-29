@@ -197,7 +197,7 @@ class Component extends DCLogic {
       toMeeting: () => { if (!fT.trim()) return; this.setState({ ...resetForm, reu: reu0.concat({ id: 'd' + reu0.length, kind: 'rascunho', t: fT, who: fKid, body: 'Rascunho de Ana · ' + (editing ? 'mudança pensada para um combinado que continua valendo como está.' : '“' + fThen + '”'), then: fThen }), toast: 'Guardado em “Para a reunião de família”. Ainda não vale.' }); },
       cancelEdit: () => this.setState({ ...resetForm, toast: '' }),
       hasToast: !!st.toast, toast: st.toast || '',
-      endOpen: !!endC, endT: endC ? endC.t : '', endKid: endC ? (endC.who === 'Lia' ? 'da Lia' : 'do Theo') : '',
+      endOpen: !!endC, endT: endC ? endC.t : '', endKid: endC ? (endC.who === 'Lia' ? 'de Lia' : 'de Theo') : '',
       cancelEnd: () => this.setState({ endId: '' }),
       doEnd: () => this.setState({ endId: '', list: list0.filter(c => c !== endC), hist: endC ? [{ t: endC.t, who: endC.who, then: endC.then, meta: 'Encerrado por Ana · hoje' }].concat(hist0) : hist0, toast: '“' + (endC ? endC.t : '') + '” foi encerrado e está no histórico.' })
     };
