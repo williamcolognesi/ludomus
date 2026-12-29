@@ -10,7 +10,7 @@ import type { ParametrosSugestao } from '../domain/repositorio';
 import { MENSAGEM_PADRAO } from '../domain/validar';
 import type { CartaoFila, CartaoPedido as TipoPedido, CartaoResolvido, CartaoSugestao as TipoSugestao, CartaoValidada } from '../domain/tipos';
 import { CartaoPedido } from './CartaoPedido';
-import { CartaoSugestao } from './CartaoSugestao';
+import { CartaoSugestao, type RascunhoSugestao } from './CartaoSugestao';
 import { ResolvidosDoDia } from './ResolvidosDoDia';
 import { CartaoMissao } from './CartaoMissao';
 import estilos from './validar.module.css';
@@ -105,6 +105,7 @@ export function TelaValidar({
   const router = useRouter();
   const [aba, setAba] = useState<Aba>(abaInicial);
   const abas = useRef<(HTMLButtonElement | null)[]>([]);
+  const rascunhos = useRef(new Map<string, RascunhoSugestao | string>());
   const [ocultos, setOcultos] = useState<string[]>([]);
   const [selecao, setSelecao] = useState<string[]>([]);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -158,7 +159,7 @@ export function TelaValidar({
     if (!foco) return;
     const alvo =
       foco === 'lista' || foco === 'primeiro'
-        ? (lista.current?.querySelector<HTMLElement>('article') ?? lista.current ?? document.getElementById('titulo-vazio'))
+        ? (lista.current?.querySelector<HTMLElement>('article') ?? lista.current ?? document.getElementById('titulo-vazio') ?? document.getElementById('vazio-aba'))
         : document.getElementById(`cartao-${foco}`);
     alvo?.focus();
     setFoco(null);
@@ -169,6 +170,10 @@ export function TelaValidar({
 
   function agendar(acao: Acao) {
     setErro(null);
+    // Se o Guardião desfizer (ou a rede falhar), o cartão volta com o que ele já tinha escolhido.
+    if (acao.tipo === 'aprovarSugestao') rascunhos.current.set(acao.id, acao.p);
+    else if (acao.tipo === 'paraDepois') rascunhos.current.set(acao.id, { recado: acao.recado ?? undefined });
+    else if (acao.tipo === 'recusar') rascunhos.current.set(acao.id, acao.recado);
     filaDesfazer.current!.agendar(acao);
     const ids = idsDa(acao);
     const daAba: { id: string }[] = aba === 'loja' ? pedidos : aba === 'sugestoes' ? sugestoes : fila;
@@ -254,13 +259,16 @@ export function TelaValidar({
         {aba === 'loja' ? (
           <>
             {pedidosVisiveis.length === 0 ? (
-              <p className={estilos.dica}>Nenhum pedido esperando.</p>
+              <p id="vazio-aba" tabIndex={-1} className={estilos.dica}>
+                Nenhum pedido esperando.
+              </p>
             ) : (
               <ul ref={lista} tabIndex={-1} className={estilos.lista} aria-label="Pedidos esperando">
                 {pedidosVisiveis.map((c) => (
                   <li key={c.id}>
                     <CartaoPedido
                       cartao={c}
+                      recadoInicial={rascunhos.current.get(c.id) as string | undefined}
                       onEntregar={() => agendar({ tipo: 'entregar', id: c.id })}
                       onRecusar={(recado) => agendar({ tipo: 'recusar', id: c.id, recado })}
                     />
@@ -285,13 +293,16 @@ export function TelaValidar({
         ) : aba === 'sugestoes' ? (
           <>
             {sugestoesVisiveis.length === 0 ? (
-              <p className={estilos.dica}>Nenhuma sugestão esperando.</p>
+              <p id="vazio-aba" tabIndex={-1} className={estilos.dica}>
+                Nenhuma sugestão esperando.
+              </p>
             ) : (
               <ul ref={lista} tabIndex={-1} className={estilos.lista} aria-label="Sugestões esperando">
                 {sugestoesVisiveis.map((c) => (
                   <li key={c.id}>
                     <CartaoSugestao
                       cartao={c}
+                      inicial={rascunhos.current.get(c.id) as RascunhoSugestao | undefined}
                       onAprovar={(p) => agendar({ tipo: 'aprovarSugestao', id: c.id, p })}
                       onParaDepois={(recado) => agendar({ tipo: 'paraDepois', id: c.id, recado })}
                     />

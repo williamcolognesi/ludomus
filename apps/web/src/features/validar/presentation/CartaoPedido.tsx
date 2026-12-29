@@ -8,12 +8,12 @@ import estilos from './validar.module.css';
 
 export const SUGESTOES_DE_RECUSA = ['Neste fim de semana não vai dar. Escolhe outro dia?', 'Vamos combinar esse juntos primeiro.'];
 
-type Props = { cartao: Cartao; onEntregar: () => void; onRecusar: (recado: string) => void };
+type Props = { cartao: Cartao; recadoInicial?: string; onEntregar: () => void; onRecusar: (recado: string) => void };
 
-export function CartaoPedido({ cartao: c, onEntregar, onRecusar }: Props) {
+export function CartaoPedido({ cartao: c, recadoInicial, onEntregar, onRecusar }: Props) {
   const id = useId();
-  const [recusando, setRecusando] = useState(false);
-  const [recado, setRecado] = useState('');
+  const [recusando, setRecusando] = useState(recadoInicial !== undefined);
+  const [recado, setRecado] = useState(recadoInicial ?? '');
   const [erro, setErro] = useState<string | null>(null);
   const tituloId = `titulo-${c.id}`;
 

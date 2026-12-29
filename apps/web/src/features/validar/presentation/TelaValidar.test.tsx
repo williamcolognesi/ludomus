@@ -324,4 +324,48 @@ describe('abas de pedidos e sugestões', () => {
     await user.click(within(screen.getByRole('article', { name: 'Sorvete no fim de semana' })).getByRole('button', { name: 'Marcar como entregue' }));
     expect(document.activeElement).toBe(screen.getByRole('article', { name: 'Chamar um amigo pra dormir' }));
   });
+
+  test('entregar o único pedido leva o foco ao aviso de lista vazia', async () => {
+    render(<TelaValidar guildaId="souza" aba="loja" fila={[]} validadas={[]} pedidos={[pedidoLia]} resolvidos={[]} sugestoes={[]} respondidas={[]} acoes={acoesFalsas()} />);
+    await user.click(within(screen.getByRole('article', { name: 'Sorvete no fim de semana' })).getByRole('button', { name: 'Marcar como entregue' }));
+    expect(document.activeElement).toBe(screen.getByText('Nenhum pedido esperando.'));
+  });
+
+  test('responder a única sugestão leva o foco ao aviso de lista vazia', async () => {
+    render(<TelaValidar guildaId="souza" aba="sugestoes" fila={[]} validadas={[]} pedidos={[]} resolvidos={[]} sugestoes={[sugestaoLia]} respondidas={[]} acoes={acoesFalsas()} />);
+    await user.click(screen.getByRole('button', { name: 'Fica para outra vez' }));
+    expect(document.activeElement).toBe(screen.getByText('Nenhuma sugestão esperando.'));
+  });
+
+  test('Desfazer devolve a sugestão com as escolhas feitas', async () => {
+    const acoes = acoesFalsas();
+    render(tudo(acoes, 'sugestoes'));
+    const cartao = () => screen.getByRole('article', { name: 'Regar as plantas' });
+    await user.click(within(cartao()).getByRole('button', { name: 'Difícil · 20 XP' }));
+    const moedas = within(cartao()).getByLabelText('Moedas');
+    await user.clear(moedas);
+    await user.type(moedas, '15');
+    await user.click(within(cartao()).getByRole('button', { name: 'Sábado' }));
+    await user.click(within(cartao()).getByRole('button', { name: 'Noite' }));
+    await user.type(within(cartao()).getByLabelText(/Recado para Lia/), 'Adorei');
+    await user.click(within(cartao()).getByRole('button', { name: 'Aprovar missão' }));
+    await user.click(screen.getByRole('button', { name: 'Desfazer' }));
+    expect(within(cartao()).getByRole('button', { name: 'Difícil · 20 XP' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(cartao()).getByLabelText('Moedas')).toHaveValue(15);
+    expect(within(cartao()).getByRole('button', { name: 'Sábado' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(cartao()).getByRole('button', { name: 'Noite' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(cartao()).getByLabelText(/Recado para Lia/)).toHaveValue('Adorei');
+    await avancar(6000);
+    expect(acoes.aprovarSugestao).not.toHaveBeenCalled();
+  });
+
+  test('Desfazer a recusa devolve o pedido com o recado aberto', async () => {
+    render(tudo(acoesFalsas()));
+    const cartao = () => screen.getByRole('article', { name: 'Sorvete no fim de semana' });
+    await user.click(within(cartao()).getByRole('button', { name: 'Recusar com recado' }));
+    await user.type(within(cartao()).getByLabelText('Recado para Lia (obrigatório)'), 'Hoje não');
+    await user.click(within(cartao()).getByRole('button', { name: 'Recusar e devolver as moedas' }));
+    await user.click(screen.getByRole('button', { name: 'Desfazer' }));
+    expect(within(cartao()).getByLabelText('Recado para Lia (obrigatório)')).toHaveValue('Hoje não');
+  });
 });

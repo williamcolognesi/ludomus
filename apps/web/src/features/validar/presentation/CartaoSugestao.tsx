@@ -19,7 +19,10 @@ const PERIODOS: [Periodo, string][] = [
   ['noite', 'Noite'],
 ];
 
-type Props = { cartao: Cartao; onAprovar: (p: ParametrosSugestao) => void; onParaDepois: (recado: string | null) => void };
+/** O que o Guardião já tinha escolhido antes de um Desfazer. */
+export type RascunhoSugestao = Partial<ParametrosSugestao>;
+
+type Props = { cartao: Cartao; inicial?: RascunhoSugestao; onAprovar: (p: ParametrosSugestao) => void; onParaDepois: (recado: string | null) => void };
 
 function Opcoes<T extends string>({ titulo, opcoes, valor, onEscolher }: { titulo: string; opcoes: [T, string][]; valor: T; onEscolher: (v: T) => void }) {
   return (
@@ -36,13 +39,13 @@ function Opcoes<T extends string>({ titulo, opcoes, valor, onEscolher }: { titul
   );
 }
 
-export function CartaoSugestao({ cartao: c, onAprovar, onParaDepois }: Props) {
+export function CartaoSugestao({ cartao: c, inicial = {}, onAprovar, onParaDepois }: Props) {
   const id = useId();
-  const [dificuldade, setDificuldade] = useState<Dificuldade>('media');
-  const [moedas, setMoedas] = useState('10');
-  const [data, setData] = useState(c.diaPadrao);
-  const [periodo, setPeriodo] = useState<Periodo>('tarde');
-  const [recado, setRecado] = useState('');
+  const [dificuldade, setDificuldade] = useState<Dificuldade>(inicial.dificuldade ?? 'media');
+  const [moedas, setMoedas] = useState(String(inicial.moedas ?? 10));
+  const [data, setData] = useState(inicial.data && c.dias.some((d) => d.data === inicial.data) ? inicial.data : c.diaPadrao);
+  const [periodo, setPeriodo] = useState<Periodo>(inicial.periodo ?? 'tarde');
+  const [recado, setRecado] = useState(inicial.recado ?? '');
   const [erroMoedas, setErroMoedas] = useState<string | null>(null);
   const [erroRecado, setErroRecado] = useState<string | null>(null);
   const tituloId = `titulo-${c.id}`;
