@@ -75,11 +75,13 @@ select is(public.meu_dia() -> 'estrelas', '9'::jsonb, 'e o saldo novo');
 
 -- Usar e tirar ---------------------------------------------------------------
 select public.comprar_item('chapeu_festa');
-select is(public.meu_dia() #> '{heroi,usando}', '["laco", "chapeu_festa"]'::jsonb, 'dá para usar mais de um');
-select public.usar_item('laco', false);
-select is(pg_temp.estado('laco'), 'guardado', 'tirou, mas continua dele');
+select is(public.meu_dia() #> '{heroi,usando}', '["chapeu_festa"]'::jsonb, 'um por lugar: o chapéu tira o laço');
+select is(pg_temp.estado('laco'), 'guardado', 'que continua dele');
 select public.usar_item('laco', true);
-select is(pg_temp.estado('laco'), 'usando', 'colocou de volta sem pagar');
+select is(public.meu_dia() #> '{heroi,usando}', '["laco"]'::jsonb, 'colocou o laço de volta sem pagar, e o chapéu saiu');
+select public.usar_item('laco', false);
+select is(public.meu_dia() #> '{heroi,usando}', '[]'::jsonb, 'dá para tirar tudo');
+select public.usar_item('laco', true);
 select throws_ok($$select public.usar_item('coroa', true)$$, 'P0001', 'item_nao_encontrado', 'só usa o que tem');
 
 -- Visual ---------------------------------------------------------------------
@@ -90,7 +92,7 @@ select is(public.meu_heroi() #>> '{proximo,libera}', 'o skate', 'libera o item d
 select is(jsonb_array_length(public.meu_heroi() -> 'itens'), 11, '11 itens no Radical');
 select is(public.meu_dia() #> '{heroi,usando}', '[]'::jsonb, 'o laço fica guardado');
 select public.trocar_visual('fofo');
-select is(public.meu_dia() #> '{heroi,usando}', '["laco", "chapeu_festa"]'::jsonb, 'e volta como estava');
+select is(public.meu_dia() #> '{heroi,usando}', '["laco"]'::jsonb, 'e volta como estava');
 select throws_ok($$select public.trocar_visual(null)$$, 'P0001', 'visual_invalido', 'sem visual');
 
 -- Raros ----------------------------------------------------------------------
@@ -98,11 +100,23 @@ select pg_temp.ganha(pg_temp.lia(), 100, 5700);
 select is(public.meu_heroi() #>> '{nivel,numero}', '12', 'nível 12');
 select is(public.meu_heroi() #> '{proximo,libera}', 'null'::jsonb, 'depois do 12 não há item novo');
 select is(public.comprar_item('oculos_raros'), 78, 'óculos raros por 25');
+select is(public.meu_dia() #> '{heroi,usando}', '["laco", "oculos_raros"]'::jsonb, 'lugares diferentes ficam juntos');
 select is(pg_temp.estado('gravata'), 'disponivel', 'gravata no Fofo');
 select public.trocar_visual('radical');
 select is(pg_temp.estado('oculos_raros'), 'usando', 'raro vale nos dois visuais');
 select is((select x ->> 'nome' from jsonb_array_elements(public.meu_heroi() -> 'itens') x where x ->> 'codigo' = 'oculos_raros'), 'Óculos neon', 'com o nome do visual');
 select throws_ok($$select public.comprar_item('gravata')$$, 'P0001', 'item_nao_encontrado', 'gravata não existe no Radical');
+
+select public.comprar_item('bone');
+select is(public.meu_dia() #> '{heroi,usando}', '["bone", "oculos_raros"]'::jsonb, 'boné no Radical');
+select public.trocar_visual('fofo');
+select is(public.meu_dia() #> '{heroi,usando}', '["laco", "oculos_raros"]'::jsonb, 'o boné não tira o laço do outro visual');
+select public.trocar_visual('radical');
+select public.comprar_item('chapeu_cogumelo');
+select is(public.meu_dia() #> '{heroi,usando}', '["oculos_raros", "chapeu_cogumelo"]'::jsonb, 'o raro tira o boné');
+select public.trocar_visual('fofo');
+select is(public.meu_dia() #> '{heroi,usando}', '["oculos_raros", "chapeu_cogumelo"]'::jsonb, 'e o laço, porque vale nos dois visuais');
+select throws_ok($$select public._vestir(pg_temp.lia(), 'laco')$$, '42501', null, 'a função de dentro não abre para o app');
 
 -- Quem pode ------------------------------------------------------------------
 select pg_temp.entra('theo');
@@ -114,8 +128,8 @@ select throws_ok($$select public.comprar_item('laco')$$, 'P0001', 'nao_e_jogador
 select throws_ok($$select public.usar_item('laco', false)$$, 'P0001', 'nao_e_jogador', 'nem tira');
 select throws_ok($$select public.trocar_visual('fofo')$$, 'P0001', 'nao_e_jogador', 'nem troca o visual por aqui');
 select is(public.meu_heroi(), null, 'e não tem herói');
-select is((select count(*)::int from public.itens_jogador), 3, 'mas vê os itens da guilda');
-select is(jsonb_array_length(public.dados_do_jogador(pg_temp.lia()) -> 'itens_do_heroi'), 3, 'os itens vão no arquivo de dados');
+select is((select count(*)::int from public.itens_jogador), 5, 'mas vê os itens da guilda');
+select is(jsonb_array_length(public.dados_do_jogador(pg_temp.lia()) -> 'itens_do_heroi'), 5, 'os itens vão no arquivo de dados');
 select pg_temp.entra('outra');
 select is((select count(*)::int from public.itens_jogador), 0, 'outra guilda não vê nada');
 
