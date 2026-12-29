@@ -185,11 +185,7 @@ class _LojaPageState extends ConsumerState<LojaPage> {
           ],
           if (loja.recompensas.isEmpty) ...[
             const SizedBox(height: LmTokens.space6),
-            EstadoEspecialCard(
-              icone: const LmIcone(LmIcones.loja, tamanho: 28),
-              titulo: textos.vaziaTitulo,
-              texto: textos.vaziaTexto,
-            ),
+            EstadoEspecialCard(titulo: textos.vaziaTitulo, texto: textos.vaziaTexto),
           ] else ...[
             if (loja.moedas == 0 && loja.pedidos.isEmpty) ...[
               const SizedBox(height: LmTokens.space2),

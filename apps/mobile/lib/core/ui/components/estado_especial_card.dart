@@ -2,19 +2,12 @@ import 'package:flutter/material.dart';
 
 import 'componentes.dart';
 
-/// Cartão grande no lugar do conteúdo: dia livre ou falha ao abrir.
+/// Cartão grande no lugar do conteúdo: dia livre, loja vazia ou falha ao abrir.
 class EstadoEspecialCard extends StatelessWidget {
-  const EstadoEspecialCard({
-    super.key,
-    required this.icone,
-    required this.titulo,
-    required this.texto,
-    this.acao,
-    this.aoAgir,
-  });
+  const EstadoEspecialCard({super.key, this.icone, required this.titulo, required this.texto, this.acao, this.aoAgir});
 
-  /// Aparece com 28 de tamanho, na cor de destaque.
-  final Widget icone;
+  /// Opcional. Aparece com 28 de tamanho, na cor de destaque.
+  final Widget? icone;
   final String titulo;
   final String texto;
   final String? acao;
@@ -32,17 +25,19 @@ class EstadoEspecialCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: LmTokens.spacePx16, vertical: LmTokens.spacePx18),
       child: Column(
         children: [
-          Container(
-            width: 56,
-            height: 56,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(color: c.primariaSuave, shape: BoxShape.circle, border: c.bordaDeContraste),
-            child: IconTheme(
-              data: IconThemeData(color: c.primariaEscura, size: 28),
-              child: icone,
+          if (icone case final icone?) ...[
+            Container(
+              width: 56,
+              height: 56,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: c.primariaSuave, shape: BoxShape.circle, border: c.bordaDeContraste),
+              child: IconTheme(
+                data: IconThemeData(color: c.primariaEscura, size: 28),
+                child: icone,
+              ),
             ),
-          ),
-          const SizedBox(height: LmTokens.space5),
+            const SizedBox(height: LmTokens.space5),
+          ],
           Semantics(
             header: true,
             child: Text(titulo, style: t.titleMedium, textAlign: TextAlign.center),
