@@ -82,14 +82,19 @@ class _RestoDoPeriodoState extends State<RestoDoPeriodo> {
   }
 }
 
-/// Só a agenda, sempre aberta: no dia livre e no dia só com missões sem pressa.
+/// Só a agenda, sem linha do tempo: no dia livre e no dia só com missões sem pressa.
 class AgendaDaEscola extends StatelessWidget {
   const AgendaDaEscola({super.key, required this.agenda});
 
   final List<ItemDaAgenda> agenda;
 
   @override
-  Widget build(BuildContext context) => _LinhaDoTempo([for (final a in agenda) _Item.agenda(a)]);
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    explicitChildNodes: true,
+    label: 'Da escola',
+    child: Column(spacing: LmTokens.space4, children: [for (final a in agenda) _Item.agenda(a, naLinha: false)]),
+  );
 }
 
 class _LinhaDoTempo extends StatelessWidget {
@@ -126,9 +131,10 @@ class _Item extends StatelessWidget {
         StatusMissao.feita => 'feita',
       },
       feita = !m.pendente,
-      escola = false;
+      escola = false,
+      naLinha = true;
 
-  _Item.agenda(ItemDaAgenda a)
+  _Item.agenda(ItemDaAgenda a, {this.naLinha = true})
     : titulo = a.titulo,
       icone = LmIcones.escola,
       nota = TextosMeuDia.quando(a),
@@ -141,6 +147,9 @@ class _Item extends StatelessWidget {
   final bool feita;
   final bool escola;
 
+  /// Com o ponto da linha do tempo.
+  final bool naLinha;
+
   @override
   Widget build(BuildContext context) {
     final c = context.cores;
@@ -151,15 +160,17 @@ class _Item extends StatelessWidget {
         children: [
           Container(
             constraints: const BoxConstraints(minHeight: 40),
-            padding: const EdgeInsets.symmetric(horizontal: LmTokens.space5, vertical: LmTokens.space2),
+            padding: naLinha
+                ? const EdgeInsets.symmetric(horizontal: LmTokens.space5, vertical: LmTokens.space2)
+                : const EdgeInsets.symmetric(horizontal: LmTokens.space7, vertical: LmTokens.space5),
             decoration: BoxDecoration(
               color: escola
                   ? c.ouroMaisSuave
                   : feita
                   ? c.primariaMaisSuave
                   : c.superficie,
-              borderRadius: BorderRadius.circular(LmTokens.radiusLg),
-              border: Border.all(color: c.borda, width: c.larguraBorda),
+              borderRadius: BorderRadius.circular(naLinha ? LmTokens.radiusLg : LmTokens.radiusXl),
+              border: naLinha ? Border.all(color: c.borda, width: c.larguraBorda) : c.bordaDeContraste,
             ),
             child: Row(
               spacing: LmTokens.space5,
@@ -173,31 +184,32 @@ class _Item extends StatelessWidget {
                       ? c.primariaEscura
                       : c.textoSuave,
                 ),
-                Expanded(child: Text(titulo, style: t.labelLarge)),
-                Text(nota, style: t.bodySmall),
+                Expanded(child: Text(titulo, style: naLinha ? t.labelLarge : t.titleSmall)),
+                Text(nota, style: naLinha ? t.bodySmall : t.bodySmall!.copyWith(color: c.textoOuro)),
               ],
             ),
           ),
-          Positioned(
-            left: -21,
-            top: 0,
-            bottom: 0,
-            child: Center(
-              child: Container(
-                width: 12,
-                height: 12,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: escola
-                      ? c.moeda
-                      : feita
-                      ? c.primaria
-                      : c.bordaForte,
-                  border: Border.all(color: c.superficie, width: 2),
+          if (naLinha)
+            Positioned(
+              left: -21,
+              top: 0,
+              bottom: 0,
+              child: Center(
+                child: Container(
+                  width: 12,
+                  height: 12,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: escola
+                        ? c.moeda
+                        : feita
+                        ? c.primaria
+                        : c.bordaForte,
+                    border: Border.all(color: c.superficie, width: 2),
+                  ),
                 ),
               ),
             ),
-          ),
         ],
       ),
     );

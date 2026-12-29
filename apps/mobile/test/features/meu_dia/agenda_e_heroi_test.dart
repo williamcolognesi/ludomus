@@ -202,6 +202,11 @@ void main() {
       }
     }
 
+    test('sem os óculos em uso, o Brasa comemora sem óculos', () {
+      final festa = File('assets/heroi/radical/frente_festa.svg').readAsStringSync();
+      expect(festa, isNot(contains('#15151b')), reason: 'nada aparece de graça');
+    });
+
     testWidgets('na página: aparece no dia livre, sem tirar o convite de sugerir', (tester) async {
       final c = await _abrirPagina(tester, (d) => d.copyWith(missoes: [], agenda: [_prova]));
       expect(find.text('Hoje é dia livre!'), findsOneWidget);
