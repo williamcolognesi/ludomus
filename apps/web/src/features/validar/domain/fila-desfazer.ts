@@ -38,6 +38,12 @@ export class FilaDesfazer<T> {
 
   enviarAgora(): void {
     const acao = this.desfazer();
-    if (acao !== null) void this.enviar(acao);
+    // Quem envia trata os próprios erros; aqui só evitamos uma rejeição solta.
+    if (acao === null) return;
+    try {
+      void Promise.resolve(this.enviar(acao)).catch(() => {});
+    } catch {
+      // idem para erro síncrono
+    }
   }
 }

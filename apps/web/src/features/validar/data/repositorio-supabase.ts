@@ -94,8 +94,9 @@ export class RepositorioValidarSupabase implements RepositorioValidar {
   }
 
   async aprovar(id: string, recado: string | null) {
-    const { error } = await this.supabase.rpc('aprovar_missao', { p_ocorrencia_id: id, p_recado: recado ?? undefined });
+    const { data, error } = await this.supabase.rpc('aprovar_missao', { p_ocorrencia_id: id, p_recado: recado ?? undefined });
     lancar(error);
+    return { jaEstavaAprovada: Boolean((data as { ja_estava_aprovada?: boolean }[] | null)?.[0]?.ja_estava_aprovada) };
   }
 
   async devolver(id: string, recado: string) {

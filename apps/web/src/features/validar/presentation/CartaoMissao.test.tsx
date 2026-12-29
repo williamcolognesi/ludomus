@@ -88,4 +88,17 @@ describe('CartaoMissao', () => {
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
     expect(screen.getByText('Não foi possível mostrar a foto agora.')).toBeInTheDocument();
   });
+
+  test('foto ou áudio sem link explica o motivo', () => {
+    const { rerender } = render(<CartaoMissao cartao={{ ...cartaoFoto, provaUrl: null, provaTipo: null, provaIndisponivel: 'foto' }} {...props} />);
+    expect(screen.getByText('Não foi possível mostrar a foto agora.')).toBeInTheDocument();
+    rerender(<CartaoMissao cartao={{ ...cartaoFoto, prova: 'Áudio', provaUrl: null, provaTipo: null, provaIndisponivel: 'audio' }} {...props} />);
+    expect(screen.getByText('Não foi possível tocar o áudio agora.')).toBeInTheDocument();
+  });
+
+  test('áudio que não carrega vira aviso', () => {
+    render(<CartaoMissao cartao={{ ...cartaoFoto, prova: 'Áudio', provaTipo: 'audio', provaUrl: 'https://assinado/a.m4a' }} {...props} />);
+    fireEvent.error(screen.getByLabelText('Áudio enviado por Lia: Arrumar a cama'));
+    expect(screen.getByText('Não foi possível tocar o áudio agora.')).toBeInTheDocument();
+  });
 });

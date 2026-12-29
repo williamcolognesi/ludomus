@@ -44,6 +44,8 @@ export interface CartaoFila {
   provaUrl: string | null;
   provaTipo: 'foto' | 'audio' | null;
   provaExpirou: boolean;
+  /** Foto ou áudio que deveria estar lá mas não deu para mostrar (link não gerado). */
+  provaIndisponivel: 'foto' | 'audio' | null;
   notaAjuda: string | null;
   selecionavel: boolean;
 }

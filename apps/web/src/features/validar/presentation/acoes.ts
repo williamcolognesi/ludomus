@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { repositorioValidar } from '../data/repositorio-servidor';
-import { aprovarLote, mensagemDoErro } from '../domain/validar';
+import { aprovar, aprovarLote, mensagemDoErro } from '../domain/validar';
 
 // Revalida o painel inteiro da guilda: a fila e o contador "Validar" do menu.
 const atualizarPainel = () => revalidatePath('/g/[guildaId]', 'layout');
@@ -19,11 +19,12 @@ async function tentar(acao: () => Promise<void>): Promise<string | null> {
 }
 
 export async function aprovarAction(id: string, recado: string | null): Promise<string | null> {
-  const repo = await repositorioValidar();
-  return tentar(() => repo.aprovar(id, recado));
+  const erro = await aprovar(await repositorioValidar(), id, recado);
+  atualizarPainel();
+  return erro;
 }
 
-export async function aprovarLoteAction(ids: string[]): Promise<string[]> {
+export async function aprovarLoteAction(ids: string[]): Promise<{ id: string; erro: string }[]> {
   const erros = await aprovarLote(await repositorioValidar(), ids);
   atualizarPainel();
   return erros;

@@ -105,6 +105,62 @@ describe('TelaValidar', () => {
     expect(refresh).toHaveBeenCalled();
   });
 
+  test('falha de rede devolve o cartão e avisa', async () => {
+    const acoes = acoesFalsas();
+    acoes.aprovar.mockRejectedValue(new Error('Failed to fetch'));
+    render(<TelaValidar guildaId="souza" fila={[cartaoFoto]} validadas={[]} acoes={acoes} />);
+    const cartao = within(fila()).getByRole('article', { name: 'Arrumar a cama' });
+    await user.click(within(cartao).getByRole('button', { name: 'Aprovar' }));
+    await user.click(within(cartao).getByRole('button', { name: 'Aprovar' }));
+    await avancar(5100);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível salvar agora. Tente de novo.');
+    expect(within(fila()).getByRole('article', { name: 'Arrumar a cama' })).toBeInTheDocument();
+  });
+
+  test('erro no lote diz qual missão falhou e devolve só ela', async () => {
+    const acoes = acoesFalsas();
+    acoes.aprovarLote.mockResolvedValue([{ id: 'o2', erro: 'Essa missão não está esperando confirmação.' }]);
+    render(<TelaValidar guildaId="souza" fila={[cartaoFoto, cartaoFrase]} validadas={[]} acoes={acoes} />);
+    await user.click(screen.getByRole('checkbox', { name: 'Selecionar todas' }));
+    await user.click(screen.getByRole('button', { name: 'Aprovar selecionadas (Lia 1, Theo 1)' }));
+    await avancar(5100);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ler 10 páginas (Theo): Essa missão não está esperando confirmação.');
+  });
+
+  test('ao validar, o foco vai para a próxima missão', async () => {
+    render(<TelaValidar guildaId="souza" fila={[cartaoFoto, cartaoFrase]} validadas={[]} acoes={acoesFalsas()} />);
+    const cartao = within(fila()).getByRole('article', { name: 'Arrumar a cama' });
+    await user.click(within(cartao).getByRole('button', { name: 'Aprovar' }));
+    await user.click(within(cartao).getByRole('button', { name: 'Aprovar' }));
+    expect(document.activeElement).toBe(within(fila()).getByRole('article', { name: 'Ler 10 páginas' }));
+  });
+
+  test('ao validar a última, o foco vai para o título da tela de validação', async () => {
+    render(<TelaValidar guildaId="souza" fila={[cartaoFoto]} validadas={[validadaMinha]} acoes={acoesFalsas()} />);
+    const cartao = within(fila()).getByRole('article', { name: 'Arrumar a cama' });
+    await user.click(within(cartao).getByRole('button', { name: 'Aprovar' }));
+    await user.click(within(cartao).getByRole('button', { name: 'Aprovar' }));
+    expect(document.activeElement).toHaveAccessibleName('Missões esperando');
+  });
+
+  test('sem nada mais na tela, o foco vai para o aviso de fila vazia', async () => {
+    render(<TelaValidar guildaId="souza" fila={[cartaoFoto]} validadas={[]} acoes={acoesFalsas()} />);
+    const cartao = within(fila()).getByRole('article', { name: 'Arrumar a cama' });
+    await user.click(within(cartao).getByRole('button', { name: 'Aprovar' }));
+    await user.click(within(cartao).getByRole('button', { name: 'Aprovar' }));
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Nada para validar ainda' }));
+  });
+
+  test('dados novos tiram da seleção o que outro Guardião já validou', async () => {
+    const acoes = acoesFalsas();
+    const { rerender } = render(<TelaValidar guildaId="souza" fila={[cartaoFoto, cartaoFrase]} validadas={[]} acoes={acoes} />);
+    await user.click(screen.getByRole('checkbox', { name: 'Selecionar todas' }));
+    expect(screen.getByText('2 selecionada(s)')).toBeInTheDocument();
+    rerender(<TelaValidar guildaId="souza" fila={[cartaoFrase]} validadas={[]} acoes={acoes} />);
+    expect(screen.getByText('1 selecionada(s)')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Aprovar selecionadas (Theo 1)' })).toBeInTheDocument();
+  });
+
   test('sair da tela envia o que estava pendente', async () => {
     const acoes = acoesFalsas();
     const { unmount } = render(<TelaValidar guildaId="souza" fila={[cartaoFoto]} validadas={[]} acoes={acoes} />);

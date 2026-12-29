@@ -55,4 +55,15 @@ describe('FilaDesfazer', () => {
     vi.advanceTimersByTime(10_000);
     expect(enviar).toHaveBeenCalledExactlyOnceWith('a');
   });
+
+  test('envio que falha não vira rejeição solta', async () => {
+    const enviar = vi.fn(async () => {
+      throw new Error('rede');
+    });
+    const fila = new FilaDesfazer<string>(enviar);
+    fila.agendar('a');
+    expect(() => fila.enviarAgora()).not.toThrow();
+    await Promise.resolve();
+    expect(enviar).toHaveBeenCalledOnce();
+  });
 });

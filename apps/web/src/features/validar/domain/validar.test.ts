@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import type { RepositorioValidar } from './repositorio';
 import { ErroDoBanco, type OcorrenciaEsperando, type OcorrenciaValidada } from './tipos';
-import { aprovarLote, carregarValidar, validarRecado } from './validar';
+import { aprovar, aprovarLote, carregarValidar, validarRecado } from './validar';
 
 const agora = new Date('2026-12-29T15:00:00Z');
 
@@ -40,9 +40,11 @@ class RepoFalso implements RepositorioValidar {
   async linkDaProva(caminho: string) {
     return caminho === 'apagada' ? null : `https://assinado/${caminho}`;
   }
+  jaAprovada = false;
   async aprovar(id: string) {
     if (id === this.falhaEm) throw new ErroDoBanco('Essa missão já foi confirmada.');
     this.aprovados.push(id);
+    return { jaEstavaAprovada: this.jaAprovada };
   }
   async devolver() {}
   async elogiar() {}
@@ -78,19 +80,23 @@ describe('carregarValidar · fila', () => {
       provaUrl: 'https://assinado/g/o1/foto.jpg',
       provaTipo: 'foto',
       provaExpirou: false,
+      provaIndisponivel: null,
       notaAjuda: null,
       selecionavel: true,
     });
+    expect(fila[0].provaIndisponivel).toBeNull();
   });
 
-  test('prova que não gera link não quebra o cartão', async () => {
+  test('prova que não gera link não quebra o cartão e avisa', async () => {
     const { fila } = await carregarValidar(new RepoFalso([{ ...base, provaCaminho: 'apagada' }]), 'g', 'ana', agora);
-    expect(fila[0]).toMatchObject({ provaUrl: null, provaTipo: null, selecionavel: true });
+    expect(fila[0]).toMatchObject({ provaUrl: null, provaTipo: null, provaIndisponivel: 'foto', selecionavel: true });
+    const semCaminho = await carregarValidar(new RepoFalso([{ ...base, confirmacao: 'audio', provaCaminho: null }]), 'g', 'ana', agora);
+    expect(semCaminho.fila[0].provaIndisponivel).toBe('audio');
   });
 
   test('prova expirada fica fora da seleção e sem link', async () => {
     const { fila } = await carregarValidar(new RepoFalso([{ ...base, provaCaminho: null, provaExpirou: true }]), 'g', 'ana', agora);
-    expect(fila[0]).toMatchObject({ provaExpirou: true, provaUrl: null, selecionavel: false });
+    expect(fila[0]).toMatchObject({ provaExpirou: true, provaUrl: null, provaIndisponivel: null, selecionavel: false });
   });
 
   test('autonomia mostra só o XP; ajuda vira nota; áudio vira tipo audio', async () => {
@@ -139,9 +145,9 @@ describe('carregarValidar · validadas hoje', () => {
   });
 });
 
-test('aprovarLote segue depois de uma falha e devolve a mensagem', async () => {
+test('aprovarLote segue depois de uma falha e diz qual falhou', async () => {
   const repo = new RepoFalso([], [], 'b');
-  expect(await aprovarLote(repo, ['a', 'b', 'c'])).toEqual(['Essa missão já foi confirmada.']);
+  expect(await aprovarLote(repo, ['a', 'b', 'c'])).toEqual([{ id: 'b', erro: 'Essa missão já foi confirmada.' }]);
   expect(repo.aprovados).toEqual(['a', 'c']);
 });
 
@@ -150,7 +156,22 @@ test('aprovarLote com erro desconhecido usa a mensagem padrão', async () => {
   repo.aprovar = async () => {
     throw new Error('rede');
   };
-  expect(await aprovarLote(repo, ['a'])).toEqual(['Não foi possível salvar agora. Tente de novo.']);
+  expect(await aprovarLote(repo, ['a'])).toEqual([{ id: 'a', erro: 'Não foi possível salvar agora. Tente de novo.' }]);
+});
+
+test('aprovar com recado quando outro Guardião já aprovou avisa que o recado não foi', async () => {
+  const repo = new RepoFalso();
+  expect(await aprovar(repo, 'a', 'Capricho!')).toBeNull();
+  repo.jaAprovada = true;
+  expect(await aprovar(repo, 'a', null)).toBeNull();
+  expect(await aprovar(repo, 'a', 'Capricho!')).toBe(
+    'Outro Guardião já tinha aprovado esta missão, e o seu recado não foi enviado. Se ela ainda não tiver recado, use Elogiar em Validadas hoje.',
+  );
+});
+
+test('aprovar com erro do banco devolve a mensagem', async () => {
+  const repo = new RepoFalso([], [], 'b');
+  expect(await aprovar(repo, 'b', null)).toBe('Essa missão já foi confirmada.');
 });
 
 test('validarRecado', () => {

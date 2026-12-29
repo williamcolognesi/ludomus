@@ -13,6 +13,7 @@ export const cartaoFoto: CartaoFila = {
   provaUrl: 'https://assinado/foto.jpg',
   provaTipo: 'foto',
   provaExpirou: false,
+  provaIndisponivel: null,
   notaAjuda: null,
   selecionavel: true,
 };

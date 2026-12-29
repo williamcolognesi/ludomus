@@ -16,14 +16,17 @@ type Props = {
   onDevolver: (recado: string) => void;
 };
 
+const FOTO_INDISPONIVEL = 'Não foi possível mostrar a foto agora.';
+const AUDIO_INDISPONIVEL = 'Não foi possível tocar o áudio agora.';
+
 export function CartaoMissao({ cartao: c, selecionado, onSelecionar, onAprovar, onDevolver }: Props) {
   const [aberto, setAberto] = useState<'aprovar' | 'devolver' | null>(null);
-  const [fotoFalhou, setFotoFalhou] = useState(false);
+  const [provaFalhou, setProvaFalhou] = useState(false);
   const tituloId = `titulo-${c.id}`;
   const descricao = `${c.titulo}, de ${c.jogador}`;
 
   return (
-    <article className={estilos.cartao} aria-labelledby={tituloId}>
+    <article id={`cartao-${c.id}`} tabIndex={-1} className={estilos.cartao} aria-labelledby={tituloId}>
       <div className={estilos.topo}>
         <span className={c.kid ? estilos.jogadorKid : estilos.jogadorTeen}>{c.jogador}</span>
         <span className={estilos.meta}>
@@ -43,20 +46,28 @@ export function CartaoMissao({ cartao: c, selecionado, onSelecionar, onAprovar, 
       <p className={estilos.meta}>{[c.habilidade, c.pontos].filter(Boolean).join(' · ')}</p>
 
       {c.provaExpirou && <p className={estilos.avisoExpirou}>{EXPIROU}</p>}
+      {(c.provaIndisponivel === 'foto' || (c.provaTipo === 'foto' && provaFalhou)) && <p className={estilos.dica}>{FOTO_INDISPONIVEL}</p>}
+      {(c.provaIndisponivel === 'audio' || (c.provaTipo === 'audio' && provaFalhou)) && <p className={estilos.dica}>{AUDIO_INDISPONIVEL}</p>}
       {c.provaTipo === 'foto' && c.provaUrl && (
         <>
-          {fotoFalhou ? (
-            <p className={estilos.dica}>Não foi possível mostrar a foto agora.</p>
-          ) : (
+          {!provaFalhou && (
             // eslint-disable-next-line @next/next/no-img-element -- link assinado e temporário, fora do otimizador
-            <img className={estilos.foto} src={c.provaUrl} alt={`Foto enviada por ${c.jogador}: ${c.titulo}`} onError={() => setFotoFalhou(true)} />
+            <img className={estilos.foto} src={c.provaUrl} alt={`Foto enviada por ${c.jogador}: ${c.titulo}`} onError={() => setProvaFalhou(true)} />
           )}
           <p className={estilos.dica}>A foto é apagada depois que você aprovar ou devolver.</p>
         </>
       )}
       {c.provaTipo === 'audio' && c.provaUrl && (
         <>
-          <audio className={estilos.audio} controls src={c.provaUrl} aria-label={`Áudio enviado por ${c.jogador}: ${c.titulo}`} />
+          {!provaFalhou && (
+            <audio
+              className={estilos.audio}
+              controls
+              src={c.provaUrl}
+              aria-label={`Áudio enviado por ${c.jogador}: ${c.titulo}`}
+              onError={() => setProvaFalhou(true)}
+            />
+          )}
           <p className={estilos.dica}>Ouça antes de confirmar: o áudio é apagado depois que você aprovar ou devolver.</p>
         </>
       )}
