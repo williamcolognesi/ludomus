@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/ui/components/componentes.dart';
+import 'componentes.dart';
 
-/// Cartão grande que ocupa o lugar das missões: dia livre ou falha ao abrir.
+/// Cartão grande no lugar do conteúdo: dia livre ou falha ao abrir.
 class EstadoEspecialCard extends StatelessWidget {
   const EstadoEspecialCard({
     super.key,

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/erros/falha.dart';
+import '../../../../core/router/barra_do_jogo.dart';
 import '../../../../core/router/rotas.dart';
 import '../../../../core/sessao/sessao_jogador.dart';
 import '../../../../core/tempo/fuso.dart';
@@ -17,7 +18,6 @@ import '../textos_meu_dia.dart';
 import '../widgets/botao_mais.dart';
 import '../widgets/cabecalho_meu_dia.dart';
 import '../widgets/chefe_card.dart';
-import '../widgets/estado_especial_card.dart';
 import '../widgets/heroi_card.dart';
 import '../widgets/missao_atual_card.dart';
 import '../widgets/mudar_ordem_link.dart';
@@ -50,6 +50,8 @@ class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
   @override
   void initState() {
     super.initState();
+    // Voltou de outra aba: o herói pode ter mudado de roupa. O dia que já estava continua na tela enquanto isso.
+    ref.invalidate(meuDiaProvider);
     // O Guardião pode ter aprovado ou mudado algo, ou o dia virou, com o app fechado.
     unawaited(ref.read(capturaDeProvaProvider).apagarSobras());
     _ciclo = AppLifecycleListener(onResume: () => ref.invalidate(meuDiaProvider));
@@ -190,26 +192,7 @@ class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
           ),
         ),
       ),
-      bottomNavigationBar: DecoratedBox(
-        position: DecorationPosition.foreground,
-        decoration: BoxDecoration(
-          border: Border(
-            top: BorderSide(color: context.cores.borda, width: context.cores.larguraBorda),
-          ),
-        ),
-        child: NavigationBar(
-          selectedIndex: 0,
-          onDestinationSelected: (i) {
-            if (i != 0) _emBreve(const ['Hoje', 'Herói', 'Loja', 'Conquistas'][i]);
-          },
-          destinations: const [
-            NavigationDestination(icon: LmIcone(LmIcones.hoje), label: 'Hoje'),
-            NavigationDestination(icon: LmIcone(LmIcones.heroi), label: 'Herói'),
-            NavigationDestination(icon: LmIcone(LmIcones.loja), label: 'Loja'),
-            NavigationDestination(icon: LmIcone(LmIcones.conquistas), label: 'Conquistas'),
-          ],
-        ),
-      ),
+      bottomNavigationBar: const BarraDoJogo(atual: AbaDoJogo.hoje),
     );
   }
 

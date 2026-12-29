@@ -7,6 +7,7 @@ import '../../features/entrada/presentation/paginas/castelo_page.dart';
 import '../../features/entrada/presentation/paginas/celular_conectado_page.dart';
 import '../../features/entrada/presentation/paginas/quem_vai_jogar_page.dart';
 import '../../features/entrada/presentation/paginas/segredo_page.dart';
+import '../../features/heroi/presentation/paginas/heroi_page.dart';
 import '../../features/meu_dia/presentation/paginas/meu_dia_page.dart';
 import '../../features/meu_dia/presentation/paginas/ordem_page.dart';
 import '../sessao/sessao_jogador.dart';
@@ -25,7 +26,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     refreshListenable: mudou,
     redirect: (context, state) {
       final temJogador = ref.read(sessaoJogadorProvider) != null;
-      final noJogo = state.matchedLocation.startsWith(Rotas.meuDia);
+      final noJogo = const [Rotas.meuDia, Rotas.heroi].any(state.matchedLocation.startsWith);
       if (!temJogador && noJogo) return Rotas.quemVaiJogar;
       if (temJogador && !noJogo) return Rotas.meuDia;
       return null;
@@ -51,13 +52,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: Rotas.meuDia,
-        builder: (context, state) => const MeuDiaPage(),
+        // Trocar de aba não desliza a tela.
+        pageBuilder: (context, state) => const NoTransitionPage(child: MeuDiaPage()),
         routes: [
           GoRoute(
             path: 'ordem/:periodo',
             builder: (context, state) => OrdemPage(periodo: state.pathParameters['periodo']!),
           ),
         ],
+      ),
+      GoRoute(
+        path: Rotas.heroi,
+        pageBuilder: (context, state) => const NoTransitionPage(child: HeroiPage()),
       ),
     ],
   );
