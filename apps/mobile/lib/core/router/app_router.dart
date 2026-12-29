@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/conquistas/presentation/paginas/conquistas_page.dart';
 import '../../features/entrada/presentation/paginas/area_guardiao_page.dart';
 import '../../features/entrada/presentation/paginas/castelo_page.dart';
 import '../../features/entrada/presentation/paginas/celular_conectado_page.dart';
@@ -28,7 +29,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     refreshListenable: mudou,
     redirect: (context, state) {
       final temJogador = ref.read(sessaoJogadorProvider) != null;
-      final noJogo = const [Rotas.meuDia, Rotas.heroi, Rotas.loja].any(state.matchedLocation.startsWith);
+      final noJogo = const [
+        Rotas.meuDia,
+        Rotas.heroi,
+        Rotas.loja,
+        Rotas.conquistas,
+      ].any(state.matchedLocation.startsWith);
       if (!temJogador && noJogo) return Rotas.quemVaiJogar;
       if (temJogador && !noJogo) return Rotas.meuDia;
       return null;
@@ -66,6 +72,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Rotas.heroi,
         pageBuilder: (context, state) => const NoTransitionPage(child: HeroiPage()),
+      ),
+      GoRoute(
+        path: Rotas.conquistas,
+        pageBuilder: (context, state) => const NoTransitionPage(child: ConquistasPage()),
       ),
       GoRoute(
         path: Rotas.loja,

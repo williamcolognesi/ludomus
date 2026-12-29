@@ -420,7 +420,7 @@ void main() {
       expect(find.text('Olá, Lia!'), findsOneWidget);
 
       await _tocar(tester, 'Conquistas');
-      expect(find.text('Conquistas chega em breve.'), findsOneWidget);
+      expect(find.text('Suas habilidades'), findsOneWidget);
       await _fechar(tester, c);
     });
 

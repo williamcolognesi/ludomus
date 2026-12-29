@@ -6,6 +6,7 @@ abstract final class Rotas {
   static const meuDia = '/meu-dia';
   static const heroi = '/heroi';
   static const loja = '/loja';
+  static const conquistas = '/conquistas';
   static const minhasMoedas = '$loja/moedas';
 
   static String ordem(String periodo) => '$meuDia/ordem/$periodo';
