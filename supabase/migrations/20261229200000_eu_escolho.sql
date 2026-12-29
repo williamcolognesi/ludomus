@@ -4,6 +4,7 @@
 --                     As opções dividem habilidade, dificuldade, moedas e confirmação. Conta como 1 missão.
 -- escolher_opcao      o jogador escolhe a opção do dia; dá para trocar até fazer
 -- concluir_missao     pede a escolha antes
+-- pedir_ajuda         um pedido aberto por opção; ao trocar de opção, o da outra continua com o Guardião
 -- salvar_ordem_livre  o Guardião diz quem pode mudar a ordem de um período
 -- mudar_ordem         o jogador arruma as missões do período, só para hoje, até fazer a primeira
 -- meu_dia             "opcoes" e "escolha" em cada missão, "pode_ordenar" com os períodos, e a ordem do jogador
@@ -29,6 +30,12 @@ alter table public.missoes add column opcoes text[] not null default '{}' check 
 comment on column public.missoes.opcoes is 'Eu escolho: as 3 opções. Vazio na missão comum.';
 alter table public.missoes_dia add column escolha smallint check (escolha between 1 and 3);
 comment on column public.missoes_dia.escolha is 'Eu escolho: a opção do dia. O título da ocorrência passa a ser o dela.';
+
+-- O pedido de ajuda vale para a opção em que foi feito: um aberto por opção.
+alter table public.pedidos_ajuda add column escolha smallint not null default 0 check (escolha between 0 and 3);
+comment on column public.pedidos_ajuda.escolha is 'Eu escolho: a opção em que pediu ajuda. 0 na missão comum.';
+drop index public.pedidos_ajuda_um_aberto_idx;
+create unique index pedidos_ajuda_um_aberto_idx on public.pedidos_ajuda (ocorrencia_id, escolha) where respondido_em is null;
 
 -- Quem pode mudar a ordem, por período.
 create table public.ordem_livre (
@@ -441,6 +448,88 @@ begin
 end;
 $$;
 
+create or replace function public.pedir_ajuda(
+  p_ocorrencia_id uuid,
+  p_motivo        public.motivo_ajuda,
+  p_etapa         int default null,
+  p_recado        text default null
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_jogador uuid := public.meu_jogador_id();
+  v_hoje    date := public.hoje_sp();
+  j         public.jogadores;
+  o         public.missoes_dia;
+  m         public.missoes;
+  v_etapa   int;
+  v_id      uuid;
+  v_titulo  text;
+  v_texto   text;
+begin
+  if v_jogador is null then
+    perform public._erro('nao_e_jogador', 'Só o jogador pode pedir ajuda na missão.');
+  end if;
+  -- Trava a missão: dois toques viram um pedido só.
+  select * into o from public.missoes_dia where id = p_ocorrencia_id and jogador_id = v_jogador for update;
+  if not found then
+    perform public._erro('ocorrencia_nao_encontrada', 'Essa missão não está no seu dia.');
+  end if;
+  select * into m from public.missoes where id = o.missao_id;
+  if m.removida_em is not null then
+    perform public._erro('missao_removida', 'Essa missão saiu do app.');
+  end if;
+  if o.data > v_hoje then
+    perform public._erro('missao_futura', 'Essa missão é de outro dia. Ela aparece quando o dia chegar.');
+  end if;
+  if o.status not in ('pendente', 'devolvida') then
+    perform public._erro('missao_nao_pendente', 'Você já fez essa missão.');
+  end if;
+  if public._encerrada(o, v_hoje) then
+    perform public._erro('missao_encerrada', 'O dia dessa missão já passou. Você não perdeu nada!');
+  end if;
+  select * into j from public.jogadores where id = v_jogador;
+  if p_motivo is null
+     or (j.versao = 'kid' and p_motivo in ('nao_entendi', 'travei', 'falta_material'))
+     or (j.versao = 'teen' and p_motivo in ('nao_sei_fazer', 'nao_acho', 'muito_dificil')) then
+    perform public._erro('motivo_invalido', 'Escolha um dos motivos.');
+  end if;
+  if p_recado is not null and not exists (
+    select 1 from storage.objects f
+     where f.bucket_id = 'provas' and f.name = p_recado
+       and f.name like o.guilda_id || '/ajuda/' || o.id || '/%.m4a'
+       and f.created_at > now() - interval '50 minutes'
+       and coalesce((f.metadata ->> 'size')::bigint, 0) <= 2097152
+  ) then
+    perform public._erro('recado_nao_encontrado', 'O recado não chegou. Tente de novo ou peça ajuda sem ele.');
+  end if;
+  if p_etapa between 1 and cardinality(m.etapas) then
+    v_etapa := p_etapa;
+  end if;
+
+  -- Pedir de novo sem recado não apaga o que já foi gravado.
+  insert into public.pedidos_ajuda as a (guilda_id, jogador_id, ocorrencia_id, escolha, etapa, motivo, recado_caminho, recado_enviado_em)
+  values (o.guilda_id, v_jogador, o.id, coalesce(o.escolha, 0), v_etapa, p_motivo, p_recado, case when p_recado is not null then now() end)
+  on conflict (ocorrencia_id, escolha) where respondido_em is null do update
+     set etapa = excluded.etapa, motivo = excluded.motivo,
+         recado_caminho = coalesce(excluded.recado_caminho, a.recado_caminho),
+         recado_enviado_em = coalesce(excluded.recado_enviado_em, a.recado_enviado_em)
+  returning id into v_id;
+
+  v_titulo := j.nome || ' pediu ajuda em ' || o.titulo;
+  v_texto := case when v_etapa is not null then 'Etapa ' || v_etapa || ', “' || trim(m.etapas[v_etapa]) || '”: ' else '' end
+             || '“' || public.texto_do_motivo(p_motivo) || '”.';
+  insert into public.alertas (guilda_id, jogador_id, categoria, precisa, titulo, texto, referencia_id)
+  values (o.guilda_id, v_jogador, 'ajuda', true, v_titulo, v_texto, v_id)
+  on conflict (categoria, referencia_id) where precisa and resolvido_em is null
+  do update set texto = excluded.texto;
+  return v_id;
+end;
+$$;
+
 -- As missões de hoje do período, como no Meu dia.
 create function public._do_periodo(p_jogador_id uuid, p_periodo public.periodo_dia)
 returns setof public.missoes_dia
@@ -576,7 +665,7 @@ as $$
                'ajuda', case when o.status in ('pendente', 'devolvida') then (
                  select jsonb_build_object('etapa', a.etapa, 'esperando', a.respondido_em is null, 'resposta', a.resposta,
                                            'de', public.guardiao_para_o_jogador(a.guilda_id, a.respondido_por))
-                   from public.pedidos_ajuda a where a.ocorrencia_id = o.id
+                   from public.pedidos_ajuda a where a.ocorrencia_id = o.id and a.escolha = coalesce(o.escolha, 0)
                   order by (a.respondido_em is null) desc, a.criado_em desc, a.id limit 1) end)
              order by o.periodo, array_position(d.ocorrencias, o.id) nulls last, o.horario nulls last, o.data, m.criado_em, m.id, o.id)
         from public.missoes_dia o
@@ -696,7 +785,8 @@ begin
       h.titulo := new.titulo; h.jogador_id := new.jogador_id;
     when 'pedidos_ajuda' then
       h.acao := 'cuidou_ajuda'; h.jogador_id := new.jogador_id;
-      select titulo into h.titulo from public.missoes_dia where id = new.ocorrencia_id;
+      select coalesce(m.opcoes[new.escolha], o.titulo) into h.titulo
+        from public.missoes_dia o join public.missoes m on m.id = o.missao_id where o.id = new.ocorrencia_id;
     when 'jogadores' then
       if tg_op = 'DELETE' then
         h.acao := 'excluiu_jogador'; h.guilda_id := old.guilda_id;

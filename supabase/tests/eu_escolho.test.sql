@@ -116,6 +116,29 @@ select pg_temp.entra('lia');
 select is(pg_temp.v('prova') -> 'opcoes', '[]'::jsonb, 'devolvida: refaz a mesma, sem escolher outra');
 select is(public.concluir_missao(pg_temp.hoje('prova')), 'aguardando', 'e refaz normalmente');
 
+-- Ajuda por opção ----------------------------------------------------------------
+select pg_temp.entra('ana');
+insert into m values ('aju', pg_temp.salva(null, pg_temp.tres()));
+select pg_temp.entra('lia');
+select public.escolher_opcao(pg_temp.hoje('aju'), 1);
+select public.pedir_ajuda(pg_temp.hoje('aju'), 'nao_sei_fazer');
+select is(pg_temp.v('aju') #> '{ajuda,esperando}', 'true'::jsonb, 'esperando ajuda na opção escolhida');
+select public.escolher_opcao(pg_temp.hoje('aju'), 2);
+select is(pg_temp.v('aju') -> 'ajuda', 'null'::jsonb, 'trocou de opção: a nova não espera ajuda');
+select public.pedir_ajuda(pg_temp.hoje('aju'), 'nao_acho');
+select public.pedir_ajuda(pg_temp.hoje('aju'), 'muito_dificil');
+select results_eq($$select escolha::int, motivo::text from public.pedidos_ajuda where ocorrencia_id = pg_temp.hoje('aju') order by 1$$,
+  $$values (1, 'nao_sei_fazer'), (2, 'muito_dificil')$$, 'um pedido por opção, sem apagar o outro');
+select pg_temp.entra('ana');
+select is((select string_agg(x ->> 'titulo', ', ' order by x ->> 'titulo') from jsonb_array_elements(public.alertas_da_guilda(pg_temp.g()) -> 'precisa') x
+            where x ->> 'titulo' ~ 'livrinho|plantas'), 'Lia pediu ajuda em Ler um livrinho, Lia pediu ajuda em Regar as plantas', 'o Guardião vê os dois');
+select public.responder_ajuda((select id from public.pedidos_ajuda where ocorrencia_id = pg_temp.hoje('aju') and escolha = 1), 'Leia comigo');
+select ok(public.historico_da_guilda(pg_temp.g(), null, 100)::text like '%ajuda de Lia em “Ler um livrinho”%', 'o histórico cita a opção certa');
+select pg_temp.entra('lia');
+select is(pg_temp.v('aju') #>> '{ajuda,resposta}', null, 'a resposta da outra opção não aparece');
+select public.escolher_opcao(pg_temp.hoje('aju'), 1);
+select is(pg_temp.v('aju') #>> '{ajuda,resposta}', 'Leia comigo', 'e aparece ao voltar para ela');
+
 -- Mudar a ordem ----------------------------------------------------------------
 select pg_temp.entra('ana');
 insert into m values ('n1', pg_temp.salva('Brinquedos', null, null, '19:00', p_per => 'noite')), ('n2', pg_temp.salva('Banho', null, null, '19:30', p_per => 'noite')),
