@@ -73,3 +73,35 @@ test('Ana valida: foto, devolver com recado, desfazer, aprovar e elogiar', async
   await page.getByRole('button', { name: 'Enviar recado' }).click();
   await expect(page.getByText('Recado enviado: “Mandou muito bem!” Lia vê em Conquistas.')).toBeVisible();
 });
+
+test('Ana responde a sugestão da Lia e vê a aba da loja vazia', async ({ page }) => {
+  test.setTimeout(90_000);
+  await entrarComoAna(page);
+  await page.getByRole('link', { name: /^Validar/ }).click();
+  await expect(page.getByRole('heading', { name: 'Validar', level: 1 })).toBeVisible();
+  const antes = await contadorValidar(page);
+
+  // Loja: o seed não tem pedido esperando.
+  await page.getByRole('tab', { name: /Pedidos da loja/ }).click();
+  await expect(page).toHaveURL(/\?aba=loja$/);
+  await expect(page.getByText('Nenhum pedido esperando.')).toBeVisible();
+
+  await page.getByRole('tab', { name: /Sugestões/ }).click();
+  await expect(page).toHaveURL(/\?aba=sugestoes$/);
+  const regar = page.getByRole('list', { name: 'Sugestões esperando' }).getByRole('article', { name: 'Regar as plantas' });
+  await expect(regar.getByText(/· Cuidado · para hoje$/)).toBeVisible();
+  await regar.getByRole('button', { name: 'Difícil · 20 XP' }).click();
+  await regar.getByRole('button', { name: 'Noite' }).click();
+  await regar.getByLabel(/Recado para Lia/).fill('Adorei a ideia!');
+  await regar.getByRole('button', { name: 'Aprovar missão' }).click();
+  await expect(page.getByRole('status')).toContainText('Sugestão aprovada');
+  await expect(page.getByRole('button', { name: 'Desfazer' })).toBeHidden({ timeout: 15_000 });
+
+  // Depois dos 5 s: o contador do menu diminui e, recarregando na mesma aba, ela aparece em Respondidas hoje.
+  await expect.poll(() => contadorValidar(page), { timeout: 15_000 }).toBe(antes - 1);
+  await page.reload();
+  await expect(page.getByRole('tab', { name: /Sugestões/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByText('Nenhuma sugestão esperando.')).toBeVisible();
+  await page.getByText('Respondidas hoje (1)').click();
+  await expect(page.getByText('Virou missão · por você')).toBeVisible();
+});
