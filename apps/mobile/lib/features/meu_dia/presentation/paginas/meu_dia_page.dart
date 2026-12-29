@@ -244,6 +244,10 @@ class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
   List<Widget> _areaDasMissoes(Dia dia) {
     final textos = TextosMeuDia(dia.faixa);
 
+    final agenda = [
+      if (dia.agenda.isNotEmpty) ...[const SizedBox(height: LmTokens.space5), AgendaDaEscola(agenda: dia.agenda)],
+    ];
+
     if (dia.missoes.isEmpty) {
       return [
         EstadoEspecialCard(
@@ -253,6 +257,7 @@ class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
           acao: 'Sugerir uma missão',
           aoAgir: () => _emBreve('Sugerir missão'),
         ),
+        ...agenda,
       ];
     }
 
@@ -272,6 +277,7 @@ class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
             aoTrocar: () => setState(() => _trocandoEscolha = m.id),
           ),
         ],
+        ...agenda,
       ];
     }
 
@@ -329,10 +335,10 @@ class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
           aoTocar: _ocupado ? null : () => context.go(Rotas.ordem(periodo.name)),
         ),
       ],
-      if (resto.isNotEmpty) ...[
+      if (resto.isNotEmpty || dia.agenda.isNotEmpty) ...[
         const SizedBox(height: LmTokens.space5),
         // A chave fecha a lista ao trocar de aba.
-        RestoDoPeriodo(key: ValueKey(periodo), missoes: resto, periodo: periodo, faixa: dia.faixa),
+        RestoDoPeriodo(key: ValueKey(periodo), missoes: resto, agenda: dia.agenda, periodo: periodo, faixa: dia.faixa),
       ],
     ];
   }

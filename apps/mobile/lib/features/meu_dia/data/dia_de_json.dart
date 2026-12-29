@@ -1,3 +1,4 @@
+import '../../../core/heroi/visual_do_heroi.dart';
 import '../../../core/sessao/faixa.dart';
 import '../domain/entidades/dia.dart';
 import '../domain/entidades/missao.dart';
@@ -7,6 +8,7 @@ Dia diaDeJson(Map<String, dynamic> j) {
   final jogador = j['jogador'] as Map<String, dynamic>;
   final estrela = j['estrela'] as Map<String, dynamic>;
   final nivel = j['nivel'] as Map<String, dynamic>;
+  final heroi = j['heroi'] as Map<String, dynamic>;
   return Dia(
     jogadorId: jogador['id'] as String,
     jogadorNome: jogador['nome'] as String,
@@ -37,6 +39,20 @@ Dia diaDeJson(Map<String, dynamic> j) {
       ),
       _ => null,
     },
+    heroi: Heroi(
+      visual: VisualDoHeroi.values.byName(heroi['estilo'] as String),
+      usando: (heroi['usando'] as List<dynamic>).cast<String>(),
+    ),
+    agenda: [
+      for (final a in (j['agenda'] as List<dynamic>).cast<Map<String, dynamic>>())
+        ItemDaAgenda(
+          id: a['id'] as String,
+          titulo: a['titulo'] as String,
+          faltamDias: a['faltam_dias'] as int,
+          // O banco manda "08:00:00".
+          horario: (a['horario'] as String?)?.substring(0, 5),
+        ),
+    ],
     podeOrdenar: {for (final p in j['pode_ordenar'] as List<dynamic>? ?? const []) Periodo.values.byName(p as String)},
     missoes: [for (final m in j['missoes'] as List<dynamic>) _missao(m as Map<String, dynamic>)],
   );

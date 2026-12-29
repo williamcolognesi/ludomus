@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import '../../../core/heroi/visual_do_heroi.dart';
 import '../../../core/sessao/faixa.dart';
 import '../../../core/tempo/fuso.dart';
 import '../domain/entidades/dia.dart';
@@ -307,6 +308,8 @@ class MeuDiaRepositoryFake implements MeuDiaRepository {
     novidades: 4,
     estrela: const EstrelaDoDia(feitas: 1, meta: 3, ganhou: false),
     nivel: const NivelDoHeroi(numero: 4, titulo: 'Aventureiro', xp: 320, xpDoProximo: 400),
+    heroi: const Heroi(visual: VisualDoHeroi.fofo, usando: ['laco']),
+    agenda: const [ItemDaAgenda(id: 'foto', titulo: 'Levar uma foto da família', faltamDias: 1)],
     chefe: const Chefe(nome: 'Cogumelo do Depois', habilidade: 'Cuidado', vida: 4, vidaTotal: 6),
     missoes: const [
       Missao(
@@ -371,6 +374,8 @@ class MeuDiaRepositoryFake implements MeuDiaRepository {
     novidades: 2,
     estrela: const EstrelaDoDia(feitas: 1, meta: 3, ganhou: false),
     nivel: const NivelDoHeroi(numero: 4, titulo: 'Veterano', xp: 320, xpDoProximo: 400),
+    heroi: const Heroi(visual: VisualDoHeroi.radical, usando: ['tenis']),
+    agenda: const [ItemDaAgenda(id: 'ciencias', titulo: 'Prova de Ciências', faltamDias: 3, horario: '08:00')],
     chefe: const Chefe(nome: 'Cogumelo do Depois', habilidade: 'Ordem', vida: 5, vidaTotal: 6),
     missoes: const [
       Missao(

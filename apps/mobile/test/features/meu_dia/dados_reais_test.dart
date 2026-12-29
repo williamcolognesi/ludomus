@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ludomus/core/heroi/visual_do_heroi.dart';
 import 'package:ludomus/core/erros/falha.dart';
 import 'package:ludomus/core/sessao/cofre.dart';
 import 'package:ludomus/core/sessao/faixa.dart';
@@ -41,6 +42,8 @@ Map<String, dynamic> _missaoJson([Map<String, dynamic> muda = const {}]) => {
 /// Igual à resposta de `meu_dia()` (supabase/tests/meu_dia.test.sql).
 Map<String, dynamic> _diaJson({List<Map<String, dynamic>>? missoes, int missoesDoChefe = 5, int vidaTotal = 4}) => {
   'jogador': {'id': 'lia', 'nome': 'Lia', 'versao': 'kid'},
+  'heroi': {'estilo': 'fofo', 'usando': <String>[]},
+  'agenda': <Map<String, dynamic>>[],
   'data': '2026-12-24',
   'estrelas': 3,
   'moedas': 40,
@@ -267,6 +270,41 @@ void main() {
   test('ícones de banho e roupa', () async {
     expect((await ler({'icone': 'bath'})).icone, IconeMissao.banho);
     expect((await ler({'icone': 'shirt'})).icone, IconeMissao.roupa);
+  });
+
+  test('o visual, os acessórios e a agenda vêm do banco', () async {
+    banco.respostas['meu_dia'] = () => {
+      ..._diaJson(),
+      'heroi': {
+        'estilo': 'radical',
+        'usando': ['bone', 'espada'],
+      },
+      'agenda': [
+        {
+          'id': 'a1',
+          'tipo': 'prova',
+          'titulo': 'Prova de Ciências',
+          'data': '2026-12-25',
+          'horario': '08:00:00',
+          'faltam_dias': 1,
+        },
+        {
+          'id': 'a2',
+          'tipo': 'entrega',
+          'titulo': 'Levar uma foto',
+          'data': '2026-12-29',
+          'horario': null,
+          'faltam_dias': 5,
+        },
+      ],
+    };
+    final dia = await repo.carregarDia('lia');
+    expect((dia.faixa, dia.heroi.visual), (Faixa.kid, VisualDoHeroi.radical), reason: 'o visual não depende da idade');
+    expect(dia.heroi.usando, ['bone', 'espada']);
+    expect(
+      [for (final a in dia.agenda) (a.titulo, a.horario, a.faltamDias)],
+      [('Prova de Ciências', '08:00', 1), ('Levar uma foto', null, 5)],
+    );
   });
 
   group('Mudar a ordem', () {
