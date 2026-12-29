@@ -9,14 +9,16 @@
     "lint": "eslint",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "tokens": "node scripts/gerar-tokens.mjs"
+    "tokens": "node scripts/gerar-tokens.mjs",
+    "tipos": "cd ../.. && npx supabase gen types typescript --local > apps/web/src/core/supabase/database.types.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.121.0",
     "next": "15.5.31",
     "react": "19.1.0",
-    "react-dom": "19.1.0"
+    "react-dom": "19.1.0",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
