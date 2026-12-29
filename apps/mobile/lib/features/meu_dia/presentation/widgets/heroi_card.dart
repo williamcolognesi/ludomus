@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../core/sessao/faixa.dart';
 import '../../../../core/ui/components/componentes.dart';
@@ -71,7 +70,7 @@ class _HeroiCardState extends State<HeroiCard> {
           Row(
             children: [
               _Heroi(
-                faixa: dia.faixa,
+                heroi: dia.heroi,
                 festa: dia.estrela.ganhou && !livre,
                 aoTocar: kid && nivel != null ? () => setState(() => _mostraNivel = !_mostraNivel) : null,
               ),
@@ -95,7 +94,7 @@ class _HeroiCardState extends State<HeroiCard> {
               ),
             ],
           ),
-          if (_mostraNivel && nivel != null) _NivelDoFaisca(nivel),
+          if (_mostraNivel && nivel != null) _NivelDoFaisca(nivel, dia.heroi.visual.nome),
           if (!kid && nivel != null) _Experiencia(nivel),
           const SizedBox(height: LmTokens.space5),
           if (livre || semPressa)
@@ -115,18 +114,18 @@ class _HeroiCardState extends State<HeroiCard> {
 
 /// O herói em pé, com a sombra no chão. Comemora quando a estrela do dia é ganha.
 class _Heroi extends StatelessWidget {
-  const _Heroi({required this.faixa, required this.festa, this.aoTocar});
+  const _Heroi({required this.heroi, required this.festa, this.aoTocar});
 
   static const _tamanho = 112.0;
 
-  final Faixa faixa;
+  final Heroi heroi;
   final bool festa;
   final VoidCallback? aoTocar;
 
   @override
   Widget build(BuildContext context) {
-    final kid = faixa == Faixa.kid;
     final desenho = Stack(
+      clipBehavior: Clip.none,
       children: [
         Positioned(
           left: 4,
@@ -141,21 +140,15 @@ class _Heroi extends StatelessWidget {
           ),
         ),
         _Balanco(
-          child: SvgPicture.asset(
-            'assets/ilustracoes/${kid ? 'faisca' : 'brasa'}_${festa ? 'festa' : 'corpo'}.svg',
-            width: _tamanho,
-            height: _tamanho,
-            excludeFromSemantics: true,
-          ),
+          child: LmHeroi(visual: heroi.visual, itens: heroi.usando, festa: festa, tamanho: _tamanho),
         ),
       ],
     );
     return Semantics(
+      container: true,
       image: true,
       button: aoTocar != null,
-      label: kid
-          ? 'Faísca, o dragãozinho${aoTocar == null ? '' : '. Toque para ver o seu nível'}'
-          : 'Brasa, o dragão de moletom e tênis neon',
+      label: '${LmHeroi.descricao(heroi.visual, heroi.usando)}${aoTocar == null ? '' : '. Toque para ver o seu nível'}',
       onTap: aoTocar,
       excludeSemantics: true,
       child: GestureDetector(
@@ -178,10 +171,7 @@ class _Balanco extends StatefulWidget {
 }
 
 class _BalancoState extends State<_Balanco> with SingleTickerProviderStateMixin {
-  late final _volta = AnimationController(
-    vsync: this,
-    duration: LmTokens.motionBob,
-  );
+  late final _volta = AnimationController(vsync: this, duration: LmTokens.motionBob);
   bool _comecou = false;
 
   @override
@@ -262,11 +252,14 @@ class _Experiencia extends StatelessWidget {
   }
 }
 
-/// Até 10 anos: aparece ao tocar no Faísca.
+/// Até 10 anos: aparece ao tocar no herói.
 class _NivelDoFaisca extends StatelessWidget {
-  const _NivelDoFaisca(this.nivel);
+  const _NivelDoFaisca(this.nivel, this.heroi);
 
   final NivelDoHeroi nivel;
+
+  /// "Faísca" ou "Brasa".
+  final String heroi;
 
   @override
   Widget build(BuildContext context) {
@@ -297,7 +290,7 @@ class _NivelDoFaisca extends StatelessWidget {
           ),
           const SizedBox(height: LmTokens.space2),
           Text(
-            'Faltam ${nivel.xpDoProximo - nivel.xp} XP para o nível ${nivel.numero + 1}. Toque no Faísca para fechar.',
+            'Faltam ${nivel.xpDoProximo - nivel.xp} XP para o nível ${nivel.numero + 1}. Toque no $heroi para fechar.',
             style: t.bodySmall,
           ),
         ],

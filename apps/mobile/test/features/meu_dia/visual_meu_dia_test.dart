@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludomus/core/sessao/faixa.dart';
+import 'package:ludomus/core/ui/components/componentes.dart';
 import 'package:ludomus/core/ui/theme/ludomus_theme.dart';
 import 'package:ludomus/features/meu_dia/data/meu_dia_repository_fake.dart';
 import 'package:ludomus/features/meu_dia/domain/entidades/dia.dart';
@@ -112,16 +113,16 @@ void main() {
 
   testWidgets('herói comemora só quando a estrela do dia é ganha', (tester) async {
     await mostrar(tester, HeroiCard(dia: lia));
-    expect(desenho('faisca_corpo'), findsOneWidget);
+    expect(desenho('fofo/corpo.svg'), findsOneWidget);
     await mostrar(tester, HeroiCard(dia: _com(lia, estrela: const EstrelaDoDia(feitas: 3, meta: 3, ganhou: true))));
-    expect(desenho('faisca_festa'), findsOneWidget);
+    expect(desenho('fofo/corpo_festa.svg'), findsOneWidget);
     await tester.pumpAndSettle();
   });
 
   testWidgets('até 10 anos, o nível aparece ao tocar no Faísca', (tester) async {
     await mostrar(tester, HeroiCard(dia: lia));
     expect(find.text('Aventureiro · Nível 4'), findsNothing);
-    await tester.tap(desenho('faisca_corpo'));
+    await tester.tap(find.byType(LmHeroi));
     await tester.pumpAndSettle();
     expect(find.text('Aventureiro · Nível 4'), findsOneWidget);
   });

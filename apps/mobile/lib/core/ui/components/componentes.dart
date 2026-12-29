@@ -7,6 +7,7 @@ export 'lm_barra_progresso.dart';
 export 'lm_botao_redondo.dart';
 export 'lm_card.dart';
 export 'lm_etiqueta.dart';
+export 'lm_heroi.dart';
 export 'lm_icone.dart';
 export 'lm_pill.dart';
 export 'lm_rosto_heroi.dart';

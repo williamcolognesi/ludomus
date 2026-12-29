@@ -76,6 +76,13 @@ class TextosMeuDia {
     Periodo.noite => 'Ver o resto da noite',
   };
 
+  /// "hoje às 08:00", "amanhã", "em 5 dias". A hora só ajuda quando está perto.
+  static String quando(ItemDaAgenda a) {
+    if (a.faltamDias > 1) return 'em ${a.faltamDias} dias';
+    final dia = a.faltamDias == 1 ? 'amanhã' : 'hoje';
+    return a.horario == null ? dia : '$dia às ${a.horario}';
+  }
+
   String detalhes(Missao m) {
     final partes = <String>[
       if (m.etapas > 0) '${m.etapas} ${m.etapas == 1 ? 'etapa' : 'etapas'}',
