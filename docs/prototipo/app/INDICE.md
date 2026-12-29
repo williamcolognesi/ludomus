@@ -79,6 +79,7 @@
 | ExtratoTeen | Minhas moedas · 11 anos ou mais |
 | EuEscolhoOrdem | Eu escolho a ordem · até 10 anos |
 | EuEscolhoOrdemTeen | Eu escolho a ordem · 11 anos ou mais |
+| EuEscolhoOrdemFechado | Eu escolho a ordem · agora não dá (até 10 anos) |
 | GuiadaTempo | Tempo acabou · até 10 anos |
 | GuiadaTeenAjuda | Preciso de ajuda · 11 anos ou mais |
 | PetNovo | Jogador novo · Herói · até 10 anos |
