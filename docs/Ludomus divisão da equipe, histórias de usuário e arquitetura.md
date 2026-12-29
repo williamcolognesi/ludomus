@@ -512,8 +512,8 @@ Dev 5 faz as telas que o Guardião usa toda semana: planejar missões, confirmar
 
 **US-D01 · Visão geral** Como Guardião, quero ver de cara o que está me esperando, para resolver tudo em poucos minutos.
 
-- Esperando você: pedidos de ajuda, missões para validar, pedidos da loja e sugestões.
-- Um card por jogador com missões de hoje, chefe da semana e habilidades.
+- Esperando você: pedidos de ajuda, missões para validar, pedidos da loja e sugestões. Quando há mais de um, o texto cita o mais antigo (“4 missões para validar · a mais antiga é de Lia, de anteontem”).
+- Um card por jogador com missões de hoje, chefe da semana e habilidades. A semana usa os mesmos estados do Acompanhamento: feita, aguardando, devolvida, pendente e não feita.
 
 **US-D02 · Cadastrar missões** Como Guardião, quero criar missões rápido, para montar a rotina sem esforço.
 
@@ -566,8 +566,8 @@ Dev 5 faz as telas que o Guardião usa toda semana: planejar missões, confirmar
 
 **US-D08 · Acompanhamento** Como Guardião, quero ver a semana de cada jogador, para conversar sobre o progresso.
 
-- Tabela por dia (feitas/total, aguardando, não feitas), filtro por jogador e troca de semana. “Não feita” é a missão que se repete e encerrou sem ser feita, em cinza e sem X; a de uma vez só não entra aí: continua pendente, para depois, até ser feita. A Visão geral usa os mesmos nomes.
-- Histórico de moedas com filtro (ganhos e trocas) e quem fez.
+- Tabela por dia (feitas/total, aguardando, devolvidas, não feitas), filtro por jogador e troca de semana. “Feitas” são as que já valem (confirmadas ou de só marcar); “aguardando” conta separado; a estrela do dia soma as duas. Devolvida não é “não feita”: entra no total do dia, não em feitas, e aparece como “1 devolvida”, em laranja. Missão de uma vez só conta no dia em que foi feita; ainda por fazer, só aparece no dia dela. “Não feita” é a missão que se repete e encerrou sem ser feita, em cinza e sem X; a de uma vez só não entra aí: continua pendente, para depois, até ser feita. A Visão geral usa os mesmos nomes.
+- Histórico de moedas com filtro (ganhos e trocas) e quem fez. Quem saiu da guilda ou excluiu a conta aparece como “Ex-Guardião”, igual ao histórico da guilda; missão de só marcar mostra “Contou na hora”. Não existe ajuste de moedas.
 - A semana sempre vai de segunda a domingo (a mesma do chefe e do fechamento). A coluna de hoje aparece como “Hoje, seg 14”; dias que ainda não chegaram mostram “—”. As setas trocam para as semanas anteriores.
 - O histórico de moedas segue a mesma semana escolhida nas setas (título “Histórico de moedas · 14 a 20 de dez”). Os filtros de jogador e de tipo continuam valendo dentro da semana.
 
