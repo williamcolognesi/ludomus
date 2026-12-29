@@ -22,7 +22,7 @@ import 'captura_fake.dart';
 const _link = 'Mudar a ordem da noite';
 const _pronto = 'Pronto, essa é a minha ordem';
 const _titulo = 'Em que ordem você quer fazer?';
-const _fechada = 'Agora não dá para mudar a ordem';
+const _fechada = 'Agora não dá para mudar a ordem. Dá para mudar antes de começar, quando o seu Guardião deixa.';
 
 class _Repo extends MeuDiaRepositoryFake {
   _Repo() : super(atraso: Duration.zero, comOrdem: true);
@@ -327,6 +327,10 @@ void main() {
         await _tocar(tester, find.byTooltip('Descer Tomar banho'));
         await conferir();
         await _tocar(tester, find.text(_pronto));
+        await conferir();
+        c.read(appRouterProvider).go(Rotas.ordem('manha'));
+        await tester.pumpAndSettle();
+        expect(find.text(_fechada), findsOneWidget);
         await conferir();
         semantica.dispose();
         await _fechar(tester, c);

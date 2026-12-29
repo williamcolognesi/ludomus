@@ -191,19 +191,63 @@ class MeuDiaRepositoryFake implements MeuDiaRepository {
   }
 
   static Dia _comOrdem(Dia dia) {
-    final kid = dia.faixa == Faixa.kid;
-    Missao noite(String id, String titulo, IconeMissao icone, {int xp = 10}) =>
-        Missao(id: id, titulo: titulo, icone: icone, periodo: Periodo.noite, etapas: 0, minutos: 10, xp: xp, moedas: 5);
+    const banho = Missao(
+      id: 'banho',
+      titulo: 'Tomar banho',
+      icone: IconeMissao.banho,
+      periodo: Periodo.noite,
+      etapas: 0,
+      minutos: 15,
+      xp: 10,
+      moedas: 5,
+    );
+    Missao roupa(String titulo) => Missao(
+      id: 'roupa',
+      titulo: titulo,
+      icone: IconeMissao.roupa,
+      periodo: Periodo.noite,
+      etapas: 0,
+      minutos: 5,
+      xp: 10,
+      moedas: 5,
+    );
+    final noite = dia.faixa == Faixa.kid
+        ? [
+            banho,
+            const Missao(
+              id: 'brinquedos',
+              titulo: 'Guardar os brinquedos',
+              icone: IconeMissao.brinquedos,
+              periodo: Periodo.noite,
+              etapas: 3,
+              minutos: 10,
+              xp: 15,
+              moedas: 10,
+            ),
+            roupa('Vestir o pijama'),
+          ]
+        : [
+            banho,
+            const Missao(
+              id: 'leitura',
+              titulo: 'Ler 10 páginas',
+              icone: IconeMissao.livro,
+              periodo: Periodo.noite,
+              etapas: 0,
+              minutos: 20,
+              prova: Prova.frase,
+              pedido: 'Conta em uma frase do que você mais curtiu na leitura.',
+              xp: 15,
+              moedas: 10,
+            ),
+            roupa('Separar a roupa de amanhã'),
+          ];
     return dia.copyWith(
       podeOrdenar: {Periodo.noite},
       missoes: [
-        ...dia.missoes.where((m) => m.periodo != Periodo.noite),
-        noite('banho', 'Tomar banho', IconeMissao.generico),
-        if (kid)
-          noite('brinquedos', 'Guardar os brinquedos', IconeMissao.brinquedos)
-        else
-          noite('mochila', 'Organizar a mochila', IconeMissao.mochila, xp: 15),
-        noite('roupa', kid ? 'Vestir o pijama' : 'Separar a roupa de amanhã', IconeMissao.generico),
+        // A leitura do Theo passa para a noite.
+        ...dia.missoes.where((m) => m.periodo != Periodo.noite && m.titulo != 'Ler 10 páginas'),
+        ...noite,
       ],
     );
   }

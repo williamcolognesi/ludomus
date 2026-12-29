@@ -264,6 +264,11 @@ void main() {
     });
   });
 
+  test('ícones de banho e roupa', () async {
+    expect((await ler({'icone': 'bath'})).icone, IconeMissao.banho);
+    expect((await ler({'icone': 'shirt'})).icone, IconeMissao.roupa);
+  });
+
   group('Mudar a ordem', () {
     test('os períodos liberados vêm do banco', () async {
       banco.respostas['meu_dia'] = () => {

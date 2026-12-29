@@ -97,5 +97,7 @@ const _icones = {
   'bike': IconeMissao.bicicleta,
   'gym': IconeMissao.treino,
   'puzzle': IconeMissao.quebraCabeca,
+  'bath': IconeMissao.banho,
+  'shirt': IconeMissao.roupa,
   'choice': IconeMissao.escolha,
 };

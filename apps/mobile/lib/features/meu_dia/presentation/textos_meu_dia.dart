@@ -131,7 +131,9 @@ class TextosMeuDia {
     Periodo.tarde => 'Mudar a ordem da tarde',
     Periodo.noite => 'Mudar a ordem da noite',
   };
-  String get emQueOrdem => 'Em que ordem você quer fazer?';
+  static const emQueOrdem = 'Em que ordem você quer fazer?';
+  static const ordemFechada =
+      'Agora não dá para mudar a ordem. Dá para mudar antes de começar, quando o seu Guardião deixa.';
   String get comoOrdenar =>
       'Use as setas. A primeira vira a atividade em destaque.${_teen ? ' Dá para mudar até começar.' : ''}';
   String agoraEhANumero(Missao m, int numero) => '${m.titulo} agora é a número $numero.';

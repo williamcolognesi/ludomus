@@ -21,6 +21,8 @@ enum IconeMissao {
   bicicleta,
   treino,
   quebraCabeca,
+  banho,
+  roupa,
   escolha,
   generico,
 }

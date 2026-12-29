@@ -11,7 +11,6 @@ import '../../domain/entidades/dia.dart';
 import '../../domain/entidades/missao.dart';
 import '../meu_dia_providers.dart';
 import '../textos_meu_dia.dart';
-import '../widgets/estado_especial_card.dart';
 import '../widgets/item_da_ordem.dart';
 
 /// "Em que ordem você quer fazer?" (US-J10). Vale só para hoje, até fazer a primeira do período.
@@ -100,7 +99,7 @@ class _OrdemPageState extends ConsumerState<OrdemPage> {
                           ),
                           child: periodo != null && dia.podeMudarOrdem(periodo)
                               ? _conteudo(dia, periodo)
-                              : _naoDaMais(),
+                              : _naoDaMais(dia, periodo),
                         ),
                 ),
               ],
@@ -111,7 +110,7 @@ class _OrdemPageState extends ConsumerState<OrdemPage> {
     );
   }
 
-  Widget _cabecalho([String? texto]) {
+  Widget _cabecalho(Dia dia, Periodo? periodo) {
     final c = context.cores;
     return Row(
       spacing: LmTokens.space5,
@@ -123,10 +122,10 @@ class _OrdemPageState extends ConsumerState<OrdemPage> {
           tamanho: LmTokens.a11yMinTouch,
           tamanhoDoIcone: 20,
         ),
-        if (texto != null)
+        if (periodo != null)
           Expanded(
             child: Text(
-              texto,
+              'Eu escolho · ${TextosMeuDia(dia.faixa).periodo(periodo)}',
               style: Theme.of(context).textTheme.labelLarge
                   ?.apply(fontSizeFactor: LmTokens.fontSizeMd / LmTokens.fontSizeBase)
                   .copyWith(color: c.primariaEscura),
@@ -136,38 +135,65 @@ class _OrdemPageState extends ConsumerState<OrdemPage> {
     );
   }
 
-  Widget _naoDaMais() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      _cabecalho(),
-      const SizedBox(height: LmTokens.space8),
-      EstadoEspecialCard(
-        icone: const LmIcone(LmIcones.ordem, tamanho: 28),
-        titulo: 'Agora não dá para mudar a ordem',
-        texto: 'Dá para mudar antes de começar, quando o seu Guardião deixa.',
-        acao: 'Voltar para o Meu dia',
-        aoAgir: _voltar,
-      ),
-    ],
+  Widget _titulo() =>
+      Semantics(header: true, child: Text(TextosMeuDia.emQueOrdem, style: Theme.of(context).textTheme.headlineMedium));
+
+  ButtonStyle _estiloDoBotao({required double altura, required double letra}) => FilledButton.styleFrom(
+    minimumSize: Size.fromHeight(altura),
+    textStyle: Theme.of(context).textTheme.titleMedium
+        ?.apply(fontSizeFactor: letra / LmTokens.fontSize2xl)
+        .copyWith(fontWeight: LmTokens.weightBlack),
   );
+
+  Widget _botaoVoltar() => FilledButton(
+    style: _estiloDoBotao(altura: 52, letra: LmTokens.fontSizeXl),
+    onPressed: _voltar,
+    child: const Text('Voltar para o Meu dia', textAlign: TextAlign.center),
+  );
+
+  Widget _naoDaMais(Dia dia, Periodo? periodo) {
+    final c = context.cores;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _cabecalho(dia, periodo),
+        const SizedBox(height: LmTokens.spacePx16),
+        _titulo(),
+        const SizedBox(height: LmTokens.spacePx18),
+        Semantics(
+          liveRegion: true,
+          child: Container(
+            padding: const EdgeInsets.all(LmTokens.spacePx16),
+            decoration: BoxDecoration(
+              color: c.ouroMaisSuave,
+              borderRadius: BorderRadius.circular(LmTokens.radius2xl),
+              border: c.bordaDeContraste,
+            ),
+            child: Text(
+              TextosMeuDia.ordemFechada,
+              style: Theme.of(context).textTheme.titleSmall
+                  ?.apply(fontSizeFactor: LmTokens.fontSizeXl / LmTokens.fontSizeLg)
+                  .copyWith(color: c.textoAviso),
+            ),
+          ),
+        ),
+        const SizedBox(height: LmTokens.space7),
+        _botaoVoltar(),
+      ],
+    );
+  }
 
   Widget _conteudo(Dia dia, Periodo periodo) {
     final c = context.cores;
     final t = Theme.of(context).textTheme;
     final textos = TextosMeuDia(dia.faixa);
     final lista = _naOrdem(dia.paraOrdenar(periodo));
-    final estiloDoBotao = FilledButton.styleFrom(
-      minimumSize: Size.fromHeight(_salva ? 52 : 56),
-      textStyle: t.titleMedium
-          ?.apply(fontSizeFactor: (_salva ? LmTokens.fontSizeXl : LmTokens.fontSizeXlPlus) / LmTokens.fontSize2xl)
-          .copyWith(fontWeight: LmTokens.weightBlack),
-    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _cabecalho('Eu escolho · ${textos.periodo(periodo)}'),
+        _cabecalho(dia, periodo),
         const SizedBox(height: LmTokens.spacePx16),
-        Semantics(header: true, child: Text(textos.emQueOrdem, style: t.headlineMedium)),
+        _titulo(),
         const SizedBox(height: LmTokens.space3),
         Text(textos.comoOrdenar, style: t.bodyLarge?.copyWith(color: c.textoSuave)),
         const SizedBox(height: LmTokens.spacePx18),
@@ -202,10 +228,10 @@ class _OrdemPageState extends ConsumerState<OrdemPage> {
             ),
           ),
           const SizedBox(height: LmTokens.space5),
-          FilledButton(style: estiloDoBotao, onPressed: _voltar, child: const Text('Voltar para o Meu dia')),
+          _botaoVoltar(),
         ] else
           FilledButton(
-            style: estiloDoBotao,
+            style: _estiloDoBotao(altura: 56, letra: LmTokens.fontSizeXlPlus),
             onPressed: _ocupado ? null : () => unawaited(_salvar(periodo, lista)),
             child: const Text('Pronto, essa é a minha ordem', textAlign: TextAlign.center),
           ),
