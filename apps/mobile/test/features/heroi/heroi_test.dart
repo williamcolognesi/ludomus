@@ -225,6 +225,26 @@ void main() {
     expect(const TextosHeroi(Faixa.teen).recado(depois, await repo.usar('coroa', usar: false), 'coroa'), '');
   });
 
+  test('cada item com a concordância dele', () async {
+    Future<String> comprado(Faixa faixa, String codigo) async {
+      final repo = _Repo(faixa: faixa, novo: true, estrelas: 50);
+      final antes = await repo.carregar();
+      return const TextosHeroi(Faixa.kid).recado(antes, await repo.comprar(codigo), codigo);
+    }
+
+    expect(await comprado(Faixa.kid, 'laco'), 'Laço é seu!');
+    expect(await comprado(Faixa.kid, 'dente_morcego'), 'Dentinho de morcego é seu!');
+    expect(await comprado(Faixa.teen, 'dente_morcego'), 'Presa de morcego é sua!');
+    expect(await comprado(Faixa.teen, 'tenis'), 'Tênis neon são seus!');
+    expect(await comprado(Faixa.teen, 'jaqueta'), 'Jaqueta é sua!');
+  });
+
+  test('leitor de tela: sem estrelas, diz quantas faltam', () async {
+    final h = await _Repo(estrelas: 2).carregar();
+    expect(TextosHeroi.rotulo(h.item('cachecol')!, 2), 'Trocar 10 estrelas por Cachecol: faltam 8 estrelas');
+    expect(TextosHeroi.rotulo(h.item('cachecol')!, 9), 'Trocar 10 estrelas por Cachecol: falta 1 estrela');
+  });
+
   test('todo item tem figura, no visual dele', () async {
     for (final f in Faixa.values) {
       for (final i in (await _Repo(faixa: f).carregar()).itens) {
@@ -297,6 +317,9 @@ void main() {
       final c = await _abrir(tester, repo);
       await _tocar(tester, '10', item: 'Cachecol');
       expect(find.text('Faltam 8 estrelas para esse item.'), findsOneWidget);
+      expect(find.byType(SnackBar), findsNothing);
+      expect(find.text('Confirmar troca'), findsNothing);
+      expect(tester.widget<ItemCard>(find.widgetWithText(ItemCard, 'Cachecol')).item.estado, EstadoDoItem.semEstrelas);
       await _tocar(tester, 'Nível 5', item: 'Coroa');
       expect(repo.chamadas, isEmpty);
       await _fechar(tester, c);
@@ -312,6 +335,9 @@ void main() {
       expect(find.text('Aventureiro'), findsWidgets);
       expect(find.text('Faltam 80 XP para o nível 5, que libera o skate.'), findsOneWidget);
       expect(tester.element(find.text('Brasa')).cores.acao, LmCores.kid.acao);
+      final figura = find.byType(FiguraDoItem).first;
+      final circulo = tester.widget<Container>(find.descendant(of: figura, matching: find.byType(Container)));
+      expect((circulo.decoration! as BoxDecoration).color, LmCores.kid.primariaMaisSuave);
       await _tocar(tester, 'Fofo');
       expect(_usando(tester), ['laco'], reason: 'volta como estava');
       await _fechar(tester, c);

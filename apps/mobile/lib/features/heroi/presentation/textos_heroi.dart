@@ -44,16 +44,18 @@ class TextosHeroi {
     if (item == null || !item.temNoHeroi) return '';
     final ponto = _kid ? '!' : '.';
     final comprou = antes.item(codigo)?.estado != EstadoDoItem.guardado;
-    final frase = comprou ? '${item.nome} ${_seu(item.codigo)}$ponto' : '${item.nome} no ${depois.visual.nome}$ponto';
+    final frase = comprou ? '${item.nome} ${_seu(item)}$ponto' : '${item.nome} no ${depois.visual.nome}$ponto';
     final guardado = antes.itens
         .where((i) => i.temNoHeroi && !(depois.item(i.codigo)?.temNoHeroi ?? false))
         .firstOrNull;
     return guardado == null ? frase : '$frase Guardado: ${guardado.nome.toLowerCase()}.';
   }
 
-  static String _seu(String codigo) => switch (codigo) {
+  static String _seu(ItemDoHeroi i) => switch (i.codigo) {
     'coroa' || 'capa' || 'jaqueta' || 'espada' || 'gravata' => 'é sua',
-    'oculos_redondos' || 'oculos_escuros' || 'oculos_raros' => 'são seus',
+    'oculos_redondos' || 'oculos_escuros' || 'oculos_raros' || 'tenis' => 'são seus',
+    // Dentinho no Fofo, presa no Radical.
+    'dente_morcego' when i.nome.startsWith('Presa') => 'é sua',
     _ => 'é seu',
   };
 
@@ -77,7 +79,8 @@ class TextosHeroi {
       EstadoDoItem.usando => '$nome: em uso, toque para tirar',
       EstadoDoItem.guardado => 'Usar $nome',
       EstadoDoItem.disponivel => 'Trocar ${estrelas(i.preco)} por $nome',
-      EstadoDoItem.semEstrelas => '$nome: custa ${estrelas(i.preco)}, você tem $estrelasDoJogador',
+      EstadoDoItem.semEstrelas =>
+        'Trocar ${estrelas(i.preco)} por $nome: ${i.preco - estrelasDoJogador == 1 ? 'falta' : 'faltam'} ${estrelas(i.preco - estrelasDoJogador)}',
       EstadoDoItem.bloqueado => '$nome: libera no nível ${i.nivel} e custa ${estrelas(i.preco)}',
     };
   }

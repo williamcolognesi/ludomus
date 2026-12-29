@@ -48,8 +48,10 @@ class _HeroiPageState extends ConsumerState<HeroiPage> {
       if (mounted) setState(() => _recado = recado);
     } catch (e) {
       if (!mounted) return;
-      setState(() => _recado = '');
-      _avisarErro(e);
+      // Não é erro: o recado fica ao lado das abas, como os outros.
+      final faltam = e is Falha && e.chave == 'sem_estrelas';
+      setState(() => _recado = faltam ? e.mensagem : '');
+      if (!faltam) _avisarErro(e);
     } finally {
       _ocupado = false;
     }
@@ -59,7 +61,7 @@ class _HeroiPageState extends ConsumerState<HeroiPage> {
     if (item.estado == EstadoDoItem.disponivel) {
       final sim = await confirmarTroca(
         context,
-        figura: FiguraDoItem(codigo: item.codigo, visual: antes.visual, tamanho: 72),
+        figura: FiguraDoItem(codigo: item.codigo, visual: antes.visual, faixa: textos.faixa, tamanho: 72),
         nome: item.nome,
         texto: TextosHeroi.confirmacao(antes, item),
       );
@@ -235,6 +237,7 @@ class _HeroiPageState extends ConsumerState<HeroiPage> {
                   key: ValueKey(i.codigo),
                   item: i,
                   visual: heroi.visual,
+                  faixa: textos.faixa,
                   estrelas: heroi.estrelas,
                   aoTocar: () => _tocar(heroi, i, textos),
                 ),

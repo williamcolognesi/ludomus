@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../core/heroi/visual_do_heroi.dart';
+import '../../../../core/sessao/faixa.dart';
 import '../../../../core/ui/components/componentes.dart';
 import '../../../../core/ui/theme/ludomus_theme.dart';
 import '../../domain/entidades/heroi_do_jogador.dart';
@@ -9,10 +10,18 @@ import '../textos_heroi.dart';
 
 /// Um acessório: figura, nome e o botão que troca estrelas, coloca ou tira.
 class ItemCard extends StatelessWidget {
-  const ItemCard({super.key, required this.item, required this.visual, required this.estrelas, required this.aoTocar});
+  const ItemCard({
+    super.key,
+    required this.item,
+    required this.visual,
+    required this.faixa,
+    required this.estrelas,
+    required this.aoTocar,
+  });
 
   final ItemDoHeroi item;
   final VisualDoHeroi visual;
+  final Faixa faixa;
   final int estrelas;
   final VoidCallback aoTocar;
 
@@ -36,7 +45,7 @@ class ItemCard extends StatelessWidget {
                 // Só a figura fica apagada: o nome e o nível continuam fáceis de ler.
                 child: Opacity(
                   opacity: bloqueado ? 0.55 : 1,
-                  child: FiguraDoItem(codigo: item.codigo, visual: visual),
+                  child: FiguraDoItem(codigo: item.codigo, visual: visual, faixa: faixa),
                 ),
               ),
               const SizedBox(height: LmTokens.space3),
@@ -76,10 +85,13 @@ class ItemCard extends StatelessWidget {
 
 /// A figura do item num círculo.
 class FiguraDoItem extends StatelessWidget {
-  const FiguraDoItem({super.key, required this.codigo, required this.visual, this.tamanho = 48});
+  const FiguraDoItem({super.key, required this.codigo, required this.visual, required this.faixa, this.tamanho = 48});
 
   final String codigo;
   final VisualDoHeroi visual;
+
+  /// A cor do círculo segue a idade.
+  final Faixa faixa;
   final double tamanho;
 
   @override
@@ -89,7 +101,7 @@ class FiguraDoItem extends StatelessWidget {
     alignment: Alignment.center,
     decoration: BoxDecoration(
       // Claro em todos os temas: as figuras têm traço escuro.
-      color: (visual == VisualDoHeroi.fofo ? LmCores.kid : LmCores.teen).primariaMaisSuave,
+      color: (faixa == Faixa.kid ? LmCores.kid : LmCores.teen).primariaMaisSuave,
       shape: BoxShape.circle,
     ),
     child: SvgPicture.asset(
