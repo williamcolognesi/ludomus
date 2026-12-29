@@ -1,0 +1,25 @@
+.grade {
+  display: grid;
+  grid-template-columns: minmax(var(--lm-size-web-sidebar-min), var(--lm-size-web-sidebar-max)) 1fr;
+  min-height: 100vh;
+}
+
+.conteudo {
+  padding: var(--lm-space-px32) var(--lm-space-px40);
+}
+
+.pular {
+  position: absolute;
+  left: var(--lm-space-6);
+  top: calc(-1 * var(--lm-space-px48));
+  padding: var(--lm-space-5) var(--lm-space-7);
+  border-radius: var(--lm-radius-field);
+  background: var(--lm-color-web-action);
+  color: var(--lm-color-web-on-action);
+  font-weight: var(--lm-font-weight-black);
+  z-index: 1;
+}
+
+.pular:focus {
+  top: var(--lm-space-6);
+}
