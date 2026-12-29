@@ -34,6 +34,7 @@ Map<String, dynamic> _missaoJson([Map<String, dynamic> muda = const {}]) => {
   'pedido': null,
   'opcoes': <String>[],
   'escolha': null,
+  'opcoes_icones': <String>[],
   ...muda,
 };
 
@@ -267,11 +268,17 @@ void main() {
     const opcoes = ['Ler', 'Regar as plantas', 'Quebra-cabeça'];
 
     test('as opções e a escolha vêm do banco', () async {
-      final sem = await ler({'titulo': 'Eu escolho', 'icone': 'choice', 'opcoes': opcoes});
-      expect(sem.opcoes, opcoes);
+      final sem = await ler({
+        'titulo': 'Eu escolho',
+        'icone': 'choice',
+        'opcoes': opcoes,
+        'opcoes_icones': ['book', 'plant', 'novo'],
+      });
+      expect([for (final o in sem.opcoes) o.titulo], opcoes);
+      expect([for (final o in sem.opcoes) o.icone], [IconeMissao.livro, IconeMissao.planta, IconeMissao.generico]);
       expect((sem.icone, sem.faltaEscolher), (IconeMissao.escolha, true));
-      final com = await ler({'titulo': 'Ler', 'icone': 'choice', 'opcoes': opcoes, 'escolha': 1});
-      expect((com.escolha, com.podeTrocarEscolha), (1, true));
+      final com = await ler({'titulo': 'Ler', 'icone': 'book', 'opcoes': opcoes, 'escolha': 1});
+      expect((com.escolha, com.podeTrocarEscolha, com.icone), (1, true, IconeMissao.livro));
     });
 
     test('escolher avisa o banco e recarrega o dia', () async {

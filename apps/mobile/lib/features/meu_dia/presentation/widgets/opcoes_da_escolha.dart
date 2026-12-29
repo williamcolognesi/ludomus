@@ -5,6 +5,7 @@ import '../../../../core/ui/components/componentes.dart';
 import '../../../../core/ui/theme/ludomus_theme.dart';
 import '../../domain/entidades/missao.dart';
 import '../textos_meu_dia.dart';
+import 'icone_missao.dart';
 
 /// Eu escolho: a pergunta e as 3 opções, dentro do card da missão.
 class OpcoesDaEscolha extends StatelessWidget {
@@ -27,10 +28,10 @@ class OpcoesDaEscolha extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final opcoes = [
-      for (final (i, titulo) in missao.opcoes.indexed)
+      for (final (i, opcao) in missao.opcoes.indexed)
         _Opcao(
           numero: i + 1,
-          titulo: titulo,
+          opcao: opcao,
           escolhida: missao.escolha == i + 1,
           aoTocar: ocupado ? null : () => aoEscolher(i + 1),
         ),
@@ -63,10 +64,10 @@ class OpcoesDaEscolha extends StatelessWidget {
 }
 
 class _Opcao extends StatelessWidget {
-  const _Opcao({required this.numero, required this.titulo, required this.escolhida, required this.aoTocar});
+  const _Opcao({required this.numero, required this.opcao, required this.escolhida, required this.aoTocar});
 
   final int numero;
-  final String titulo;
+  final OpcaoDeMissao opcao;
 
   /// A opção de agora, quando o jogador tocou em "Escolher outra".
   final bool escolhida;
@@ -79,7 +80,7 @@ class _Opcao extends StatelessWidget {
       button: true,
       enabled: aoTocar != null,
       selected: escolhida,
-      label: 'Opção $numero: $titulo',
+      label: 'Opção $numero: ${opcao.titulo}',
       onTap: aoTocar,
       excludeSemantics: true,
       child: LmCard(
@@ -95,21 +96,9 @@ class _Opcao extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             spacing: LmTokens.space3,
             children: [
-              Container(
-                constraints: const BoxConstraints(minWidth: LmTokens.spacePx28, minHeight: LmTokens.spacePx28),
-                padding: const EdgeInsets.all(LmTokens.spacePx2),
-                decoration: BoxDecoration(color: c.acao, shape: BoxShape.circle),
-                child: Center(
-                  widthFactor: 1,
-                  heightFactor: 1,
-                  child: Text(
-                    '$numero',
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(color: c.sobreAcao, height: 1.2),
-                  ),
-                ),
-              ),
+              LmIcone(iconeDaMissao(opcao.icone), tamanho: 28, cor: c.primariaEscura),
               Text(
-                titulo,
+                opcao.titulo,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(height: 1.2),
               ),

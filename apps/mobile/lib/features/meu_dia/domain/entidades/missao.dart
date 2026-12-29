@@ -35,6 +35,14 @@ class Recado {
   final String? de;
 }
 
+/// Uma das 3 opções do Eu escolho.
+class OpcaoDeMissao {
+  const OpcaoDeMissao(this.titulo, this.icone);
+
+  final String titulo;
+  final IconeMissao icone;
+}
+
 class Missao {
   const Missao({
     required this.id,
@@ -91,9 +99,9 @@ class Missao {
   final String? pedido;
 
   /// Eu escolho: as 3 opções, enquanto dá para escolher. Vazia na missão comum e depois de feita.
-  final List<String> opcoes;
+  final List<OpcaoDeMissao> opcoes;
 
-  /// Eu escolho: a opção de hoje, de 1 a 3. O título da missão passa a ser o dela.
+  /// Eu escolho: a opção de hoje, de 1 a 3. O título e o ícone da missão passam a ser os dela.
   final int? escolha;
 
   /// Eu escolho, ainda sem opção: antes de fazer, o jogador escolhe.
@@ -104,10 +112,10 @@ class Missao {
 
   bool get pendente => status == StatusMissao.aFazer || status == StatusMissao.devolvida;
 
-  Missao copyWith({StatusMissao? status, String? titulo, int? escolha}) => Missao(
+  Missao copyWith({StatusMissao? status, String? titulo, IconeMissao? icone, int? escolha}) => Missao(
     id: id,
     titulo: titulo ?? this.titulo,
-    icone: icone,
+    icone: icone ?? this.icone,
     periodo: periodo,
     etapas: etapas,
     minutos: minutos,

@@ -97,7 +97,9 @@ class MeuDiaRepositoryFake implements MeuDiaRepository {
     return _dias[jogadorId] = dia.copyWith(
       missoes: [
         for (final m in dia.missoes)
-          m.id == missaoId && m.pendente ? m.copyWith(titulo: m.opcoes[opcao - 1], escolha: opcao) : m,
+          m.id == missaoId && m.pendente
+              ? m.copyWith(titulo: m.opcoes[opcao - 1].titulo, icone: m.opcoes[opcao - 1].icone, escolha: opcao)
+              : m,
       ],
     );
   }
@@ -158,8 +160,16 @@ class MeuDiaRepositoryFake implements MeuDiaRepository {
           xp: 20,
           moedas: kid ? 15 : 10,
           opcoes: kid
-              ? const ['Ler um livrinho por 15 min', 'Regar as plantas', 'Montar um quebra-cabeça']
-              : const ['Caminhada de 20 min', 'Treino em casa', 'Andar de bike'],
+              ? const [
+                  OpcaoDeMissao('Ler um livrinho por 15 min', IconeMissao.livro),
+                  OpcaoDeMissao('Regar as plantas', IconeMissao.planta),
+                  OpcaoDeMissao('Montar um quebra-cabeça', IconeMissao.quebraCabeca),
+                ]
+              : const [
+                  OpcaoDeMissao('Caminhada de 20 min', IconeMissao.corrida),
+                  OpcaoDeMissao('Treino em casa', IconeMissao.treino),
+                  OpcaoDeMissao('Andar de bike', IconeMissao.bicicleta),
+                ],
         ),
         ...dia.missoes,
       ],

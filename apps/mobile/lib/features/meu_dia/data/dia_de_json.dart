@@ -69,9 +69,14 @@ Missao _missao(Map<String, dynamic> j) => Missao(
   recado: _recado(j['recado']),
   dica: _recado(j['dica']),
   pedido: j['pedido'] as String?,
-  opcoes: (j['opcoes'] as List<dynamic>).cast<String>(),
+  opcoes: _opcoes(j['opcoes'] as List<dynamic>, j['opcoes_icones'] as List<dynamic>? ?? const []),
   escolha: j['escolha'] as int?,
 );
+
+List<OpcaoDeMissao> _opcoes(List<dynamic> titulos, List<dynamic> icones) => [
+  for (final (i, titulo) in titulos.indexed)
+    OpcaoDeMissao(titulo as String, _icones[icones.elementAtOrNull(i)] ?? IconeMissao.generico),
+];
 
 Recado? _recado(Object? j) => switch (j) {
   {'texto': final String texto, 'de': final de} => Recado(texto: texto, de: de as String?),

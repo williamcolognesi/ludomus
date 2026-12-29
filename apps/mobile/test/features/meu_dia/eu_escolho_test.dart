@@ -9,6 +9,7 @@ import 'package:ludomus/core/sessao/cofre.dart';
 import 'package:ludomus/core/sessao/faixa.dart';
 import 'package:ludomus/core/sessao/passe.dart';
 import 'package:ludomus/core/sessao/sessao_jogador.dart';
+import 'package:ludomus/core/ui/components/componentes.dart';
 import 'package:ludomus/core/ui/theme/ludomus_theme.dart';
 import 'package:ludomus/features/meu_dia/data/meu_dia_repository_fake.dart';
 import 'package:ludomus/features/meu_dia/domain/casos_de_uso/casos_de_uso_meu_dia.dart';
@@ -98,15 +99,26 @@ Future<ProviderContainer> _abrir(
 Missao _missao({int? escolha, StatusMissao status = StatusMissao.aFazer, bool deAntes = false}) => Missao(
   id: 'm',
   titulo: escolha == null ? 'Eu escolho' : _plantas,
-  icone: IconeMissao.escolha,
+  icone: escolha == null ? IconeMissao.escolha : IconeMissao.planta,
   periodo: Periodo.tarde,
   etapas: 0,
   moedas: 15,
   status: status,
   ficouDeAntes: deAntes,
-  opcoes: const [_livro, _plantas, 'Montar um quebra-cabeça'],
+  opcoes: const [
+    OpcaoDeMissao(_livro, IconeMissao.livro),
+    OpcaoDeMissao(_plantas, IconeMissao.planta),
+    OpcaoDeMissao('Montar um quebra-cabeça', IconeMissao.quebraCabeca),
+  ],
   escolha: escolha,
 );
+
+List<LmIcones> _icones(WidgetTester tester) => [
+  for (final i in tester.widgetList<LmIcone>(
+    find.descendant(of: find.byType(OpcoesDaEscolha), matching: find.byType(LmIcone)),
+  ))
+    i.icone,
+];
 
 void main() {
   group('regras', () {
@@ -147,6 +159,7 @@ void main() {
       final c = await _abrir(tester, repo);
       expect(find.text(_pergunta), findsOneWidget);
       expect(find.textContaining('Terminei'), findsNothing);
+      expect([for (final i in _icones(tester)) i], [LmIcones.livro, LmIcones.planta, LmIcones.quebraCabeca]);
 
       await tester.tap(find.text(_livro));
       await tester.pumpAndSettle();
@@ -155,6 +168,14 @@ void main() {
       expect(find.text(_livro), findsOneWidget);
       expect(find.text('Agora · Manhã · você escolheu'), findsOneWidget);
       expect(find.text('Terminei e mandar áudio'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(MissaoAtualCard),
+          matching: find.byWidgetPredicate((w) => w is LmIcone && w.icone == LmIcones.livro),
+        ),
+        findsOneWidget,
+        reason: 'a missão usa o ícone da opção',
+      );
 
       await tester.tap(find.text('Escolher outra'));
       await tester.pumpAndSettle();
