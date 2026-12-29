@@ -4,6 +4,7 @@ abstract final class Rotas {
   static const areaGuardiao = '/guardiao';
   static const celularConectado = '/conectado';
   static const meuDia = '/meu-dia';
+  static const heroi = '/heroi';
 
   static String ordem(String periodo) => '$meuDia/ordem/$periodo';
 
