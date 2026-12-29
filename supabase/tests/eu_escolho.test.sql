@@ -57,6 +57,21 @@ select throws_ok($$select pg_temp.salva(null, array['Ler', 'Regar', repeat('a', 
 select throws_ok($$select pg_temp.salva(null)$$, 'P0001', 'titulo_invalido', 'missão comum continua pedindo nome');
 select throws_ok($$select pg_temp.salva(null, pg_temp.tres(), p_auto => true)$$, 'P0001', 'autonomia_invalida', 'não vira autonomia');
 
+-- Ícones das opções ----------------------------------------------------------
+select is((select opcoes_icones from public.missoes where id = pg_temp.mid('esc')), '{book,book,book}'::text[], 'sem dizer, o livro nas 3');
+create function pg_temp.icones(p_icones text[], p_opcoes text[] default null) returns uuid language sql as $$
+  select public.salvar_missao(p_guilda_id => pg_temp.g(), p_titulo => null, p_icone => null, p_jogadores => array[pg_temp.lia()],
+    p_periodo => 'tarde', p_repeticao => 'todo_dia', p_habilidade => 'estudos', p_moedas => 10,
+    p_missao_id => pg_temp.mid('esc'), p_opcoes => p_opcoes, p_opcoes_icones => p_icones) $$;
+select pg_temp.icones('{book, plant ,plant}');
+select results_eq($$select icone, opcoes_icones, cardinality(opcoes) from public.missoes where id = pg_temp.mid('esc')$$,
+  $$values ('choice', '{book,plant,plant}'::text[], 3)$$, 'um ícone por opção, pode repetir; na lista continua o de lista');
+select pg_temp.icones(null, array['Ler um livrinho', 'Regar as plantas', 'Montar um quebra-cabeça']);
+select is((select opcoes_icones from public.missoes where id = pg_temp.mid('esc')), '{book,plant,plant}'::text[], 'editar sem falar dos ícones mantém');
+select throws_ok($$select pg_temp.icones('{book,plant}')$$, 'P0001', 'icone_invalido', 'falta um ícone');
+select throws_ok($$select pg_temp.icones('{book,plant,""}')$$, 'P0001', 'icone_invalido', 'ícone vazio');
+select throws_ok($$select pg_temp.icones(array['book', null, 'plant'])$$, 'P0001', 'icone_invalido', 'ícone nulo');
+
 -- Escolher -------------------------------------------------------------------
 select throws_ok($$select public.escolher_opcao(pg_temp.hoje('esc'), 1)$$, 'P0001', 'nao_e_jogador', 'quem escolhe é o jogador');
 select pg_temp.entra('theo');
@@ -67,6 +82,8 @@ select throws_ok($$select public.escolher_opcao((select id from ids), 1)$$, 'P00
 select pg_temp.entra('lia');
 select is(pg_temp.v('esc') -> 'opcoes', '["Ler um livrinho", "Regar as plantas", "Montar um quebra-cabeça"]'::jsonb, 'Meu dia traz as opções');
 select is(pg_temp.v('esc') -> 'escolha', 'null'::jsonb, 'ainda sem escolha');
+select is(pg_temp.v('esc') -> 'opcoes_icones', '["book", "plant", "plant"]'::jsonb, 'e os ícones, na mesma ordem');
+select is(pg_temp.v('esc') ->> 'icone', 'choice', 'antes de escolher, o ícone de lista');
 select throws_ok($$select public.concluir_missao(pg_temp.hoje('esc'))$$, 'P0001', 'escolha_obrigatoria', 'não termina sem escolher');
 select throws_ok($$select public.escolher_opcao(pg_temp.hoje('esc'), 4)$$, 'P0001', 'escolha_invalida', 'opção que não existe');
 select throws_ok($$select public.escolher_opcao(pg_temp.hoje('esc'), null)$$, 'P0001', 'escolha_invalida', 'sem opção');
@@ -74,8 +91,8 @@ select throws_ok($$select public.escolher_opcao((select id from public.missoes_d
   'P0001', 'missao_futura', 'só no dia') where exists (select 1 from public.missoes_dia where missao_id = pg_temp.mid('esc') and data > public.hoje_sp());
 select public.escolher_opcao(pg_temp.hoje('esc'), 1);
 select public.escolher_opcao(pg_temp.hoje('esc'), 2);
-select results_eq($$select pg_temp.v('esc') ->> 'titulo', (pg_temp.v('esc') ->> 'escolha')::int$$, $$values ('Regar as plantas', 2)$$,
-  'a escolhida vira a missão; dá para trocar até fazer');
+select results_eq($$select pg_temp.v('esc') ->> 'titulo', (pg_temp.v('esc') ->> 'escolha')::int, pg_temp.v('esc') ->> 'icone'$$, $$values ('Regar as plantas', 2, 'plant')$$,
+  'a escolhida vira a missão, com o ícone dela; dá para trocar até fazer');
 select is(public.concluir_missao(pg_temp.hoje('esc')), 'concluida', 'termina');
 select throws_ok($$select public.escolher_opcao(pg_temp.hoje('esc'), 1)$$, 'P0001', 'missao_nao_pendente', 'depois de feita, não troca');
 select is((select count(*)::int from public.lancamentos_xp where ocorrencia_id = pg_temp.hoje('esc')), 1, 'pontos uma vez só');
@@ -88,7 +105,7 @@ insert into m values ('ed', pg_temp.salva(null, pg_temp.tres()));
 select pg_temp.salva(null, null, pg_temp.mid('ed'), '15:00');
 select is((select cardinality(opcoes) from public.missoes where id = pg_temp.mid('ed')), 3, 'editar sem falar das opções mantém');
 select pg_temp.salva('Ler', '{}', pg_temp.mid('ed'));
-select results_eq($$select titulo, icone, opcoes from public.missoes where id = pg_temp.mid('ed')$$, $$values ('Ler', 'bed', '{}'::text[])$$, 'vazio volta a ser missão comum');
+select results_eq($$select titulo, icone, opcoes, opcoes_icones from public.missoes where id = pg_temp.mid('ed')$$, $$values ('Ler', 'bed', '{}'::text[], '{}'::text[])$$, 'vazio volta a ser missão comum');
 select pg_temp.salva('Ler', null, pg_temp.mid('ed'), p_auto => true);
 select pg_temp.salva(null, pg_temp.tres(), pg_temp.mid('ed'));
 select is((select count(*)::int from public.ja_sei_fazer(pg_temp.lia())), 0, 'virou Eu escolho: sai da autonomia');
@@ -114,6 +131,7 @@ select pg_temp.entra('ana');
 select public.devolver_missao(pg_temp.hoje('prova'), 'De novo');
 select pg_temp.entra('lia');
 select is(pg_temp.v('prova') -> 'opcoes', '[]'::jsonb, 'devolvida: refaz a mesma, sem escolher outra');
+select is(pg_temp.v('prova') ->> 'icone', 'book', 'e continua com o ícone da opção');
 select is(public.concluir_missao(pg_temp.hoje('prova')), 'aguardando', 'e refaz normalmente');
 
 -- Ajuda por opção ----------------------------------------------------------------
