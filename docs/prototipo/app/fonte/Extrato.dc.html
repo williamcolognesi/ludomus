@@ -34,7 +34,7 @@ body{margin:0}
 <span style="flex: 1; min-width: 0"><span style="display: block; font-size: 15px; font-weight: 800; line-height: 1.2">{{r.t}}</span><span style="display: block; font-size: 12px; font-weight: 700; color: #6f6760">{{r.s}}</span></span>
 </li></sc-for>
 </ul>
-<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><p style="margin: 10px 20px 0; background: #fff; border: 1px solid #efe7da; border-radius: 16px; padding: 12px 14px; font-size: 14px; font-weight: 800; color: #6f6760">Nada nesta semana com este filtro.</p></sc-if>
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><p style="margin: 10px 20px 0; background: #fff; border: 1px solid #efe7da; border-radius: 16px; padding: 12px 14px; font-size: 14px; font-weight: 800; color: #6f6760">{{emptyTxt}}</p></sc-if>
 <p style="margin: 12px 20px 0; font-size: 12px; font-weight: 700; color: #6f6760; line-height: 1.45">Você vê as últimas 4 semanas, de segunda a domingo. As moedas entram quando o seu Guardião aprova a sua missão. Pedir ajuda nunca tira moedas. Pedido cancelado ou recusado devolve as moedas e não conta no “Trocou”.</p>
 </div>
 </x-dc>
@@ -54,7 +54,7 @@ class Component extends DCLogic {
     const TIT = ['Esta semana', 'Semana passada', '2 semanas atrás', '3 semanas atrás'];
     const DAT = ['14 a 20 de dez', '7 a 13 de dez', '30 de nov a 6 de dez', '23 a 29 de nov'];
     return { wkTitle: TIT[wk], wkDates: DAT[wk], noPrev: wk >= 3, noNext: wk <= 0, prevColor: wk >= 3 ? '#c9c4d6' : '#2f2a26', nextColor: wk <= 0 ? '#c9c4d6' : '#2f2a26',
-      prevWk: () => this.setState({ wk: Math.min(3, wk + 1) }), nextWk: () => this.setState({ wk: Math.max(0, wk - 1) }), empty: rows.length === 0,
+      prevWk: () => this.setState({ wk: Math.min(3, wk + 1) }), nextWk: () => this.setState({ wk: Math.max(0, wk - 1) }), empty: rows.length === 0, emptyTxt: f === 'todas' ? 'Nada nesta semana.' : 'Nada nesta semana com este filtro.',
       rows, filters, earned, earnedTxt: earned ? '+' + earned : '0', spent: spent ? '−' + spent : '0', balance: 240 };
   }
 }

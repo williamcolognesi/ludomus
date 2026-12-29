@@ -34,7 +34,7 @@ body{margin:0}
 <span style="flex: 1; min-width: 0"><span style="display: block; font-size: 15px; font-weight: 800; line-height: 1.2">{{r.t}}</span><span style="display: block; font-size: 12px; font-weight: 700; color: #66627a">{{r.s}}</span></span>
 </li></sc-for>
 </ul>
-<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><p style="margin: 10px 20px 0; background: #fff; border: 1px solid #e7e4f0; border-radius: 16px; padding: 12px 14px; font-size: 14px; font-weight: 800; color: #66627a">Nada nesta semana com este filtro.</p></sc-if>
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><p style="margin: 10px 20px 0; background: #fff; border: 1px solid #e7e4f0; border-radius: 16px; padding: 12px 14px; font-size: 14px; font-weight: 800; color: #66627a">{{emptyTxt}}</p></sc-if>
 <p style="margin: 12px 20px 0; font-size: 12px; font-weight: 700; color: #66627a; line-height: 1.45">Você vê as últimas 4 semanas, de segunda a domingo. As moedas entram quando o seu Guardião aprova a missão. Se ele pedir para revisar, nada é tirado: a missão volta para você e as moedas entram quando for aprovada. Pedido cancelado ou recusado devolve as moedas e não conta no “Trocou”.</p>
 </div>
 </x-dc>
@@ -42,7 +42,7 @@ body{margin:0}
 class Component extends DCLogic {
   renderVals() {
     const st = this.state || {};
-    const ROWS = [{"wk": 0, "v": "+20", "t": "Estudar matemática 30 min", "s": "hoje · aprovada", "k": "ganho"}, {"wk": 0, "v": "+10", "t": "Ler 10 páginas", "s": "hoje · aprovada", "k": "ganho"}, {"wk": 1, "v": "−60", "t": "Escolher o filme da sexta", "s": "sex 11 · entregue", "k": "troca"}, {"wk": 1, "v": "+250", "t": "Chamar um amigo pra dormir", "s": "qui 10 · você cancelou o pedido · moedas devolvidas", "k": "volta"}, {"wk": 1, "v": "−250", "t": "Chamar um amigo pra dormir", "s": "qui 10 · trocou · você cancelou depois", "k": "devolvida"}, {"wk": 1, "v": "+10", "t": "Caminhada de 20 min", "s": "qui 10 · aprovada", "k": "ganho"}, {"wk": 1, "v": "+5", "t": "Organizar a mochila", "s": "qui 10 · contou na hora", "k": "ganho"}, {"wk": 2, "v": "−400", "t": "Ingresso de cinema", "s": "sáb 5 · entregue", "k": "troca"}, {"wk": 2, "v": "+20", "t": "Estudar: Prova de Matemática", "s": "qua 2 · aprovada", "k": "ganho"}, {"wk": 3, "v": "+15", "t": "Lavar a louça", "s": "ter 24 · aprovada", "k": "ganho"}];
+    const ROWS = [{"wk": 0, "v": "+20", "t": "Estudar matemática 30 min", "s": "hoje · aprovada", "k": "ganho"}, {"wk": 0, "v": "+10", "t": "Ler 10 páginas", "s": "hoje · aprovada", "k": "ganho"}, {"wk": 1, "v": "−60", "t": "Escolher o filme da sexta", "s": "sex 11 · entregue", "k": "troca"}, {"wk": 1, "v": "+250", "t": "Chamar um amigo pra dormir", "s": "qui 10 · você cancelou o pedido · moedas devolvidas", "k": "volta"}, {"wk": 1, "v": "−250", "t": "Chamar um amigo pra dormir", "s": "qui 10 · trocou · você cancelou depois", "k": "devolvida"}, {"wk": 1, "v": "+10", "t": "Caminhada de 20 min", "s": "qui 10 · aprovada", "k": "ganho"}, {"wk": 1, "v": "+5", "t": "Organizar a mochila", "s": "qui 10", "k": "ganho"}, {"wk": 2, "v": "−400", "t": "Ingresso de cinema", "s": "sáb 5 · entregue", "k": "troca"}, {"wk": 2, "v": "+20", "t": "Estudar: Prova de Matemática", "s": "qua 2 · aprovada", "k": "ganho"}, {"wk": 3, "v": "+15", "t": "Lavar a louça", "s": "ter 24 · aprovada", "k": "ganho"}];
     const f = st.f || 'todas';
     const pos = (v) => v.startsWith('+');
     const wk = st.wk || 0;
@@ -54,7 +54,7 @@ class Component extends DCLogic {
     const TIT = ['Esta semana', 'Semana passada', '2 semanas atrás', '3 semanas atrás'];
     const DAT = ['14 a 20 de dez', '7 a 13 de dez', '30 de nov a 6 de dez', '23 a 29 de nov'];
     return { wkTitle: TIT[wk], wkDates: DAT[wk], noPrev: wk >= 3, noNext: wk <= 0, prevColor: wk >= 3 ? '#c9c4d6' : '#22202e', nextColor: wk <= 0 ? '#c9c4d6' : '#22202e',
-      prevWk: () => this.setState({ wk: Math.min(3, wk + 1) }), nextWk: () => this.setState({ wk: Math.max(0, wk - 1) }), empty: rows.length === 0,
+      prevWk: () => this.setState({ wk: Math.min(3, wk + 1) }), nextWk: () => this.setState({ wk: Math.max(0, wk - 1) }), empty: rows.length === 0, emptyTxt: f === 'todas' ? 'Nada nesta semana.' : 'Nada nesta semana com este filtro.',
       rows, filters, earned, earnedTxt: earned ? '+' + earned : '0', spent: spent ? '−' + spent : '0', balance: 310 };
   }
 }
