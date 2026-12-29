@@ -19,7 +19,7 @@
 - Datas no fuso `America/Sao_Paulo`.
 - Prova só por `createSignedUrl` de 600 s do bucket `provas`, gerado no servidor.
 - Cores/medidas só `var(--lm-*)`; jest-axe sem violações em todo componente; alvos ≥ 44 px.
-- Habilidade: `habilidades.habilidade_kid` para faixas `6_8`/`9_10`, `habilidade_teen` para `11_13`/`14_18`.
+- Habilidade: `habilidades.nome_kid` para faixas `6_8`/`9_10`, `nome_teen` para `11_13`/`14_18`.
 - Não rodar `next build` nem apagar `.next` com o `npm run dev` do William ligado; e2e final numa worktree na porta 3001.
 - Commits Conventional com `(US-D03)`.
 

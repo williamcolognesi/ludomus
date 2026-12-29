@@ -63,3 +63,8 @@ export type Confirmacao = 'guardiao' | 'foto' | 'audio' | 'frase';
 const PROVAS: Record<Confirmacao, string> = { guardiao: 'Confirmação', foto: 'Foto', audio: 'Áudio', frase: 'Frase' };
 
 export const rotuloProva = (c: Confirmacao) => PROVAS[c];
+
+export function horaSP(d: Date): string {
+  const p = emSP(d);
+  return `${p.hora}:${p.minuto}`;
+}

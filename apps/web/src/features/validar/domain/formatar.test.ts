@@ -47,3 +47,9 @@ test('rótulo do tipo de prova', () => {
     'Frase',
   ]);
 });
+
+test('hora em São Paulo', async () => {
+  const { horaSP } = await import('./formatar');
+  expect(horaSP(new Date('2026-12-29T13:30:00Z'))).toBe('10:30');
+  expect(horaSP(new Date('2026-12-29T02:05:00Z'))).toBe('23:05');
+});
