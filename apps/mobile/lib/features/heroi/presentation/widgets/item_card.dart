@@ -36,24 +36,7 @@ class ItemCard extends StatelessWidget {
                 // Só a figura fica apagada: o nome e o nível continuam fáceis de ler.
                 child: Opacity(
                   opacity: bloqueado ? 0.55 : 1,
-                  child: Container(
-                    width: 48,
-                    height: 48,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      // Claro em todos os temas: as figuras têm traço escuro.
-                      color: (visual == VisualDoHeroi.fofo ? LmCores.kid : LmCores.teen).primariaMaisSuave,
-                      shape: BoxShape.circle,
-                    ),
-                    child: SvgPicture.asset(
-                      'assets/heroi/${visual.name}/figura_${item.codigo}.svg',
-                      width: 28,
-                      height: 28,
-                      excludeFromSemantics: true,
-                      // Item novo no servidor que esta versão ainda não tem.
-                      errorBuilder: (_, _, _) => const LmEstrela(tamanho: 28),
-                    ),
-                  ),
+                  child: FiguraDoItem(codigo: item.codigo, visual: visual),
                 ),
               ),
               const SizedBox(height: LmTokens.space3),
@@ -89,6 +72,35 @@ class ItemCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A figura do item num círculo.
+class FiguraDoItem extends StatelessWidget {
+  const FiguraDoItem({super.key, required this.codigo, required this.visual, this.tamanho = 48});
+
+  final String codigo;
+  final VisualDoHeroi visual;
+  final double tamanho;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: tamanho,
+    height: tamanho,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      // Claro em todos os temas: as figuras têm traço escuro.
+      color: (visual == VisualDoHeroi.fofo ? LmCores.kid : LmCores.teen).primariaMaisSuave,
+      shape: BoxShape.circle,
+    ),
+    child: SvgPicture.asset(
+      'assets/heroi/${visual.name}/figura_$codigo.svg',
+      width: tamanho * 0.58,
+      height: tamanho * 0.58,
+      excludeFromSemantics: true,
+      // Item novo no servidor que esta versão ainda não tem.
+      errorBuilder: (_, _, _) => LmEstrela(tamanho: tamanho * 0.58),
+    ),
+  );
 }
 
 class _Botao extends StatelessWidget {

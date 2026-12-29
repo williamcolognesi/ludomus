@@ -56,6 +56,15 @@ class _HeroiPageState extends ConsumerState<HeroiPage> {
   }
 
   void _tocar(HeroiDoJogador antes, ItemDoHeroi item, TextosHeroi textos) => _executar(() async {
+    if (item.estado == EstadoDoItem.disponivel) {
+      final sim = await confirmarTroca(
+        context,
+        figura: FiguraDoItem(codigo: item.codigo, visual: antes.visual, tamanho: 72),
+        nome: item.nome,
+        texto: TextosHeroi.confirmacao(antes, item),
+      );
+      if (!sim || !mounted) return '';
+    }
     final depois = await ref.read(heroiProvider.notifier).tocar(item);
     return depois == null ? '' : textos.recado(antes, depois, item.codigo);
   });

@@ -242,6 +242,7 @@ void main() {
       expect(_usando(tester), ['laco']);
 
       await _tocar(tester, '8', item: 'Óculos redondos');
+      await _tocar(tester, 'Confirmar troca');
       expect(find.text('Óculos redondos são seus!'), findsOneWidget);
       expect(find.text('5 estrelas'), findsOneWidget);
       expect(_usando(tester), ['laco', 'oculos_redondos']);
@@ -254,6 +255,40 @@ void main() {
       expect(find.textContaining('Guardado'), findsNothing);
       expect(_usando(tester), ['oculos_redondos']);
       expect(repo.chamadas, ['comprar oculos_redondos', 'usar chapeu_festa', 'tirar chapeu_festa']);
+      await _fechar(tester, c);
+    });
+
+    testWidgets('trocar estrelas pede confirmação; desistir não gasta nada', (tester) async {
+      final repo = _Repo();
+      final c = await _abrir(tester, repo);
+      await _tocar(tester, '8', item: 'Óculos redondos');
+      expect(find.text('Trocar por Óculos redondos?'), findsOneWidget);
+      expect(find.text('Vão sair 8 das suas 13 estrelas. O item fica com você para sempre.'), findsOneWidget);
+      await _tocar(tester, 'Agora não');
+      expect(find.text('13 estrelas'), findsOneWidget);
+
+      // O voltar do celular só fecha a pergunta.
+      await _tocar(tester, '8', item: 'Óculos redondos');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Trocar por Óculos redondos?'), findsNothing);
+      expect(find.text('Seu herói'), findsOneWidget);
+      expect(repo.chamadas, isEmpty);
+
+      // Colocar e tirar não custa nada: não pergunta.
+      await _tocar(tester, 'Usar', item: 'Chapéu de festa');
+      expect(repo.chamadas, ['usar chapeu_festa']);
+      await _fechar(tester, c);
+    });
+
+    testWidgets('sair do jogo com a pergunta aberta não troca nada', (tester) async {
+      final repo = _Repo();
+      final c = await _abrir(tester, repo);
+      await _tocar(tester, '8', item: 'Óculos redondos');
+      await c.read(sessaoJogadorProvider.notifier).sair();
+      await tester.pumpAndSettle();
+      expect(find.text('Trocar por Óculos redondos?'), findsNothing);
+      expect(repo.chamadas, isEmpty);
       await _fechar(tester, c);
     });
 
@@ -310,10 +345,12 @@ void main() {
       final c = await _abrir(tester, repo);
       repo.falha = const Falha.semInternet();
       await _tocar(tester, '8', item: 'Óculos redondos');
+      await _tocar(tester, 'Confirmar troca');
       expect(find.text('Confira a internet e tente de novo.'), findsOneWidget);
       expect(find.text('13 estrelas'), findsOneWidget);
       repo.falha = null;
       await _tocar(tester, '8', item: 'Óculos redondos');
+      await _tocar(tester, 'Confirmar troca');
       expect(find.text('5 estrelas'), findsOneWidget);
       await _fechar(tester, c);
     });
@@ -333,6 +370,7 @@ void main() {
       final c = await _abrir(tester, repo);
       repo.falha = const Falha.sessaoEncerrada();
       await _tocar(tester, '8', item: 'Óculos redondos');
+      await _tocar(tester, 'Confirmar troca');
       expect(c.read(sessaoJogadorProvider), isNull);
       expect(find.text('Seu herói'), findsNothing);
       await _fechar(tester, c);
@@ -403,6 +441,24 @@ void main() {
             await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
             await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
           }
+          await _fechar(tester, c);
+          semantica.dispose();
+        });
+
+        testWidgets('acessibilidade da confirmação: ${faixa.name}, $nome', (tester) async {
+          final semantica = tester.ensureSemantics();
+          final c = await _abrir(
+            tester,
+            _Repo(faixa: faixa),
+            prefs: prefs,
+            tela: const Size(320, 3200),
+          );
+          await _tocar(tester, '8', item: faixa == Faixa.kid ? 'Óculos redondos' : 'Óculos escuros');
+          expect(find.text('Confirmar troca'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
           await _fechar(tester, c);
           semantica.dispose();
         });

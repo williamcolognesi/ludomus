@@ -34,6 +34,10 @@ class TextosHeroi {
         : 'Cada estrela do dia que você ganha no Meu dia vem para cá. Com $preco você troca pelo primeiro item, o $nome.';
   }
 
+  /// Antes de trocar: não existe devolução de item.
+  static String confirmacao(HeroiDoJogador h, ItemDoHeroi i) =>
+      'Vão sair ${i.preco} das suas ${estrelas(h.estrelas)}. O item fica com você para sempre.';
+
   /// Depois do toque: "Chapéu de festa é seu! Guardado: laço." Tirar um item não precisa de recado.
   String recado(HeroiDoJogador antes, HeroiDoJogador depois, String codigo) {
     final item = depois.item(codigo);
