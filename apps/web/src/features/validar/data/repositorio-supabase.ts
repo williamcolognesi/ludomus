@@ -1,7 +1,16 @@
 import type { PostgrestError, SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/core/supabase/database.types';
-import type { RepositorioValidar } from '../domain/repositorio';
-import { ErroDoBanco, type OcorrenciaEsperando, type OcorrenciaValidada } from '../domain/tipos';
+import type { ParametrosSugestao, RepositorioLoja, RepositorioSugestoes, RepositorioValidar } from '../domain/repositorio';
+import {
+  ErroDoBanco,
+  type Faixa,
+  type OcorrenciaEsperando,
+  type OcorrenciaValidada,
+  type PedidoEsperando,
+  type PedidoResolvido,
+  type SugestaoEsperando,
+  type SugestaoRespondida,
+} from '../domain/tipos';
 import { MENSAGEM_PADRAO } from '../domain/validar';
 
 const LINK_SEGUNDOS = 600;
@@ -10,7 +19,7 @@ const lancar = (error: PostgrestError | null) => {
   if (error) throw new ErroDoBanco(error.hint || MENSAGEM_PADRAO);
 };
 
-export class RepositorioValidarSupabase implements RepositorioValidar {
+export class RepositorioValidarSupabase implements RepositorioValidar, RepositorioLoja, RepositorioSugestoes {
   constructor(private readonly supabase: SupabaseClient<Database>) {}
 
   private async habilidades() {
@@ -64,12 +73,7 @@ export class RepositorioValidarSupabase implements RepositorioValidar {
     if (devolvidas.error) throw devolvidas.error;
     const linhas = [...aprovadas.data, ...devolvidas.data];
 
-    const ids = [...new Set(linhas.map((o) => (o.status === 'concluida' ? o.aprovado_por : o.devolvido_por)).filter((x): x is string => !!x))];
-    const { data: guardioes, error } = ids.length
-      ? await this.supabase.from('guardioes').select('id, nome').in('id', ids)
-      : { data: [], error: null };
-    if (error) throw error;
-    const nomes = new Map(guardioes.map((g) => [g.id, g.nome.trim().split(/\s+/)[0]]));
+    const nomes = await this.primeirosNomes(linhas.map((o) => (o.status === 'concluida' ? o.aprovado_por : o.devolvido_por)));
 
     return linhas.map((o) => {
       const aprovada = o.status === 'concluida';
@@ -86,6 +90,138 @@ export class RepositorioValidarSupabase implements RepositorioValidar {
         recadoAprovacao: o.recado_aprovacao,
       };
     });
+  }
+
+  /** Primeiro nome de cada Guardião, por id (quem saiu da guilda pode não aparecer). */
+  private async primeirosNomes(ids: (string | null)[]): Promise<Map<string, string>> {
+    const unicos = [...new Set(ids.filter((x): x is string => !!x))];
+    if (!unicos.length) return new Map();
+    const { data, error } = await this.supabase.from('guardioes').select('id, nome').in('id', unicos);
+    if (error) throw error;
+    return new Map(data.map((g) => [g.id, g.nome.trim().split(/\s+/)[0]]));
+  }
+
+  /** Nome e faixa de cada jogador (pedidos_loja liga a jogadores só por recompensas). */
+  private async jogadores(ids: string[]): Promise<Map<string, { nome: string; faixa: Faixa }>> {
+    const unicos = [...new Set(ids)];
+    if (!unicos.length) return new Map();
+    const { data, error } = await this.supabase.from('jogadores').select('id, nome, faixa_idade').in('id', unicos);
+    if (error) throw error;
+    return new Map(data.map((j) => [j.id, { nome: j.nome, faixa: j.faixa_idade }]));
+  }
+
+  async pedidosEsperando(guildaId: string): Promise<PedidoEsperando[]> {
+    const { data, error } = await this.supabase
+      .from('pedidos_loja')
+      .select('id, titulo, preco, pedido_em, jogador_id')
+      .eq('guilda_id', guildaId)
+      .eq('status', 'aguardando')
+      .order('pedido_em');
+    if (error) throw error;
+    const jogadores = await this.jogadores(data.map((p) => p.jogador_id));
+    return data.map((p) => ({
+      id: p.id,
+      titulo: p.titulo,
+      jogadorNome: jogadores.get(p.jogador_id)!.nome,
+      faixa: jogadores.get(p.jogador_id)!.faixa,
+      preco: p.preco,
+      pedidoEm: new Date(p.pedido_em),
+    }));
+  }
+
+  async pedidosResolvidosDesde(guildaId: string, desde: Date): Promise<PedidoResolvido[]> {
+    const { data, error } = await this.supabase
+      .from('pedidos_loja')
+      .select('id, titulo, preco, status, resolvido_em, resolvido_por, recado, jogador_id')
+      .eq('guilda_id', guildaId)
+      .neq('status', 'aguardando')
+      .gte('resolvido_em', desde.toISOString());
+    if (error) throw error;
+    const [nomes, jogadores] = await Promise.all([this.primeirosNomes(data.map((p) => p.resolvido_por)), this.jogadores(data.map((p) => p.jogador_id))]);
+    return data.map((p) => ({
+      id: p.id,
+      titulo: p.titulo,
+      jogadorNome: jogadores.get(p.jogador_id)!.nome,
+      faixa: jogadores.get(p.jogador_id)!.faixa,
+      preco: p.preco,
+      status: p.status as PedidoResolvido['status'],
+      quando: new Date(p.resolvido_em!),
+      porId: p.resolvido_por,
+      porNome: p.resolvido_por ? (nomes.get(p.resolvido_por) ?? null) : null,
+      recado: p.recado,
+    }));
+  }
+
+  async sugestoesEsperando(guildaId: string): Promise<SugestaoEsperando[]> {
+    const [habilidades, { data, error }] = await Promise.all([
+      this.habilidades(),
+      this.supabase
+        .from('sugestoes')
+        .select('id, titulo, habilidade, quando, criado_em, jogadores(nome, faixa_idade)')
+        .eq('guilda_id', guildaId)
+        .eq('status', 'esperando')
+        .order('criado_em'),
+    ]);
+    if (error) throw error;
+    return data.map((s) => ({
+      id: s.id,
+      titulo: s.titulo,
+      jogadorNome: s.jogadores!.nome,
+      faixa: s.jogadores!.faixa_idade,
+      habilidade: habilidades.get(s.habilidade) ?? null,
+      quando: s.quando,
+      criadaEm: new Date(s.criado_em),
+    }));
+  }
+
+  async sugestoesRespondidasDesde(guildaId: string, desde: Date): Promise<SugestaoRespondida[]> {
+    const { data, error } = await this.supabase
+      .from('sugestoes')
+      .select('id, titulo, status, respondido_em, respondido_por, jogadores(nome, faixa_idade)')
+      .eq('guilda_id', guildaId)
+      .neq('status', 'esperando')
+      .gte('respondido_em', desde.toISOString());
+    if (error) throw error;
+    const nomes = await this.primeirosNomes(data.map((s) => s.respondido_por));
+    return data.map((s) => ({
+      id: s.id,
+      titulo: s.titulo,
+      jogadorNome: s.jogadores!.nome,
+      faixa: s.jogadores!.faixa_idade,
+      status: s.status as SugestaoRespondida['status'],
+      quando: new Date(s.respondido_em!),
+      porId: s.respondido_por,
+      porNome: s.respondido_por ? (nomes.get(s.respondido_por) ?? null) : null,
+    }));
+  }
+
+  async entregar(id: string) {
+    const { data, error } = await this.supabase.rpc('entregar_pedido', { p_pedido_id: id });
+    lancar(error);
+    return { jaEstavaResolvido: Boolean(data?.[0]?.ja_estava_resolvido) };
+  }
+
+  async recusar(id: string, recado: string) {
+    const { data, error } = await this.supabase.rpc('recusar_pedido', { p_pedido_id: id, p_recado: recado });
+    lancar(error);
+    return { jaEstavaResolvido: Boolean(data?.[0]?.ja_estava_resolvido) };
+  }
+
+  async aprovarSugestao(id: string, p: ParametrosSugestao) {
+    const { error } = await this.supabase.rpc('aprovar_sugestao', {
+      p_sugestao_id: id,
+      p_dificuldade: p.dificuldade,
+      p_moedas: p.moedas,
+      p_data: p.data,
+      p_periodo: p.periodo,
+      p_recado: p.recado ?? undefined,
+    });
+    lancar(error);
+  }
+
+  async paraDepois(id: string, recado: string | null) {
+    const { error } = await this.supabase.rpc('deixar_para_depois', { p_sugestao_id: id, p_recado: recado ?? undefined });
+    lancar(error);
   }
 
   async linkDaProva(caminho: string) {
