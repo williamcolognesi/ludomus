@@ -110,6 +110,8 @@
 | EnvioErroTeen | Foto não enviada · 11 anos ou mais |
 | LojaCancelar | Loja · cancelar pedido · até 10 anos |
 | LojaTeenCancelar | Loja · cancelar pedido · 11 anos ou mais |
+| LojaVazia | Loja · sem recompensas · até 10 anos |
+| LojaTeenVazia | Loja · sem recompensas · 11 anos ou mais |
 | ResponsavelQuemJogador | Celular do jogador · Quem é você? |
 | ResponsavelPinJogador | Celular do jogador · PIN do Guardião |
 | AreaGuardiaoJogador | Celular do jogador · Área do Guardião (trocar jogador, desconectar) |
