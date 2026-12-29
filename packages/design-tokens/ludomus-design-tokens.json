@@ -276,7 +276,7 @@
   },
   "theme": {
     "$description": "Temas da Acessibilidade, vindos da tela Preferências do protótipo. Cada tema troca as cores base; recompensa (estrela, moeda) e contorno dos heróis não mudam. borderWidth em px.",
-    "$note": "Os fundos suaves (goldSoft, warningSoft, dangerSoft, successSoft, infoSoft) e os textos de cada tipo trocam junto com o tema: nunca use os de color.reward e color.status num tema escuro ou de alto contraste. No alto contraste, o fundo suave é igual à superfície, então avisos e etiquetas se separam pela borda (borderWidth 2), não pela cor. Chefe, sombra do herói e faixa das abas também trocam: no escuro a sombra usa a cor da borda e a faixa usa o fundo da página; no alto contraste o fundo do chefe é a superfície e a sombra some (fica da cor do fundo).",
+    "$note": "Os fundos suaves (goldSoft, warningSoft, dangerSoft, successSoft, infoSoft, purpleSoft) e os textos de cada tipo (incluindo orangeText e pinkText, usados em Conquistas: Vigor, chefes vencidos e Cuidado) trocam junto com o tema: nunca use os de color.reward e color.status num tema escuro ou de alto contraste. No alto contraste, o fundo suave é igual à superfície, então avisos e etiquetas se separam pela borda (borderWidth 2), não pela cor. Chefe, sombra do herói e faixa das abas também trocam: no escuro a sombra usa a cor da borda e a faixa usa o fundo da página; no alto contraste o fundo do chefe é a superfície e a sombra some (fica da cor do fundo).",
     "dark": {
       "kid": {
         "background": "#1c1a26",
@@ -308,6 +308,9 @@
         "dangerBorder": "#6b3a3e",
         "bossLife": "#ff9a5a",
         "starDotBorder": "#8f8aa3",
+        "orangeText": "#ffb88a",
+        "pinkText": "#ff9bbd",
+        "purpleSoft": "#2e2a45",
         "borderWidth": 1
       },
       "teen": {
@@ -341,6 +344,9 @@
         "dangerBorder": "#6b3a3e",
         "bossLife": "#2fa39a",
         "starDotBorder": "#8f8aa3",
+        "orangeText": "#ffb88a",
+        "pinkText": "#ff9bbd",
+        "purpleSoft": "#2e2a45",
         "borderWidth": 1
       }
     },
