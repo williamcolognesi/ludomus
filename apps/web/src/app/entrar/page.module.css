@@ -31,3 +31,15 @@
   margin: var(--lm-space-3) 0 var(--lm-space-9);
   color: var(--lm-color-web-text-muted);
 }
+
+.botaoSecundario {
+  min-height: var(--lm-a11y-min-touch);
+  padding: 0 var(--lm-space-8);
+  border: var(--lm-space-px2) solid var(--lm-color-web-action);
+  border-radius: var(--lm-radius-pill);
+  background: var(--lm-color-web-surface);
+  color: var(--lm-color-web-action);
+  font: inherit;
+  font-weight: var(--lm-font-weight-black);
+  cursor: pointer;
+}
