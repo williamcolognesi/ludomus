@@ -28,12 +28,13 @@ a{color:#5a44b8}a:hover{color:#43328f}
 
 <div style="margin: 0 20px; height: 176px; background: #ece8fb; border-radius: 24px; position: relative; overflow: hidden">
 <div style="position: absolute; left: -20px; right: -20px; bottom: -46px; height: 84px; background: #ddd6f7; border-radius: 50%"></div>
-<svg role="img" aria-label="{{petAria}}" width="146" height="146" viewBox="-56 -54 112 114" style="position: absolute; left: 50%; margin-left: -73px; top: 8px"><g class="bob">
+<svg role="img" aria-label="{{petAria}}" width="146" height="146" viewBox="-56 -54 112 120" style="position: absolute; left: 50%; margin-left: -73px; top: 8px"><g class="bob">
 <path d="M22,36 Q48,40 46,18" fill="none" stroke="#262626" stroke-width="10" stroke-linecap="round"/><path d="M22,36 Q48,40 46,18" fill="none" stroke="#9b80ec" stroke-width="5.5" stroke-linecap="round"/>
 <path class="ok" fill="#6a52c4" d="M-22,10 Q-48,-8 -47,12 Q-40,10 -38,16 Q-32,12 -28,18 Z"/><path class="ok" fill="#6a52c4" d="M22,10 Q48,-8 47,12 Q40,10 38,16 Q32,12 28,18 Z"/>
 <ellipse class="ok" fill="#6a52c4" cx="-12" cy="54" rx="9" ry="5"/><ellipse class="ok" fill="#6a52c4" cx="12" cy="54" rx="9" ry="5"/>
 <sc-if value="{{eq.tenis}}" hint-placeholder-val="{{ false }}"><ellipse class="ok" fill="#7fe0c4" cx="-12" cy="54" rx="10" ry="5.5"/><ellipse class="ok" fill="#7fe0c4" cx="12" cy="54" rx="10" ry="5.5"/><path d="M-19,55 L-5,55 M5,55 L19,55" stroke="#fff" stroke-width="2" stroke-linecap="round"/></sc-if>
-<path class="ok" fill="#4a4e8c" d="M-24,16 Q0,10 24,16 L28,50 Q0,56 -28,50 Z"/>
+<sc-if value="{{eq.skate}}" hint-placeholder-val="{{ false }}"><path class="ok" fill="#ffc93c" d="M-28,58 Q-30,62 -25,62 L25,62 Q30,62 28,58 Z"/><circle fill="#262626" cx="-17" cy="64.5" r="2.6"/><circle fill="#262626" cx="17" cy="64.5" r="2.6"/></sc-if>
+<path class="ok" fill="#4a4e8c" d="M-24,16 Q0,10 24,16 L28,50 Q0,56 -28,50 Z"/><sc-if value="{{eq.jaqueta}}" hint-placeholder-val="{{ false }}"><path class="ok" fill="#7fb7e8" d="M-24,16 Q-12,12 -4,13 L-4,54 Q-16,53 -28,50 Z"/><path class="ok" fill="#7fb7e8" d="M24,16 Q12,12 4,13 L4,54 Q16,53 28,50 Z"/><path d="M-4,14 L-9,24 L-4,27 M4,14 L9,24 L4,27" fill="none" stroke="#262626" stroke-width="1.8" stroke-linejoin="round"/></sc-if>
 <path d="M-23,19 Q-31,33 -10,40 M23,19 Q31,33 10,40" fill="none" stroke="#262626" stroke-width="13" stroke-linecap="round"/><path d="M-23,19 Q-31,33 -10,40 M23,19 Q31,33 10,40" fill="none" stroke="#4a4e8c" stroke-width="8" stroke-linecap="round"/>
 <rect class="ok" fill="#3c3f75" x="-14" y="35" width="28" height="11" rx="3.5"/>
 <path d="M-6,18 L-7,30 M6,18 L7,30" stroke="#7fe0c4" stroke-width="2.2" stroke-linecap="round"/>
@@ -119,6 +120,8 @@ class Component extends DCLogic {
     const on = st.on || [];
     const tab = st.tab || 'acess';
     const ALL = CAT.concat(RARE);
+    const SLOT = { bone: 'cabeca', fone: 'cabeca', cogumelo: 'cabeca', oculos: 'olhos', estiloso: 'olhos' };
+    const wear = (id) => { const s = SLOT[id]; const out = s ? on.filter(x => SLOT[x] === s && x !== id) : []; const nm = out.length ? ALL.find(c => c.id === out[0]).name.toLowerCase() : ''; return { next: on.filter(x => !out.includes(x)).concat(id), note: nm ? ' Guardado: ' + nm + '.' : '' }; };
     const items = (tab === 'raros' ? RARE : CAT).map(it => {
       const has = owned.includes(it.id), using = on.includes(it.id), locked = !has && it.lvl > LEVEL, poor = !has && !locked && stars < it.cost;
       let btn, aria;
@@ -137,15 +140,15 @@ class Component extends DCLogic {
         act: () => {
           if (locked) return;
           if (has) {
-            const next = using ? on.filter(x => x !== it.id) : on.concat(it.id);
-            this.setState({ on: next, msg: using ? '' : it.name + ' no Brasa.' });
+            const w = wear(it.id); const next = using ? on.filter(x => x !== it.id) : w.next;
+            this.setState({ on: next, msg: using ? '' : it.name + ' no Brasa.' + w.note });
           } else if (stars >= it.cost) {
-            this.setState({ stars: stars - it.cost, owned: owned.concat(it.id), on: on.concat(it.id), msg: it.name + ' é seu.' });
+            this.setState({ stars: stars - it.cost, owned: owned.concat(it.id), on: wear(it.id).next, msg: it.name + ' é seu.' + wear(it.id).note });
           }
         }
       };
     });
-    const eq = { bone: on.includes('bone'), tenis: on.includes('tenis'), oculos: on.includes('oculos'), fone: on.includes('fone'), cogumelo: on.includes('cogumelo'), estiloso: on.includes('estiloso'), argola: on.includes('argola'), espada: on.includes('espada'), dente: on.includes('dente') };
+    const eq = { skate: on.includes('skate'), jaqueta: on.includes('jaqueta'), bone: on.includes('bone'), tenis: on.includes('tenis'), oculos: on.includes('oculos'), fone: on.includes('fone'), cogumelo: on.includes('cogumelo'), estiloso: on.includes('estiloso'), argola: on.includes('argola'), espada: on.includes('espada'), dente: on.includes('dente') };
     const petAria = 'Brasa, o dragão' + (on.length ? ', usando ' + ALL.filter(c => on.includes(c.id)).map(c => c.name.toLowerCase()).join(' e ') : '');
     const tabs = [['acess', 'Acessórios'], ['raros', 'Raros']].map(([id, label]) => ({ label, on: tab === id, bg: tab === id ? '#22202e' : '#ffffff', color: tab === id ? '#ffffff' : '#22202e', border: tab === id ? '#22202e' : '#e7e4f0', pick: () => this.setState({ tab: id }) }));
     return { tabs, stars, items, eq, petAria, msg: st.msg || '' };

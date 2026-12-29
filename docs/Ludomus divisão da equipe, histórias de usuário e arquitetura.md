@@ -351,6 +351,11 @@ O app do jogador é o coração do Ludomus: cada tela existe em duas versões, a
 **US-J06 · Herói** Como jogador, quero personalizar meu dragão com estrelas, para ele ficar do meu jeito.
 
 - Acessórios comprados com estrelas; os raros liberam por nível (7 a 12) e custam 25 a 50 estrelas.
+- Itens comuns (nível, preço em estrelas). Fofo: laço (1, 4), chapéu de festa (2, 6), óculos redondos (3, 8), cachecol (4, 10), coroa (5, 12), capa de herói (6, 15). Radical: boné (1, 4), tênis neon (2, 6), óculos escuros (3, 8), fone de ouvido (4, 10), skate (5, 12), jaqueta (6, 15).
+- Os comuns são de um visual só: ao trocar de visual, ficam guardados e voltam como estavam. Os raros são comprados uma vez e valem nos dois, com o nome de cada visual. A gravata existe só no Fofo; item em uso que não existe no outro visual some do desenho e volta quando o jogador volta.
+- O item comprado já entra em uso. Um item por lugar: colocar um tira o outro, que continua guardado. Cabeça: laço, chapéu de festa, coroa, boné, fone, chapéu de cogumelo. Olhos: todos os óculos. Pescoço: cachecol e gravata. Os outros têm lugar próprio (costas: capa; corpo: jaqueta; pés: tênis; embaixo: skate; orelha: brinco; mão: espada; boca: dentinho) e podem ser usados juntos.
+- O nome acompanha o visual (Fofo = Faísca, Radical = Brasa); o título do nível acompanha a idade. No nível em que não há item novo (no Radical, o 12; nos dois, do 13 em diante), a frase é só “Faltam X XP para o nível N.”
+- O herói do Meu dia aparece com o visual e os itens em uso.
 - Troca de visual Fofo ou Radical a qualquer momento.
 - Telas: Herói e Herói Raros.
 
