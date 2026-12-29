@@ -10,7 +10,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "tokens": "node scripts/gerar-tokens.mjs",
-    "tipos": "cd ../.. && npx supabase gen types typescript --local > apps/web/src/core/supabase/database.types.ts"
+    "tipos": "cd ../.. && npx supabase gen types typescript --local > apps/web/src/core/supabase/database.types.ts",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^6.0.1",
@@ -23,6 +24,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
+    "@playwright/test": "^1.66.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",

@@ -1,4 +1,3 @@
-import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { sairAction } from '@/features/autenticacao/presentation/acoes';
 import { repositorioGuilda } from '@/features/guilda/data/repositorio-servidor';
@@ -15,7 +14,6 @@ export default async function LayoutGuilda({ children, params }: Props) {
   if (!UUID.test(guildaId)) notFound();
   const painel = await carregarPainel(await repositorioGuilda(), guildaId);
   if (!painel) notFound();
-  const caminhoAtual = (await headers()).get('x-caminho') ?? `/g/${guildaId}`;
 
   return (
     <div className={estilos.grade}>
@@ -27,7 +25,6 @@ export default async function LayoutGuilda({ children, params }: Props) {
         guildaNome={painel.guilda.nome}
         guildas={painel.guildas}
         contadores={painel.contadores}
-        caminhoAtual={caminhoAtual}
         sairAction={sairAction}
       />
       <main id="conteudo" className={estilos.conteudo}>

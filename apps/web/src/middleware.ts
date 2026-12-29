@@ -3,7 +3,6 @@ import { destinoDaRota } from '@/core/rotas/destino';
 import { atualizarSessao } from '@/core/supabase/middleware';
 
 export async function middleware(req: NextRequest) {
-  req.headers.set('x-caminho', req.nextUrl.pathname);
   const { resposta, logado } = await atualizarSessao(req);
   const destino = destinoDaRota({ logado, caminho: req.nextUrl.pathname });
   if (!destino) return resposta;

@@ -3,14 +3,14 @@ import { axe } from 'jest-axe';
 import { describe, expect, test, vi } from 'vitest';
 import { MenuLateral } from './MenuLateral';
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+let caminho = '/g/souza/validar';
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => caminho }));
 
 const props = {
   guildaId: 'souza',
   guildaNome: 'Guilda Souza',
   guildas: [{ id: 'souza', nome: 'Guilda Souza' }],
   contadores: { validar: 3, alertas: 0 },
-  caminhoAtual: '/g/souza/validar',
   sairAction: async () => {},
 };
 
@@ -37,6 +37,7 @@ describe('MenuLateral', () => {
   });
 
   test('marca só a página atual', () => {
+    caminho = '/g/souza/validar';
     render(<MenuLateral {...props} />);
     const atuais = screen.getAllByRole('link').filter((l) => l.getAttribute('aria-current') === 'page');
     expect(atuais).toHaveLength(1);
@@ -44,7 +45,8 @@ describe('MenuLateral', () => {
   });
 
   test('Visão geral fica marcada na raiz da guilda', () => {
-    render(<MenuLateral {...props} caminhoAtual="/g/souza" />);
+    caminho = '/g/souza';
+    render(<MenuLateral {...props} />);
     expect(screen.getByRole('link', { name: 'Visão geral' })).toHaveAttribute('aria-current', 'page');
   });
 

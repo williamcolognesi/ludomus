@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { GuildaResumo } from '../domain/tipos';
 import { ITENS_DO_MENU, type ItemDoMenu } from './itens-do-menu';
+import { LinkDoMenu } from './LinkDoMenu';
 import estilos from './MenuLateral.module.css';
 import { SeletorGuilda } from './SeletorGuilda';
 
@@ -9,11 +10,10 @@ type Props = {
   guildaNome: string;
   guildas: GuildaResumo[];
   contadores: { validar: number; alertas: number };
-  caminhoAtual: string;
   sairAction: () => Promise<void>;
 };
 
-export function MenuLateral({ guildaId, guildas, contadores, caminhoAtual, sairAction }: Props) {
+export function MenuLateral({ guildaId, guildas, contadores, sairAction }: Props) {
   const base = `/g/${guildaId}`;
   const href = (item: ItemDoMenu) => (item.segmento ? `${base}/${item.segmento}` : base);
 
@@ -37,11 +37,10 @@ export function MenuLateral({ guildaId, guildas, contadores, caminhoAtual, sairA
                 const n = item.contador ? contadores[item.contador] : 0;
                 return (
                   <li key={item.rotulo}>
-                    <Link
+                    <LinkDoMenu
                       href={destino}
                       className={estilos.item}
-                      aria-current={caminhoAtual === destino ? 'page' : undefined}
-                      aria-label={n > 0 ? `${item.rotulo}, ${n} esperando` : undefined}
+                      rotuloAcessivel={n > 0 ? `${item.rotulo}, ${n} esperando` : undefined}
                     >
                       {item.rotulo}
                       {n > 0 && (
@@ -49,7 +48,7 @@ export function MenuLateral({ guildaId, guildas, contadores, caminhoAtual, sairA
                           {n}
                         </span>
                       )}
-                    </Link>
+                    </LinkDoMenu>
                   </li>
                 );
               })}
