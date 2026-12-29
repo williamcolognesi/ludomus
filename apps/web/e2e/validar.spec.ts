@@ -26,9 +26,11 @@ test('Ana valida: foto, devolver com recado, desfazer, aprovar e elogiar', async
   for (const t of ['Arrumar a cama', 'Ler 10 páginas', 'Estudar matemática 30 min', 'Guardar os brinquedos']) {
     await expect(cartao(page, t)).toBeVisible();
   }
-  const foto = cartao(page, 'Arrumar a cama').getByRole('img', { name: 'Foto enviada por Lia: Arrumar a cama' });
-  await expect(foto).toBeVisible();
-  await expect.poll(() => foto.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  // O seed cria só o registro da foto (sem arquivo): o link assinado existe e o cartão mostra o aviso no lugar da imagem.
+  const arrumar = cartao(page, 'Arrumar a cama');
+  await expect(arrumar.getByText(/^Foto · /)).toBeVisible();
+  await expect(arrumar.getByText('A foto é apagada depois que você aprovar ou devolver.')).toBeVisible();
+  await expect(arrumar.getByText('Não foi possível mostrar a foto agora.')).toBeVisible();
 
   // Devolver exige recado.
   const ler = cartao(page, 'Ler 10 páginas');

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
 import { describe, expect, test, vi } from 'vitest';
@@ -80,5 +80,12 @@ describe('CartaoMissao', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Devolver com recado' }));
     await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
     expect(screen.queryByLabelText('Recado para o jogador')).not.toBeInTheDocument();
+  });
+
+  test('foto que não carrega vira aviso, sem imagem quebrada', () => {
+    render(<CartaoMissao cartao={cartaoFoto} {...props} />);
+    fireEvent.error(screen.getByRole('img', { name: 'Foto enviada por Lia: Arrumar a cama' }));
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    expect(screen.getByText('Não foi possível mostrar a foto agora.')).toBeInTheDocument();
   });
 });

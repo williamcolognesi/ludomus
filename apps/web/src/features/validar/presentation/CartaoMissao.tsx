@@ -18,6 +18,7 @@ type Props = {
 
 export function CartaoMissao({ cartao: c, selecionado, onSelecionar, onAprovar, onDevolver }: Props) {
   const [aberto, setAberto] = useState<'aprovar' | 'devolver' | null>(null);
+  const [fotoFalhou, setFotoFalhou] = useState(false);
   const tituloId = `titulo-${c.id}`;
   const descricao = `${c.titulo}, de ${c.jogador}`;
 
@@ -44,8 +45,12 @@ export function CartaoMissao({ cartao: c, selecionado, onSelecionar, onAprovar, 
       {c.provaExpirou && <p className={estilos.avisoExpirou}>{EXPIROU}</p>}
       {c.provaTipo === 'foto' && c.provaUrl && (
         <>
-          {/* eslint-disable-next-line @next/next/no-img-element -- link assinado e temporário, fora do otimizador */}
-          <img className={estilos.foto} src={c.provaUrl} alt={`Foto enviada por ${c.jogador}: ${c.titulo}`} />
+          {fotoFalhou ? (
+            <p className={estilos.dica}>Não foi possível mostrar a foto agora.</p>
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element -- link assinado e temporário, fora do otimizador
+            <img className={estilos.foto} src={c.provaUrl} alt={`Foto enviada por ${c.jogador}: ${c.titulo}`} onError={() => setFotoFalhou(true)} />
+          )}
           <p className={estilos.dica}>A foto é apagada depois que você aprovar ou devolver.</p>
         </>
       )}
