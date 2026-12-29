@@ -34,6 +34,7 @@ enum LmIcones {
   bicicleta,
   treino,
   quebraCabeca,
+  escolha,
   dica,
   camera,
   microfone,

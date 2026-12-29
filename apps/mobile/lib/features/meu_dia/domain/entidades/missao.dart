@@ -21,6 +21,7 @@ enum IconeMissao {
   bicicleta,
   treino,
   quebraCabeca,
+  escolha,
   generico,
 }
 
@@ -32,6 +33,14 @@ class Recado {
 
   /// Quem devolveu, pronto para mostrar: "Mãe Ana", ou "Rosa" com a relação Outro. Nulo se saiu da guilda.
   final String? de;
+}
+
+/// Uma das 3 opções do Eu escolho.
+class OpcaoDeMissao {
+  const OpcaoDeMissao(this.titulo, this.icone);
+
+  final String titulo;
+  final IconeMissao icone;
 }
 
 class Missao {
@@ -52,6 +61,8 @@ class Missao {
     this.recado,
     this.dica,
     this.pedido,
+    this.opcoes = const [],
+    this.escolha,
   });
 
   final String id;
@@ -87,12 +98,24 @@ class Missao {
   /// O que o Guardião pediu na prova. Nulo: o app usa o texto padrão.
   final String? pedido;
 
+  /// Eu escolho: as 3 opções, enquanto dá para escolher. Vazia na missão comum e depois de feita.
+  final List<OpcaoDeMissao> opcoes;
+
+  /// Eu escolho: a opção de hoje, de 1 a 3. O título e o ícone da missão passam a ser os dela.
+  final int? escolha;
+
+  /// Eu escolho, ainda sem opção: antes de fazer, o jogador escolhe.
+  bool get faltaEscolher => opcoes.isNotEmpty && escolha == null;
+
+  /// Dá para "Escolher outra" até terminar ou mandar a prova.
+  bool get podeTrocarEscolha => opcoes.isNotEmpty && escolha != null && status == StatusMissao.aFazer;
+
   bool get pendente => status == StatusMissao.aFazer || status == StatusMissao.devolvida;
 
-  Missao copyWith({StatusMissao? status}) => Missao(
+  Missao copyWith({StatusMissao? status, String? titulo, IconeMissao? icone, int? escolha}) => Missao(
     id: id,
-    titulo: titulo,
-    icone: icone,
+    titulo: titulo ?? this.titulo,
+    icone: icone ?? this.icone,
     periodo: periodo,
     etapas: etapas,
     minutos: minutos,
@@ -107,5 +130,7 @@ class Missao {
     recado: status == null || status == StatusMissao.devolvida ? recado : null,
     dica: dica,
     pedido: pedido,
+    opcoes: status == null || status == StatusMissao.aFazer ? opcoes : const [],
+    escolha: escolha ?? this.escolha,
   );
 }

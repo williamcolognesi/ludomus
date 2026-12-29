@@ -14,13 +14,14 @@ import '../domain/repositorios/meu_dia_repository.dart';
 class MeuDiaRepositoryFake implements MeuDiaRepository {
   /// [soFicouDeAntes] mostra o dia em que só há uma missão de uma vez só que ficou de antes;
   /// [comUmaSoHoje], o dia que começa com uma missão que vale só hoje; [paraRevisar], uma missão que voltou
-  /// com recado; [comDica], a Dica do Guardião.
+  /// com recado; [comDica], a Dica do Guardião; [comEscolha], um Eu escolho (1 de 3).
   MeuDiaRepositoryFake({
     this.atraso = const Duration(milliseconds: 300),
     bool soFicouDeAntes = false,
     bool comUmaSoHoje = false,
     bool paraRevisar = false,
     bool comDica = false,
+    bool comEscolha = false,
   }) {
     Dia preparar(Dia dia) => soFicouDeAntes
         ? _comUmaDeAntes(dia)
@@ -28,6 +29,8 @@ class MeuDiaRepositoryFake implements MeuDiaRepository {
         ? _comUmaSoHoje(dia)
         : paraRevisar || comDica
         ? _comRecado(dia, dica: comDica)
+        : comEscolha
+        ? _comEscolha(dia)
         : dia;
     _dias[lia] = preparar(_lia());
     _dias[theo] = preparar(_theo());
@@ -88,6 +91,20 @@ class MeuDiaRepositoryFake implements MeuDiaRepository {
   }
 
   @override
+  Future<Dia> escolherOpcao({required String jogadorId, required String missaoId, required int opcao}) async {
+    await Future<void>.delayed(atraso);
+    final dia = _dia(jogadorId);
+    return _dias[jogadorId] = dia.copyWith(
+      missoes: [
+        for (final m in dia.missoes)
+          m.id == missaoId && m.pendente
+              ? m.copyWith(titulo: m.opcoes[opcao - 1].titulo, icone: m.opcoes[opcao - 1].icone, escolha: opcao)
+              : m,
+      ],
+    );
+  }
+
+  @override
   Future<void> marcarChefeVisto(String chefeId) async {}
 
   @override
@@ -127,6 +144,37 @@ class MeuDiaRepositoryFake implements MeuDiaRepository {
       ...dia.missoes,
     ],
   );
+
+  static Dia _comEscolha(Dia dia) {
+    final kid = dia.faixa == Faixa.kid;
+    return dia.copyWith(
+      missoes: [
+        Missao(
+          id: 'eu-escolho',
+          titulo: 'Eu escolho',
+          icone: IconeMissao.escolha,
+          periodo: dia.periodoPendente ?? Periodo.manha,
+          etapas: 0,
+          minutos: 15,
+          prova: kid ? Prova.audio : Prova.nenhuma,
+          xp: 20,
+          moedas: kid ? 15 : 10,
+          opcoes: kid
+              ? const [
+                  OpcaoDeMissao('Ler um livrinho por 15 min', IconeMissao.livro),
+                  OpcaoDeMissao('Regar as plantas', IconeMissao.planta),
+                  OpcaoDeMissao('Montar um quebra-cabeça', IconeMissao.quebraCabeca),
+                ]
+              : const [
+                  OpcaoDeMissao('Caminhada de 20 min', IconeMissao.corrida),
+                  OpcaoDeMissao('Treino em casa', IconeMissao.treino),
+                  OpcaoDeMissao('Andar de bike', IconeMissao.bicicleta),
+                ],
+        ),
+        ...dia.missoes,
+      ],
+    );
+  }
 
   static Dia _comRecado(Dia dia, {required bool dica}) {
     final kid = dia.faixa == Faixa.kid;

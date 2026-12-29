@@ -23,7 +23,8 @@ import '../domain/repositorios/memoria_do_chefe.dart';
 import '../domain/repositorios/meu_dia_repository.dart';
 
 /// Injeção da camada de dados: o banco, ou os dados de exemplo quando o app roda sem Supabase.
-/// Para ver os outros dias de exemplo: `--dart-define=DIA_DE_EXEMPLO=quando_puder`, `so_hoje`, `revisar` ou `dica`.
+/// Para ver os outros dias de exemplo: `--dart-define=DIA_DE_EXEMPLO=quando_puder`, `so_hoje`, `revisar`, `dica`
+/// ou `escolher`.
 final meuDiaRepositoryProvider = Provider<MeuDiaRepository>(
   (ref) => Env.temSupabase
       ? MeuDiaRepositorySupabase(
@@ -38,6 +39,7 @@ final meuDiaRepositoryProvider = Provider<MeuDiaRepository>(
           comUmaSoHoje: _diaDeExemplo == 'so_hoje',
           paraRevisar: _diaDeExemplo == 'revisar',
           comDica: _diaDeExemplo == 'dica',
+          comEscolha: _diaDeExemplo == 'escolher',
         ),
 );
 
@@ -55,6 +57,7 @@ final carregarDiaProvider = Provider(
   (ref) => CarregarDia(ref.watch(meuDiaRepositoryProvider), ref.watch(memoriaDoChefeProvider)),
 );
 final concluirMissaoProvider = Provider((ref) => ConcluirMissao(ref.watch(meuDiaRepositoryProvider)));
+final escolherOpcaoProvider = Provider((ref) => EscolherOpcao(ref.watch(meuDiaRepositoryProvider)));
 final pedirAjudaProvider = Provider((ref) => PedirAjuda(ref.watch(meuDiaRepositoryProvider)));
 final retomarMissaoProvider = Provider((ref) => RetomarMissao(ref.watch(meuDiaRepositoryProvider)));
 
@@ -85,6 +88,9 @@ class MeuDiaNotifier extends AsyncNotifier<Dia> {
   Future<void> concluir(Missao missao, {String? frase, Uint8List? arquivo}) => _acao(
     (id) => ref.read(concluirMissaoProvider).call(jogadorId: id, missao: missao, frase: frase, arquivo: arquivo),
   );
+
+  Future<void> escolher(Missao missao, int opcao) =>
+      _acao((id) => ref.read(escolherOpcaoProvider).call(jogadorId: id, missao: missao, opcao: opcao));
 
   Future<void> pedirAjuda(String missaoId, {int etapa = 1}) =>
       _acao((id) => ref.read(pedirAjudaProvider).call(jogadorId: id, missaoId: missaoId, etapa: etapa));

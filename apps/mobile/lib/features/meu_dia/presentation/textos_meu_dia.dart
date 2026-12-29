@@ -123,6 +123,16 @@ class TextosMeuDia {
     Prova.audio => 'Terminei e mandar áudio',
     Prova.frase => 'Terminei e mandar frase',
   };
+  String get qualVoceEscolhe => _teen ? 'Você escolhe: qual vai ser hoje?' : 'Eu escolho: qual você quer fazer hoje?';
+  String get escolherOutra => 'Escolher outra';
+
+  /// "Agora · Tarde · você escolheu · conta para o chefe".
+  String agora(Missao m, Periodo p) => [
+    'Agora',
+    periodo(p),
+    if (m.escolha != null) 'você escolheu',
+    if (m.contaParaChefe) 'conta para o chefe',
+  ].join(' · ');
   String get paraRevisar => 'Para revisar';
   String get nadaFoiTirado => _teen ? 'Nada foi tirado. Refaz quando der.' : 'Nada foi tirado. Refaça quando puder.';
   String deQuemEhADica(Recado d) => d.de == null ? 'Dica do Guardião' : 'Dica · ${d.de}';

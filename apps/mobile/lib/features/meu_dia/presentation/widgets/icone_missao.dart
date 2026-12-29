@@ -13,5 +13,6 @@ LmIcones iconeDaMissao(IconeMissao i) => switch (i) {
   IconeMissao.bicicleta => LmIcones.bicicleta,
   IconeMissao.treino => LmIcones.treino,
   IconeMissao.quebraCabeca => LmIcones.quebraCabeca,
+  IconeMissao.escolha => LmIcones.escolha,
   IconeMissao.generico => LmIcones.feito,
 };
