@@ -17,7 +17,7 @@ class HabilidadeCard extends StatelessWidget {
     final c = context.cores;
     final t = Theme.of(context).textTheme;
     final h = habilidade;
-    final (icone, fundo, frente, barra) = switch (h.codigo) {
+    final (icone, fundoClaro, frenteClara, barra) = switch (h.codigo) {
       CodigoDaHabilidade.estudos => (
         LmIcones.habilidadeEstudos,
         LmTokens.teenPrimarySoft,
@@ -44,6 +44,14 @@ class HabilidadeCard extends StatelessWidget {
         LmTokens.achievementPink,
       ),
     };
+    final (fundo, frente) = !context.temaEscuro
+        ? (fundoClaro, frenteClara)
+        : switch (icone) {
+            LmIcones.habilidadeOrganizacao => (c.sucessoSuave, c.textoSucesso),
+            LmIcones.habilidadeVigor => (LmTokens.darkKidBossSoft, LmTokens.darkKidBossLife),
+            LmIcones.habilidadeCuidado => (c.perigoSuave, LmTokens.achievementPink),
+            _ => (LmTokens.darkTeenBorder, LmTokens.darkTeenAccentText),
+          };
     return Semantics(
       container: true,
       label: '${h.nome}, nível ${h.nivel}. ${h.xp} de ${h.xpDoProximo} XP para o próximo nível',
@@ -82,7 +90,7 @@ class HabilidadeCard extends StatelessWidget {
                           children: [
                             TextSpan(
                               text: ' · nível ${h.nivel}',
-                              style: t.labelLarge?.copyWith(color: context.temaClaro ? frente : c.textoSuave),
+                              style: t.labelLarge?.copyWith(color: c.altoContraste ? c.textoSuave : frente),
                             ),
                           ],
                         ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/sessao/faixa.dart';
 import '../../../../core/ui/components/componentes.dart';
 import '../../../../core/ui/theme/ludomus_theme.dart';
 import '../../domain/entidades/conquistas.dart';
@@ -12,21 +13,25 @@ class SozinhoCard extends StatelessWidget {
     required this.missoes,
     required this.quaseLa,
     required this.textos,
+    required this.faixa,
     required this.agora,
   });
 
   final List<MissaoSozinho> missoes;
   final QuaseLa? quaseLa;
   final TextosConquistas textos;
+  final Faixa faixa;
   final DateTime agora;
 
   @override
   Widget build(BuildContext context) {
     final c = context.cores;
     final t = Theme.of(context).textTheme;
-    final apoio = t.bodyMedium?.copyWith(color: c.primariaEscura);
+    // Verde no Faísca, roxo no Brasa.
+    final (fundo, frente) = faixa == Faixa.kid ? (c.sucessoSuave, c.textoSucesso) : (c.primariaSuave, c.primariaEscura);
+    final apoio = t.bodyMedium?.copyWith(color: frente);
     return LmCard(
-      cor: c.primariaSuave,
+      cor: fundo,
       larguraDaBorda: 0,
       corDaBorda: c.altoContraste ? c.borda : Colors.transparent,
       padding: const EdgeInsets.symmetric(horizontal: LmTokens.space7, vertical: LmTokens.space6),
@@ -46,7 +51,7 @@ class SozinhoCard extends StatelessWidget {
           ],
           if (quaseLa case final q?) ...[
             const SizedBox(height: LmTokens.space4),
-            Text(textos.quaseLa(q), style: t.bodySmall?.copyWith(color: c.primariaEscura)),
+            Text(textos.quaseLa(q), style: t.bodySmall?.copyWith(color: frente)),
           ],
         ],
       ),

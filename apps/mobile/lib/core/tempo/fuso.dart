@@ -43,10 +43,9 @@ String nomeDoMes(DateTime d) {
   return '${nome[0].toUpperCase()}${nome.substring(1)}';
 }
 
-/// "13 de dez", "1º de dez" ou, [porExtenso], "13 de dezembro". Com o ano só quando não é o de [agora].
-String diaDoMes(DateTime d, DateTime agora, {bool porExtenso = false}) =>
-    '${d.day == 1 ? '1º' : d.day} de ${(porExtenso ? _mesesPorExtenso : _meses)[d.month - 1]}'
-    '${d.year == agora.year ? '' : ' de ${d.year}'}';
+/// "13 de dez" ou "1º de dez". Com o ano só quando não é o de [agora].
+String diaDoMes(DateTime d, DateTime agora) =>
+    '${d.day == 1 ? '1º' : d.day} de ${_meses[d.month - 1]}${d.year == agora.year ? '' : ' de ${d.year}'}';
 
 /// "hoje", "ontem" ou "13 de dez"
 String diaRelativo(DateTime d, DateTime agora) =>

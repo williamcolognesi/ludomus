@@ -193,29 +193,24 @@ void main() {
       expect(diaRelativo(DateTime.utc(2026, 12, 14, 1), agora), 'hoje');
       expect(diaRelativo(DateTime.utc(2026, 12, 13, 23), agora), 'ontem');
       expect(diaRelativo(DateTime.utc(2026, 12, 1), agora), '1º de dez');
-      expect(diaDoMes(DateTime.utc(2025, 3, 2), agora, porExtenso: true), '2 de março de 2025');
+      expect(diaDoMes(DateTime.utc(2025, 3, 2), agora), '2 de mar de 2025');
       expect(nomeDoMes(DateTime.utc(2026, 11)), 'Novembro');
     });
 
-    test('medalha ganha diz quando; a que falta diz como e quantas', () async {
-      final kid = await const ConquistasRepositoryFake(atraso: Duration.zero).carregar();
-      const textos = TextosConquistas(Faixa.kid);
-      String de(CodigoDaMedalha codigo, {DateTime? em, int? faltam}) =>
-          textos.medalha(Medalha(codigo: codigo, nome: 'M', ganhaEm: em, faltam: faltam), kid, agora);
-      final dia = DateTime.utc(2026, 12, 13);
-      expect(de(CodigoDaMedalha.primeiroChefe, em: dia), 'M: venceu o Cogumelo do Depois em 13 de dezembro.');
+    test('medalha ganha diz quando; a que falta diz como e quantas', () {
+      String de(CodigoDaMedalha codigo, {DateTime? em, int? faltam, Faixa faixa = Faixa.kid}) =>
+          TextosConquistas(faixa).medalha(Medalha(codigo: codigo, nome: 'M', ganhaEm: em, faltam: faltam), agora);
+      final dia = DateTime.utc(2026, 11, 30);
+      expect(de(CodigoDaMedalha.primeiroChefe, em: dia), 'M: primeiro chefe derrotado em 30 de nov.');
+      expect(de(CodigoDaMedalha.cinquenta, em: DateTime.utc(2026, 12, 13)), 'M: 50 missões confirmadas, ontem.');
+      expect(de(CodigoDaMedalha.cinquenta, em: agora), 'M: 50 missões confirmadas, hoje.');
       expect(de(CodigoDaMedalha.ideiaAprovada), 'M: ainda não. Sugira uma missão e o Guardião aprove.');
       expect(de(CodigoDaMedalha.dezEstudos, faltam: 3), endsWith('10 missões de Estudos confirmadas. Faltam 3.'));
+      expect(de(CodigoDaMedalha.dezEstudos, faixa: Faixa.teen), contains('Intelecto'));
       expect(de(CodigoDaMedalha.cinquenta, faltam: 1), endsWith(' Falta 1.'));
       for (final m in CodigoDaMedalha.values) {
-        expect(de(m, em: dia), endsWith(' em 13 de dezembro.'));
+        expect(de(m, em: dia), endsWith(' em 30 de nov.'));
       }
-      expect(
-        const TextosConquistas(
-          Faixa.teen,
-        ).medalha(const Medalha(codigo: CodigoDaMedalha.dezEstudos, nome: 'M'), kid, agora),
-        contains('Intelecto'),
-      );
     });
 
     test('chefe, recado, plural', () {
@@ -246,7 +241,7 @@ void main() {
         expect(find.text(texto), findsOneWidget, reason: texto);
       }
       expect(find.text('Em breve'), findsNWidgets(2));
-      expect(find.textContaining('venceu o Cogumelo do Depois'), findsOneWidget);
+      expect(find.textContaining('primeiro chefe derrotado em'), findsOneWidget);
       expect(find.byType(AvisoDeComeco), findsNothing);
 
       await _tocar(tester, '50 missões');
@@ -259,7 +254,6 @@ void main() {
       expect(find.textContaining('Vigor'), findsOneWidget);
       expect(find.text('Recado · Pai Carlos · ontem'), findsOneWidget);
       expect(find.textContaining('Você e o Guardião decidem juntos.'), findsOneWidget);
-      expect(find.textContaining('derrotou o Cogumelo'), findsOneWidget);
       await _fechar(tester, c);
     });
 
@@ -271,7 +265,7 @@ void main() {
       expect(find.text('Em breve'), findsNWidgets(4));
       expect(find.text('—'), findsNWidgets(2));
       expect(find.text('0 de 8'), findsOneWidget);
-      expect(find.text('Primeira missão: ainda não. Tenha sua primeira missão confirmada.'), findsOneWidget);
+      expect(find.text('Primeira missão: ainda não. Tenha a primeira missão confirmada.'), findsOneWidget);
       await _fechar(tester, c);
     });
 

@@ -32,7 +32,7 @@ class TextosConquistas {
       '${_teen ? 'Você e o Guardião decidem juntos.' : 'Quem decide é o Guardião, junto com você.'}';
 
   /// Embaixo das medalhas, sobre a que está escolhida.
-  String medalha(Medalha m, Conquistas c, DateTime agora) {
+  String medalha(Medalha m, DateTime agora) {
     final ganhaEm = m.ganhaEm;
     if (ganhaEm == null) {
       final falta = switch (m.faltam) {
@@ -42,25 +42,27 @@ class TextosConquistas {
       };
       return '${m.nome}: ainda não. ${_comoGanhar(m.codigo)}$falta';
     }
-    final dia = diaDoMes(ganhaEm, agora, porExtenso: true);
-    return '${m.nome}: ${switch (m.codigo) {
-      CodigoDaMedalha.primeiraMissao => 'sua primeira missão foi confirmada',
-      CodigoDaMedalha.seteEstrelas => 'você ganhou 7 estrelas do dia',
-      CodigoDaMedalha.primeiroChefe => '${_teen ? 'derrotou' : 'venceu'} ${c.chefes.isEmpty ? 'o primeiro chefe' : _comArtigo(c.chefes.first)}',
-      CodigoDaMedalha.ideiaAprovada => 'seu Guardião aprovou uma missão que você sugeriu',
-      CodigoDaMedalha.semanaCheia => 'ganhou a estrela do dia em 5 dias da mesma semana',
-      CodigoDaMedalha.dezEstudos => '10 missões de $_estudos confirmadas',
-      CodigoDaMedalha.cinquenta => '50 missões confirmadas',
-      CodigoDaMedalha.cacadorChefes => 'derrotou cada chefe do rodízio',
-    }} em $dia.';
+    final dia = diaRelativo(ganhaEm, agora);
+    return '${m.nome}: ${_fato(m.codigo)}${dia == 'hoje' || dia == 'ontem' ? ', $dia' : ' em $dia'}.';
   }
+
+  String _fato(CodigoDaMedalha m) => switch (m) {
+    CodigoDaMedalha.primeiraMissao => 'primeira missão confirmada',
+    CodigoDaMedalha.seteEstrelas => '7 estrelas do dia',
+    CodigoDaMedalha.primeiroChefe => 'primeiro chefe derrotado',
+    CodigoDaMedalha.ideiaAprovada => 'primeira ideia aprovada',
+    CodigoDaMedalha.semanaCheia => 'estrela do dia em 5 dias da mesma semana',
+    CodigoDaMedalha.dezEstudos => '10 missões de $_estudos confirmadas',
+    CodigoDaMedalha.cinquenta => '50 missões confirmadas',
+    CodigoDaMedalha.cacadorChefes => 'cada chefe do rodízio derrotado pelo menos uma vez',
+  };
 
   String get _estudos => _teen ? 'Intelecto' : 'Estudos';
 
   String _comoGanhar(CodigoDaMedalha m) => switch (m) {
-    CodigoDaMedalha.primeiraMissao => 'Tenha sua primeira missão confirmada.',
+    CodigoDaMedalha.primeiraMissao => 'Tenha a primeira missão confirmada.',
     CodigoDaMedalha.seteEstrelas => 'Ganhe 7 estrelas do dia.',
-    CodigoDaMedalha.primeiroChefe => 'Vença o chefe de uma semana.',
+    CodigoDaMedalha.primeiroChefe => 'Derrote o chefe de uma semana.',
     CodigoDaMedalha.ideiaAprovada => 'Sugira uma missão e o Guardião aprove.',
     CodigoDaMedalha.semanaCheia => 'Ganhe a estrela do dia em 5 dias da mesma semana.',
     CodigoDaMedalha.dezEstudos => 'Tenha 10 missões de $_estudos confirmadas.',
@@ -71,8 +73,6 @@ class TextosConquistas {
   static String rotuloDaMedalha(Medalha m) => '${m.nome}, ${m.ganha ? 'conquistada' : 'ainda não conquistada'}';
 
   static bool _feminino(ChefeVencido c) => c.codigo == 'nuvem';
-
-  static String _comArtigo(ChefeVencido c) => '${_feminino(c) ? 'a' : 'o'} ${c.nome}';
 
   static String nomeCurto(ChefeVencido c) => switch (c.codigo) {
     'cogumelo' => 'Cogumelo',

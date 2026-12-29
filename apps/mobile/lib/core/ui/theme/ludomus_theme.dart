@@ -183,6 +183,8 @@ extension LmLetraNoContexto on BuildContext {
   /// Tema claro sem alto contraste: só nele valem as cores fixas do protótipo.
   bool get temaClaro => !cores.altoContraste && Theme.of(this).brightness == Brightness.light;
 
+  bool get temaEscuro => !cores.altoContraste && Theme.of(this).brightness == Brightness.dark;
+
   /// Fundo e texto laranja; nos outros temas, as cores de aviso.
   (Color, Color) get laranja =>
       temaClaro ? (LmTokens.statusOrangeSoft, LmTokens.statusOrangeText) : (cores.avisoSuave, cores.textoAviso);

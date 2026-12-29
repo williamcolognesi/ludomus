@@ -71,7 +71,9 @@ class _ConquistasPageState extends ConsumerState<ConquistasPage> {
     final agora = agoraEmBrasilia();
     final colunas = context.letraGrande ? 2 : 4;
     final medalha = q.medalhas.where((m) => m.codigo == _medalha).firstOrNull ?? q.medalhaEmDestaque;
-    final (laranjaSuave, laranja) = context.laranja;
+    final (laranjaSuave, laranja) = context.temaEscuro
+        ? (LmTokens.darkKidBossSoft, LmTokens.darkKidBossLife)
+        : context.laranja;
 
     return RefreshIndicator(
       onRefresh: _atualizar,
@@ -84,7 +86,7 @@ class _ConquistasPageState extends ConsumerState<ConquistasPage> {
             spacing: LmTokens.space3,
             runSpacing: LmTokens.space3,
             children: [
-              _etiqueta('Nível ${q.nivel}', c.primariaSuave, c.primariaEscura),
+              _etiqueta('Nível ${q.nivel}', faixa == Faixa.kid ? c.sucessoSuave : c.primariaSuave, c.primariaEscura),
               _etiqueta(TextosConquistas.estrelas(q.estrelas), c.ouroMaisSuave, c.textoOuro),
               _etiqueta(TextosConquistas.chefesVencidos(q.chefes.length), laranjaSuave, laranja),
             ],
@@ -96,7 +98,7 @@ class _ConquistasPageState extends ConsumerState<ConquistasPage> {
           ],
           if (q.recado case final recado?) ...[_recado(recado, faixa, agora), const SizedBox(height: LmTokens.space7)],
           if (q.seiFazer.isNotEmpty || q.quaseLa != null) ...[
-            SozinhoCard(missoes: q.seiFazer, quaseLa: q.quaseLa, textos: textos, agora: agora),
+            SozinhoCard(missoes: q.seiFazer, quaseLa: q.quaseLa, textos: textos, faixa: faixa, agora: agora),
             const SizedBox(height: LmTokens.space7),
           ],
           _titulo('Suas habilidades'),
@@ -126,7 +128,7 @@ class _ConquistasPageState extends ConsumerState<ConquistasPage> {
             larguraDaBorda: 1,
             raio: LmTokens.radiusLg,
             padding: const EdgeInsets.symmetric(horizontal: LmTokens.space6, vertical: LmTokens.space4),
-            child: Semantics(liveRegion: true, child: Text(textos.medalha(medalha, q, agora), style: t.bodyMedium)),
+            child: Semantics(liveRegion: true, child: Text(textos.medalha(medalha, agora), style: t.bodyMedium)),
           ),
           const SizedBox(height: LmTokens.spacePx18),
           _titulo('Chefes vencidos', '${q.chefes.length} de ${q.totalDeChefes}'),
