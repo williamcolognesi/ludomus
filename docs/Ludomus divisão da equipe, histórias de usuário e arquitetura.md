@@ -318,7 +318,7 @@ O app do jogador é o coração do Ludomus: cada tela existe em duas versões, a
 **US-J01 · Meu dia** Como jogador, quero ver a missão de agora em destaque, para saber o que fazer sem me perder.
 
 - Linha do tempo em manhã, tarde e noite; abre no primeiro período com missão pendente. Os períodos só organizam o dia: ficam todos abertos, e o jogador pode adiantar uma missão de outro período (de manhã, fazer a da tarde).
-- Uma missão em destaque com ícone grande; o resto do período numa lista curta, junto com a agenda escolar.
+- Uma missão em destaque com ícone grande; o resto do período numa lista curta, junto com a agenda escolar. A agenda não pertence a um período: os itens dos próximos 7 dias aparecem no fim da lista em Manhã, Tarde e Noite, e também no dia livre e no dia só com missões sem pressa. O título aparece como o Guardião escreveu, sem “Escola:” na frente (o ícone já diz que é da escola). A data aparece como “hoje”, “amanhã” ou “em N dias”; a hora só hoje e amanhã (“amanhã às 08:00”).
 - Até 10: só a missão, as bolinhas até a estrela do dia, o herói, o chefe pequeno e o saldo; o resto aparece ao toque.
 - Botão Mais com Sugerir missão, Minhas ideias, Combinados da guilda e Meu diário.
 - Novidades: tudo o que muda para o jogador (ideia aprovada, missão confirmada ou para revisar, pedido entregue ou recusado, chefe vencido) fica num só lugar. O quadro abre sozinho uma vez ao abrir o app quando há algo novo; depois fica no sino do Meu dia, com contador, por 7 dias. Não há outros avisos soltos ao abrir o app.
@@ -357,7 +357,7 @@ O app do jogador é o coração do Ludomus: cada tela existe em duas versões, a
 - Os comuns são de um visual só: ao trocar de visual, ficam guardados e voltam como estavam. Os raros são comprados uma vez e valem nos dois, com o nome de cada visual. A gravata existe só no Fofo; item em uso que não existe no outro visual some do desenho e volta quando o jogador volta.
 - O item comprado já entra em uso. Um item por lugar: colocar um tira o outro, que continua guardado. Cabeça: laço, chapéu de festa, coroa, boné, fone, chapéu de cogumelo. Olhos: todos os óculos. Pescoço: cachecol e gravata. Os outros têm lugar próprio (costas: capa; corpo: jaqueta; pés: tênis; embaixo: skate; orelha: brinco; mão: espada; boca: dentinho) e podem ser usados juntos.
 - O nome acompanha o visual (Fofo = Faísca, Radical = Brasa); o título do nível acompanha a idade. No nível em que não há item novo (no Radical, o 12; nos dois, do 13 em diante), a frase é só “Faltam X XP para o nível N.”
-- O herói do Meu dia aparece com o visual e os itens em uso.
+- O herói do Meu dia e das comemorações aparece com o visual e os itens em uso; sem nenhum em uso, aparece sem acessório (o Faísca sem laço, o Brasa sem tênis). Na comemoração, a espada sobe junto com a mão e, com o skate, o herói fica um pouco menor para as rodas caberem. Nada aparece de graça: sem os óculos em uso, o Brasa comemora com uma piscadinha.
 - Troca de visual Fofo ou Radical a qualquer momento.
 - Telas: Herói e Herói Raros.
 
