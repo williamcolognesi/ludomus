@@ -184,8 +184,11 @@ begin
       'missoes', (
         select jsonb_build_object('total', coalesce(sum(q.n), 0),
                  'por_jogador', coalesce(jsonb_agg(jsonb_build_object('jogador', j.nome, 'total', q.n) order by j.criado_em, j.nome, j.id), '[]'),
-                 'confirmacoes', (select coalesce(jsonb_agg(distinct o.confirmacao), '[]') from public.missoes_dia o
-                                   where o.guilda_id = p_guilda_id and o.status = 'aguardando'))
+                 -- "a mais antiga é de Lia, de anteontem": o dia em que a criança mandou.
+                 'primeiro', (select jsonb_build_object('jogador', k.nome, 'titulo', o.titulo,
+                                       'dia', (o.feita_em at time zone 'America/Sao_Paulo')::date)
+                                from public.missoes_dia o join public.jogadores k on k.id = o.jogador_id
+                               where o.guilda_id = p_guilda_id and o.status = 'aguardando' order by o.feita_em, o.id limit 1))
           from (select o.jogador_id, count(*) as n from public.missoes_dia o
                  where o.guilda_id = p_guilda_id and o.status = 'aguardando' group by o.jogador_id) q
           join public.jogadores j on j.id = q.jogador_id),

@@ -51,6 +51,10 @@ create function pg_temp.dia(p int) returns jsonb language sql as $$
 create function pg_temp.j(p text) returns jsonb language sql as $$
   select x from jsonb_array_elements(public.visao_geral(pg_temp.g()) -> 'jogadores') x where x ->> 'nome' = p $$;
 grant execute on all functions in schema pg_temp to authenticated;
+insert into public.guildas (id, nome) values (pg_temp.id(99), 'Guilda Vazia');
+insert into public.guardioes_guildas (guilda_id, usuario_id, papel) values (pg_temp.id(99), 'a0000000-0000-4000-8000-000000000001', 'mae');
+create temp table vazia as select pg_temp.id(99) as id;
+grant select on vazia to authenticated;
 create temp table quem as select (select usuario_id from public.guardioes_guildas where guilda_id = pg_temp.g() and papel = 'pai') as pai;
 grant select on quem to authenticated;
 
@@ -101,7 +105,9 @@ select ok(public.acompanhamento(pg_temp.g())::text not like '%saldo_anterior%', 
 
 -- Visão geral ----------------------------------------------------------------
 select is(public.visao_geral(pg_temp.g()) #> '{esperando,missoes}',
-  '{"total": 3, "por_jogador": [{"jogador": "Lia", "total": 2}, {"jogador": "Theo", "total": 1}], "confirmacoes": ["guardiao"]}'::jsonb, 'missões para validar');
+  jsonb_build_object('total', 3, 'por_jogador', '[{"jogador": "Lia", "total": 2}, {"jogador": "Theo", "total": 1}]'::jsonb,
+    'primeiro', jsonb_build_object('jogador', 'Lia', 'titulo', 'M2', 'dia', pg_temp.seg())), 'missões para validar, com a mais antiga');
+select is((select jsonb_agg(public.visao_geral(id) #> '{esperando,missoes}') from pg_temp.vazia), '[{"total": 0, "por_jogador": [], "primeiro": null}]'::jsonb, 'guilda sem nada esperando');
 select is(public.visao_geral(pg_temp.g()) #> '{esperando,pedidos}', '{"total": 1, "primeiro": {"jogador": "Theo", "titulo": "Cinema"}}'::jsonb, 'pedido da loja');
 select is(public.visao_geral(pg_temp.g()) #> '{esperando,ajuda}', '{"total": 0, "primeiro": null}'::jsonb, 'nenhuma ajuda');
 select pg_temp.entra('lia');
