@@ -1,16 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/ui/components/componentes.dart';
+import '../../../../core/ui/theme/ludomus_theme.dart';
 import '../../domain/entidades/semana_de_moedas.dart';
 import '../textos_loja.dart';
-
-/// Fundo e texto do que saiu numa troca: laranja no tema claro; nos outros, as cores de aviso do tema.
-(Color, Color) coresDaTroca(BuildContext context) {
-  final c = context.cores;
-  return c.altoContraste || Theme.of(context).brightness == Brightness.dark
-      ? (c.avisoSuave, c.textoAviso)
-      : (LmTokens.statusOrangeSoft, LmTokens.statusOrangeText);
-}
 
 /// Uma linha de Minhas moedas: quanto entrou ou saiu, de onde e quando.
 class LinhaDoExtrato extends StatelessWidget {
@@ -26,7 +19,7 @@ class LinhaDoExtrato extends StatelessWidget {
     final l = lancamento;
     final (fundo, frente) = switch (l.tipo) {
       TipoDoLancamento.trocaDevolvida => (c.infoSuave, c.info),
-      TipoDoLancamento.troca => coresDaTroca(context),
+      TipoDoLancamento.troca => context.laranja,
       _ => (c.primariaSuave, c.primariaEscura),
     };
     return Semantics(

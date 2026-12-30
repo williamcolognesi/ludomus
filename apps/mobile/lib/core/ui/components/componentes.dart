@@ -12,6 +12,7 @@ export 'lm_botao_redondo.dart';
 export 'lm_card.dart';
 export 'lm_escolha.dart';
 export 'lm_etiqueta.dart';
+export 'lm_grade.dart';
 export 'lm_heroi.dart';
 export 'lm_icone.dart';
 export 'lm_pill.dart';

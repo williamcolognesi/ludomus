@@ -179,4 +179,13 @@ extension LmLetraNoContexto on BuildContext {
   /// Letra grande, do sistema ou da Acessibilidade: o que fica lado a lado passa para baixo.
   bool get letraGrande =>
       MediaQuery.textScalerOf(this).scale(Theme.of(this).textTheme.bodyMedium!.fontSize!) > LmTokens.fontSizeXl;
+
+  /// Tema claro sem alto contraste: só nele valem as cores fixas do protótipo.
+  bool get temaClaro => !cores.altoContraste && Theme.of(this).brightness == Brightness.light;
+
+  bool get temaEscuro => !cores.altoContraste && Theme.of(this).brightness == Brightness.dark;
+
+  /// Fundo e texto laranja; nos outros temas, as cores de aviso.
+  (Color, Color) get laranja =>
+      temaClaro ? (LmTokens.statusOrangeSoft, LmTokens.statusOrangeText) : (cores.avisoSuave, cores.textoAviso);
 }

@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/erros/falha.dart';
 import '../../../../core/heroi/visual_do_heroi.dart';
 import '../../../../core/router/barra_do_jogo.dart';
-import '../../../../core/router/rotas.dart';
+import '../../../../core/router/tela_de_aba.dart';
 import '../../../../core/sessao/sessao_jogador.dart';
 import '../../../../core/ui/components/componentes.dart';
 import '../../../../core/ui/theme/ludomus_theme.dart';
@@ -85,37 +84,12 @@ class _HeroiPageState extends ConsumerState<HeroiPage> {
   }
 
   @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: false,
-    // Voltar do celular leva ao Meu dia, não para fora do app.
-    onPopInvokedWithResult: (saiu, _) {
-      if (!saiu) context.go(Rotas.meuDia);
-    },
-    child: Scaffold(
-      body: SafeArea(
-        child: ref
-            .watch(heroiProvider)
-            .when(
-              // Se atualizar falhar, o herói continua na tela.
-              skipError: true,
-              data: _conteudo,
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (_, _) => Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(LmTokens.space9),
-                  child: EstadoEspecialCard(
-                    icone: const Icon(Icons.wifi_off_rounded),
-                    titulo: 'Não conseguimos abrir o seu herói',
-                    texto: 'Confira a internet e tente de novo.',
-                    acao: 'Tentar de novo',
-                    aoAgir: () => ref.invalidate(heroiProvider),
-                  ),
-                ),
-              ),
-            ),
-      ),
-      bottomNavigationBar: const BarraDoJogo(atual: AbaDoJogo.heroi),
-    ),
+  Widget build(BuildContext context) => TelaDeAba(
+    aba: AbaDoJogo.heroi,
+    valor: ref.watch(heroiProvider),
+    conteudo: _conteudo,
+    tituloDoErro: 'Não conseguimos abrir o seu herói',
+    aoTentar: () => ref.invalidate(heroiProvider),
   );
 
   Widget _conteudo(HeroiDoJogador heroi) {
@@ -216,7 +190,7 @@ class _HeroiPageState extends ConsumerState<HeroiPage> {
               ],
             ),
           const SizedBox(height: LmTokens.space4),
-          _Grade(
+          LmGrade(
             colunas: grande ? 2 : 3,
             children: [
               for (final i in itens)
@@ -234,30 +208,4 @@ class _HeroiPageState extends ConsumerState<HeroiPage> {
       ),
     );
   }
-}
-
-/// Linhas com cartões da mesma altura, que crescem com a letra.
-class _Grade extends StatelessWidget {
-  const _Grade({required this.colunas, required this.children});
-
-  final int colunas;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    spacing: LmTokens.space5,
-    children: [
-      for (var i = 0; i < children.length; i += colunas)
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: LmTokens.space5,
-            children: [
-              for (var j = i; j < i + colunas; j++)
-                Expanded(child: j < children.length ? children[j] : const SizedBox.shrink()),
-            ],
-          ),
-        ),
-    ],
-  );
 }

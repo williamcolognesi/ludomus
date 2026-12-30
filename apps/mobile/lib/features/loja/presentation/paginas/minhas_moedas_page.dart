@@ -139,7 +139,7 @@ class _MinhasMoedasPageState extends ConsumerState<MinhasMoedasPage> {
     final t = Theme.of(context).textTheme;
     final saldo = _saldo;
     final ganhou = _total('Ganhou', dados?.ganhou, c.primariaSuave, c.primariaEscura);
-    final (fundoDaTroca, textoDaTroca) = coresDaTroca(context);
+    final (fundoDaTroca, textoDaTroca) = context.laranja;
     final trocou = _total('Trocou', dados == null ? null : -dados.trocou, fundoDaTroca, textoDaTroca);
     return LmCard(
       larguraDaBorda: 1,

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/erros/falha.dart';
 import '../../../../core/router/barra_do_jogo.dart';
 import '../../../../core/router/rotas.dart';
+import '../../../../core/router/tela_de_aba.dart';
 import '../../../../core/sessao/sessao_jogador.dart';
 import '../../../../core/ui/components/componentes.dart';
 import '../../../../core/ui/theme/ludomus_theme.dart';
@@ -101,37 +102,12 @@ class _LojaPageState extends ConsumerState<LojaPage> {
   }
 
   @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: false,
-    // Voltar do celular leva ao Meu dia, não para fora do app.
-    onPopInvokedWithResult: (saiu, _) {
-      if (!saiu) context.go(Rotas.meuDia);
-    },
-    child: Scaffold(
-      body: SafeArea(
-        child: ref
-            .watch(lojaProvider)
-            .when(
-              // Se atualizar falhar, a loja continua na tela.
-              skipError: true,
-              data: _conteudo,
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (_, _) => Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(LmTokens.space9),
-                  child: EstadoEspecialCard(
-                    icone: const Icon(Icons.wifi_off_rounded),
-                    titulo: 'Não conseguimos abrir a loja',
-                    texto: 'Confira a internet e tente de novo.',
-                    acao: 'Tentar de novo',
-                    aoAgir: () => ref.invalidate(lojaProvider),
-                  ),
-                ),
-              ),
-            ),
-      ),
-      bottomNavigationBar: const BarraDoJogo(atual: AbaDoJogo.loja),
-    ),
+  Widget build(BuildContext context) => TelaDeAba(
+    aba: AbaDoJogo.loja,
+    valor: ref.watch(lojaProvider),
+    conteudo: _conteudo,
+    tituloDoErro: 'Não conseguimos abrir a loja',
+    aoTentar: () => ref.invalidate(lojaProvider),
   );
 
   Widget _conteudo(LojaDoJogador loja) {
