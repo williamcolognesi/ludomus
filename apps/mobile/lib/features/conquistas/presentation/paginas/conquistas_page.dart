@@ -72,7 +72,7 @@ class _ConquistasPageState extends ConsumerState<ConquistasPage> {
     final colunas = context.letraGrande ? 2 : 4;
     final medalha = q.medalhas.where((m) => m.codigo == _medalha).firstOrNull ?? q.medalhaEmDestaque;
     final (laranjaSuave, laranja) = context.temaEscuro
-        ? (LmTokens.darkKidBossSoft, LmTokens.darkKidBossLife)
+        ? (LmTokens.darkKidBossSoft, LmTokens.darkKidOrangeText)
         : context.laranja;
 
     return RefreshIndicator(
@@ -207,7 +207,10 @@ class _ConquistasPageState extends ConsumerState<ConquistasPage> {
                   de == null || de.isEmpty ? '!' : de.characters.first,
                   // O círculo não cresce.
                   textScaler: TextScaler.noScaling,
-                  style: t.titleSmall?.copyWith(fontSize: LmTokens.fontSizeXl, color: LmTokens.heroFaiscaOutline),
+                  style: t.titleSmall?.copyWith(
+                    fontSize: LmTokens.fontSizeXl,
+                    color: context.temaEscuro ? c.sobreAcao : LmTokens.heroFaiscaOutline,
+                  ),
                 ),
               ),
             ),

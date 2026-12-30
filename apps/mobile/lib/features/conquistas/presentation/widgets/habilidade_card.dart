@@ -48,9 +48,9 @@ class HabilidadeCard extends StatelessWidget {
         ? (fundoClaro, frenteClara)
         : switch (icone) {
             LmIcones.habilidadeOrganizacao => (c.sucessoSuave, c.textoSucesso),
-            LmIcones.habilidadeVigor => (LmTokens.darkKidBossSoft, LmTokens.darkKidBossLife),
-            LmIcones.habilidadeCuidado => (c.perigoSuave, LmTokens.achievementPink),
-            _ => (LmTokens.darkTeenBorder, LmTokens.darkTeenAccentText),
+            LmIcones.habilidadeVigor => (LmTokens.darkKidBossSoft, LmTokens.darkKidOrangeText),
+            LmIcones.habilidadeCuidado => (c.perigoSuave, LmTokens.darkKidPinkText),
+            _ => (LmTokens.darkKidPurpleSoft, LmTokens.darkTeenAccentText),
           };
     return Semantics(
       container: true,

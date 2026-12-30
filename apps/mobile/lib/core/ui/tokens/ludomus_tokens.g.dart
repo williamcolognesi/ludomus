@@ -230,6 +230,9 @@ abstract final class LmTokens {
   static const Color darkKidDangerBorder = Color(0xFF6B3A3E);
   static const Color darkKidBossLife = Color(0xFFFF9A5A);
   static const Color darkKidStarDotBorder = Color(0xFF8F8AA3);
+  static const Color darkKidOrangeText = Color(0xFFFFB88A);
+  static const Color darkKidPinkText = Color(0xFFFF9BBD);
+  static const Color darkKidPurpleSoft = Color(0xFF2E2A45);
   static const double darkKidBorderWidth = 1.0;
   static const Color darkTeenBackground = Color(0xFF1C1A26);
   static const Color darkTeenSurface = Color(0xFF2A2736);
@@ -261,6 +264,9 @@ abstract final class LmTokens {
   static const Color darkTeenDangerBorder = Color(0xFF6B3A3E);
   static const Color darkTeenBossLife = Color(0xFF2FA39A);
   static const Color darkTeenStarDotBorder = Color(0xFF8F8AA3);
+  static const Color darkTeenOrangeText = Color(0xFFFFB88A);
+  static const Color darkTeenPinkText = Color(0xFFFF9BBD);
+  static const Color darkTeenPurpleSoft = Color(0xFF2E2A45);
   static const double darkTeenBorderWidth = 1.0;
   static const Color highContrastLightBackground = Color(0xFFFFFFFF);
   static const Color highContrastLightSurface = Color(0xFFFFFFFF);
