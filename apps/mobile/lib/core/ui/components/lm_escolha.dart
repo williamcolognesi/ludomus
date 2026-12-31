@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/lm_cores.dart';
 import '../tokens/ludomus_tokens.g.dart';
+import 'lm_icone.dart';
 
 /// Pílula que se escolhe entre outras: Fofo ou Radical, filtros da Loja.
 class LmEscolha extends StatelessWidget {
@@ -13,6 +14,7 @@ class LmEscolha extends StatelessWidget {
     required this.fundo,
     required this.frente,
     this.comBorda = false,
+    this.icone,
   });
 
   final String texto;
@@ -23,10 +25,12 @@ class LmEscolha extends StatelessWidget {
   final Color fundo;
   final Color frente;
   final bool comBorda;
+  final LmIcones? icone;
 
   @override
   Widget build(BuildContext context) {
     final c = context.cores;
+    final cor = escolhida ? frente : (comBorda ? c.texto : c.textoSuave);
     return Semantics(
       button: true,
       selected: escolhida,
@@ -54,11 +58,15 @@ class LmEscolha extends StatelessWidget {
               child: Center(
                 widthFactor: 1,
                 heightFactor: 1,
-                child: Text(
-                  texto,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.labelLarge?.copyWith(color: escolhida ? frente : (comBorda ? c.texto : c.textoSuave)),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: LmTokens.space2,
+                  children: [
+                    if (icone case final icone?) LmIcone(icone, tamanho: 14, cor: cor),
+                    Flexible(
+                      child: Text(texto, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: cor)),
+                    ),
+                  ],
                 ),
               ),
             ),
