@@ -47,10 +47,8 @@ class BarraDoJogo extends StatelessWidget {
               ? estilo
               : estilo!.copyWith(fontSize: math.max(LmTokens.fontSizeSm, tamanho * estreita));
         }),
-        onDestinationSelected: (i) {
-          final aba = AbaDoJogo.values[i];
-          if (aba != atual) context.go(aba.rota);
-        },
+        // Vale também para a aba atual: do Meu diário, "Hoje" volta ao Meu dia.
+        onDestinationSelected: (i) => context.go(AbaDoJogo.values[i].rota),
         destinations: [for (final a in AbaDoJogo.values) NavigationDestination(icon: LmIcone(a.icone), label: a.nome)],
       ),
     );

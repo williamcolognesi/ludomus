@@ -277,7 +277,9 @@ class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
       selecionado: periodo,
       aoSelecionar: (p) => setState(() => abasEscolhidas[chave] = p),
     );
-    final mais = BotaoMais(aoEscolher: _emBreve);
+    final mais = BotaoMais(
+      aoEscolher: (opcao) => opcao == BotaoMais.diario ? context.go(Rotas.diario) : _emBreve(opcao),
+    );
 
     return [
       if (context.letraGrande) ...[

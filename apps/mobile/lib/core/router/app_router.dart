@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/conquistas/presentation/paginas/conquistas_page.dart';
+import '../../features/diario/presentation/paginas/diario_page.dart';
 import '../../features/entrada/presentation/paginas/area_guardiao_page.dart';
 import '../../features/entrada/presentation/paginas/castelo_page.dart';
 import '../../features/entrada/presentation/paginas/celular_conectado_page.dart';
@@ -67,6 +68,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: 'ordem/:periodo',
             builder: (context, state) => OrdemPage(periodo: state.pathParameters['periodo']!),
           ),
+          GoRoute(path: 'diario', builder: (context, state) => const DiarioPage()),
         ],
       ),
       GoRoute(

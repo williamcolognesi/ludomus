@@ -169,31 +169,25 @@ class _MinhasMoedasPageState extends ConsumerState<MinhasMoedasPage> {
             ),
           ),
           const SizedBox(height: LmTokens.space6),
-          Row(
-            children: [
-              _seta('Semana anterior', LmIcones.voltar, _semanasAtras < SemanaDeMoedas.maisAntiga, 1),
-              Expanded(
-                child: Semantics(
-                  liveRegion: true,
-                  container: true,
-                  child: Column(
-                    children: [
-                      Text(
-                        TextosLoja.semana(_semanasAtras),
-                        style: t.titleSmall?.copyWith(fontWeight: LmTokens.weightBlack),
-                        textAlign: TextAlign.center,
-                      ),
-                      Text(
-                        dados == null ? '' : periodoCurto(dados.de, dados.ate),
-                        style: t.bodySmall,
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ),
+          LmSetas(
+            anterior: 'Semana anterior',
+            seguinte: 'Semana seguinte',
+            aoVoltar: _semanasAtras < SemanaDeMoedas.maisAntiga ? () => setState(() => _semanasAtras++) : null,
+            aoAvancar: _semanasAtras > 0 ? () => setState(() => _semanasAtras--) : null,
+            periodo: Column(
+              children: [
+                Text(
+                  TextosLoja.semana(_semanasAtras),
+                  style: t.titleSmall?.copyWith(fontWeight: LmTokens.weightBlack),
+                  textAlign: TextAlign.center,
                 ),
-              ),
-              _seta('Semana seguinte', LmIcones.voltar, _semanasAtras > 0, -1),
-            ],
+                Text(
+                  dados == null ? '' : periodoCurto(dados.de, dados.ate),
+                  style: t.bodySmall,
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: LmTokens.space5),
           if (context.letraGrande) ...[
@@ -209,23 +203,6 @@ class _MinhasMoedasPageState extends ConsumerState<MinhasMoedasPage> {
               ],
             ),
         ],
-      ),
-    );
-  }
-
-  Widget _seta(String rotulo, LmIcones icone, bool ligada, int passo) {
-    final c = context.cores;
-    return IconButton(
-      tooltip: rotulo,
-      onPressed: ligada ? () => setState(() => _semanasAtras += passo) : null,
-      style: IconButton.styleFrom(
-        minimumSize: const Size.square(LmTokens.a11yMinTouch),
-        backgroundColor: c.superficie,
-        side: BorderSide(color: c.borda, width: c.larguraBorda),
-      ),
-      icon: Transform.flip(
-        flipX: passo < 0,
-        child: LmIcone(icone, tamanho: 18, cor: ligada ? c.texto : c.desabilitado),
       ),
     );
   }

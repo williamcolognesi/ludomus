@@ -7,6 +7,7 @@ const Duration fusoBrasilia = Duration(hours: -3);
 DateTime agoraEmBrasilia() => DateTime.now().toUtc().add(fusoBrasilia);
 
 const _diasDaSemana = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+const _diasPorExtenso = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
 const _meses = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
 const _mesesPorExtenso = [
@@ -27,6 +28,9 @@ const _mesesPorExtenso = [
 /// Data e hora do servidor, no horário de Brasília.
 DateTime emBrasilia(String iso) => DateTime.parse(iso).toUtc().add(fusoBrasilia);
 
+/// "2026-12-14", como o banco recebe uma data.
+String dataIso(DateTime d) => DateTime.utc(d.year, d.month, d.day).toIso8601String().substring(0, 10);
+
 /// "Seg, 14 de dez"
 String dataCurta(DateTime d) => '${_diasDaSemana[d.weekday - 1]}, ${d.day} de ${_meses[d.month - 1]}';
 
@@ -42,6 +46,12 @@ String nomeDoMes(DateTime d) {
   final nome = _mesesPorExtenso[d.month - 1];
   return '${nome[0].toUpperCase()}${nome.substring(1)}';
 }
+
+/// "Domingo"
+String nomeDoDiaDaSemana(DateTime d) => _diasPorExtenso[d.weekday - 1];
+
+/// "13 de dezembro" ou "1º de dezembro"
+String diaPorExtenso(DateTime d) => '${d.day == 1 ? '1º' : d.day} de ${_mesesPorExtenso[d.month - 1]}';
 
 /// "13 de dez" ou "1º de dez". Com o ano só quando não é o de [agora].
 String diaDoMes(DateTime d, DateTime agora) =>

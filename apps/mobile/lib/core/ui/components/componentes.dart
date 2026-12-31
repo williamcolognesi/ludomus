@@ -17,3 +17,4 @@ export 'lm_heroi.dart';
 export 'lm_icone.dart';
 export 'lm_pill.dart';
 export 'lm_rosto_heroi.dart';
+export 'lm_setas.dart';
