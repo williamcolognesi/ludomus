@@ -108,6 +108,7 @@ Nomes no app: Meu dia, Herói, Loja, Conquistas, Meu diário, Minhas ideias, Com
 • Herói: trocar estrelas por item pede confirmação (“Trocar por X?”, sem devolução; desistir não gasta nada); colocar e tirar item seu não pede. Sem estrelas suficientes, o botão diz “Faltam N estrelas para esse item.”. Item bloqueado: só a figura fica apagada. Recado concorda com o item (“Coroa é sua!”). O tema segue a idade, não o visual. Fundo das figuras sempre claro.
 • Loja: recompensa no limite fica com “Trocar” desativado e “volta na segunda” (1 por semana) ou “volta no mês que vem” (1 por mês), sem barrinha. Filtros só das categorias com recompensa. Loja sem recompensas mostra só o aviso. Depois de confirmar: “Pedido enviado ao seu Guardião.”. “Você ainda não tem moedas” só com saldo 0 e sem pedidos. Minhas moedas: “Nada nesta semana.” no Tudo; missão de só marcar mostra só o dia.
 • Conquistas: XP da habilidade = 50 × nível. Medalha: “Nome: fato em 13 de dez.” ou “Nome: ainda não. Tenha… Faltam N.”. Abre na última medalha ganha. Chefes vencidos com fundo claro no escuro.
+• Meu diário: abre em hoje; dia sem missão “Nenhuma missão neste dia.”, sem etiqueta (nem “0 feitas”); situação Feita, Aguardando, Para revisar (só hoje), Para fazer (11+: Pra fazer) e Não feita; “1º de dezembro”; dia escolhido na cor de ação.
 
 ## web
 

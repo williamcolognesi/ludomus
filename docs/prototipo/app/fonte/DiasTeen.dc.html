@@ -37,30 +37,30 @@ a{color:#5a44b8}a:hover{color:#43328f}
 </div>
 </div>
 
-<div style="margin: 12px 20px 0; background: #fff; border: 1px solid #e7e4f0; border-radius: 22px; padding: 12px 10px 10px">
+<div style="margin: 10px 20px 0; background: #fff; border: 1px solid #e7e4f0; border-radius: 22px; padding: 12px 10px 10px">
 <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; font-size: 12px; font-weight: 800; color: #66627a; margin-bottom: 4px">
 <div>D</div><div>S</div><div>T</div><div>Q</div><div>Q</div><div>S</div><div>S</div>
 </div>
 <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
 <sc-for list="{{cells}}" as="c" hint-placeholder-count="35">
-<button onClick="{{c.pick}}" disabled="{{c.off}}" aria-label="{{c.aria}}" aria-pressed="{{c.sel}}" style="height: 44px; padding: 0; border-radius: 14px; border: 2px solid {{c.ring}}; background: {{c.bg}}; color: {{c.color}}; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; visibility: {{c.vis}}">
+<button onClick="{{c.pick}}" disabled="{{c.off}}" aria-label="{{c.aria}}" aria-pressed="{{c.sel}}" style="height: 44px; padding: 0; border-radius: 14px; border: 2px solid {{c.ring}}; background: {{c.bg}}; color: {{c.color}}; font: inherit; font-size: 14px; font-weight: {{c.weight}}; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; visibility: {{c.vis}}">
 <span style="line-height: 1.1">{{c.n}}</span>
-<span style="display: flex; gap: 2px; height: 5px" aria-hidden="true"><sc-for list="{{c.dots}}" as="dt" hint-placeholder-count="2"><span style="width: 5px; height: 5px; border-radius: 50%; background: {{c.dotColor}}"></span></sc-for></span>
+<span style="display: flex; gap: 2px; height: 4px" aria-hidden="true"><sc-for list="{{c.dots}}" as="dt" hint-placeholder-count="2"><span style="width: 4px; height: 4px; border-radius: 50%; background: {{c.dotColor}}"></span></sc-for></span>
 <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" style="opacity: {{c.starOp}}"><path fill="#ffc93c" stroke="#e0a816" stroke-width="2" stroke-linejoin="round" d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.9l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9z"/></svg>
 </button>
 </sc-for>
 </div>
 </div>
 
-<div style="margin: 14px 20px 0">
+<div style="margin: 10px 20px 0">
 <div style="display: flex; align-items: center; justify-content: space-between">
 <h2 style="margin: 0; font-size: 17px; font-weight: 800">{{dayTitle}}</h2>
-<span style="font-size: 12px; font-weight: 800; color: {{badgeColor}}; background: {{badgeBg}}; border-radius: 999px; padding: 3px 10px">{{badge}}</span>
+<sc-if value="{{hasBadge}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; font-weight: 800; color: {{badgeColor}}; background: {{badgeBg}}; border-radius: 999px; padding: 3px 10px">{{badge}}</span></sc-if>
 </div>
 <div style="font-size: 13px; font-weight: 600; color: #66627a; margin-top: 2px">{{daySub}}</div>
-<div style="margin-top: 10px; display: flex; flex-direction: column; gap: 6px">
-<sc-for list="{{dayTasks}}" as="t" hint-placeholder-count="4">
-<div style="display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #e7e4f0; border-radius: 14px; padding: 8px 12px">
+<div style="margin-top: 8px; display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{dayTasks}}" as="t" hint-placeholder-count="6">
+<div style="display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #e7e4f0; border-radius: 14px; padding: 5px 12px">
 <div style="width: 24px; height: 24px; flex: none; border-radius: 50%; background: {{t.dot}}; border: 2px solid {{t.dotRing}}; display: grid; place-items: center">
 <sc-if value="{{t.done}}" hint-placeholder-val="{{ true }}"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if>
 </div>
@@ -86,52 +86,67 @@ a{color:#5a44b8}a:hover{color:#43328f}
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   renderVals() {
-    const TASKS = ['Estudar matemática 30 min', 'Organizar a mochila', 'Caminhada ou treino 20 min', 'Ler 10 páginas'];
+    const TASKS = ['Organizar a mochila', 'Estudar matemática 30 min', 'Caminhada ou treino 20 min', 'Tomar banho', 'Ler 10 páginas', 'Separar a roupa de amanhã'];
+    const N = TASKS.length;
     const TODAY = 14, OFFSET = 2;
     const STAR_DAYS = [1, 2, 4, 5, 7, 8, 9, 11, 12, 13];
+    const NO_MISSION = [6];
+    const ZERO = [3];
     const WD = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
-    const doneOf = (d) => {
-      if (d === TODAY) return [true, false, false, false];
-      const k = STAR_DAYS.includes(d) ? (d % 3 === 0 ? 4 : 3) : (d % 2 ? 1 : 2);
-      return TASKS.map((_, i) => ((i + d) % 4) < k);
+    const dayName = (d) => (d === 1 ? '1º' : String(d)) + ' de dezembro';
+    // situação de cada missão: feita, aguardando, revisar (só hoje), fazer (só hoje), nao
+    const stOf = (d) => {
+      if (NO_MISSION.includes(d)) return [];
+      if (d === TODAY) return TASKS.map((_, i) => i === 0 ? 'feita' : 'fazer');
+      if (ZERO.includes(d)) return TASKS.map(() => 'nao');
+      const k = STAR_DAYS.includes(d) ? (d % 3 === 0 ? 6 : 5) : (d % 2 ? 2 : 3);
+      const arr = TASKS.map((_, i) => ((i + d) % N) < k ? 'feita' : 'nao');
+      if (d === TODAY - 1) { const last = arr.lastIndexOf('feita'); if (last >= 0) arr[last] = 'aguardando'; }
+      return arr;
     };
-    const sel = (this.state && this.state.sel) || 13;
+    const feitas = (d) => stOf(d).filter(x => x === 'feita').length;
+    const st = this.state || {};
+    const sel = st.sel || TODAY;
     const cells = [];
     for (let i = 0; i < 35; i++) {
       const d = i - OFFSET + 1;
       const real = d >= 1 && d <= 31;
       const future = d > TODAY;
-      const star = real && STAR_DAYS.includes(d);
       const isSel = d === sel, isToday = d === TODAY;
+      const nDone = real && !future ? stOf(d).filter(x => x === 'feita' || x === 'aguardando').length : 0;
       cells.push({
         n: real ? String(d) : '', vis: real ? 'visible' : 'hidden', off: !real || future, sel: isSel,
         bg: isSel ? '#6a52c4' : '#ffffff',
         color: isSel ? '#ffffff' : (future ? '#bdb8d0' : '#22202e'),
-        ring: isToday && !isSel ? '#6a52c4' : (isSel ? '#6a52c4' : 'transparent'),
-        starOp: '0', dots: Array.from({ length: real && !future ? doneOf(d).filter(Boolean).length : 0 }, (_, j) => ({ j })), dotColor: isSel ? '#ffffff' : '#6a52c4',
-        aria: real ? d + ' de dezembro' + (isToday ? ', hoje' : '') + (real && !future ? ', ' + doneOf(d).filter(Boolean).length + ' missões feitas' : '') + (future ? ', ainda não chegou' : '') : 'vazio',
+        weight: future ? '600' : '800',
+        ring: isSel ? '#6a52c4' : (isToday ? '#6a52c4' : 'transparent'),
+        starOp: '0', dots: Array.from({ length: nDone }, (_, j) => ({ j })), dotColor: isSel ? '#ffffff' : '#6a52c4',
+        aria: real ? dayName(d) + (isToday ? ', hoje' : '') + (!future ? (NO_MISSION.includes(d) ? ', nenhuma missão' : ', ' + feitas(d) + ' missões feitas') : ', ainda não chegou') : 'vazio',
         pick: () => { if (real && !future) this.setState({ sel: d }); }
       });
     }
     let totalDone = 0;
-    for (let d = 1; d <= TODAY; d++) totalDone += doneOf(d).filter(Boolean).length;
-    const done = doneOf(sel);
-    const count = done.filter(Boolean).length;
+    for (let d = 1; d <= TODAY; d++) totalDone += feitas(d);
+    const sts = stOf(sel);
+    const count = feitas(sel);
     const star = STAR_DAYS.includes(sel);
     const isToday = sel === TODAY;
+    const none = sts.length === 0;
     const wd = WD[(sel - 1 + OFFSET) % 7];
-    const dayTasks = TASKS.map((title, i) => ({
-      title, done: done[i],
-      dot: done[i] ? '#6a52c4' : '#ffffff', dotRing: done[i] ? '#6a52c4' : '#c9c4d6',
-      status: done[i] ? (isToday ? 'Aguardando' : 'Feita') : (isToday ? 'Pra fazer' : 'Não feita'),
-      stColor: done[i] ? '#5a44b8' : '#66627a'
+    const LABEL = { feita: 'Feita', aguardando: 'Aguardando', revisar: 'Para revisar', fazer: 'Pra fazer', nao: 'Não feita' };
+    const COLOR = { feita: '#5a44b8', aguardando: '#8a5d00', revisar: '#2c6aa0', fazer: '#66627a', nao: '#66627a' };
+    const dayTasks = TASKS.map((title, i) => ({ title, s: sts[i] })).filter(t => t.s).map(t => ({
+      title: t.title, done: t.s === 'feita' || t.s === 'aguardando',
+      dot: t.s === 'feita' ? '#6a52c4' : '#ffffff', dotRing: t.s === 'feita' || t.s === 'aguardando' ? '#6a52c4' : '#c9c4d6',
+      status: LABEL[t.s], stColor: COLOR[t.s]
     }));
+    const badge = star ? 'Ganhou a estrela' : (isToday && !none ? 'Em andamento' : (!none && count > 0 ? count + (count === 1 ? ' feita' : ' feitas') : ''));
     return {
       cells, dayTasks, totalDone, totalStars: STAR_DAYS.length,
-      dayTitle: (isToday ? 'Hoje, ' : wd + ', ') + sel + ' de dezembro',
-      daySub: count + ' de 4 missões' + (isToday ? ' até agora' : ''),
-      badge: star ? 'Ganhou a estrela' : (isToday ? 'Em andamento' : count + ' feitas'),
-      badgeBg: star ? '#fff1c2' : '#f0eef5', badgeColor: star ? '#8a5d00' : '#66627a'
+      dayTitle: (isToday ? 'Hoje, ' : wd + ', ') + dayName(sel),
+      daySub: none ? (isToday ? 'Nenhuma missão hoje.' : 'Nenhuma missão neste dia.') : count + ' de ' + sts.length + ' missões' + (isToday ? ' até agora' : ''),
+      badge, hasBadge: !!badge,
+      badgeBg: star ? '#fff1c2' : '#e7e4f0', badgeColor: star ? '#8a5d00' : '#66627a'
     };
   }
 }
