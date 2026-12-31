@@ -17,22 +17,22 @@ a{color:#3d7a2e}a:hover{color:#2c5a21}
 </helmet>
 <div style="width: 390px; height: 844px; box-sizing: border-box; background: #fbf8f3; font-family: 'Nunito', sans-serif; color: #2f2a26; position: relative; overflow: hidden">
 
-<div style="display: flex; align-items: center; gap: 10px; padding: 18px 20px 10px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 14px 20px 6px">
 <a href="Main.dc.html" aria-label="Voltar para hoje" style="width: 40px; height: 40px; border-radius: 50%; background: #fff; border: 1px solid #efe7da; display: grid; place-items: center; color: #2f2a26">
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
 <div>
 <h1 style="margin: 0; font-size: 22px; font-weight: 800; line-height: 1.1">Meu diário</h1>
-<div style="font-size: 13px; font-weight: 700; color: #6f6760">{{mesTitulo}}</div>
+
 </div>
-<sc-if value="{{isDez}}" hint-placeholder-val="{{ true }}"><button onClick="{{goNov}}" aria-label="Ver novembro" style="margin-left: auto; height: 44px; padding: 0 14px; border-radius: 999px; background: #fff; border: 1px solid #efe7da; color: #2f2a26; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer">‹ Novembro</button></sc-if><sc-if value="{{isNov}}" hint-placeholder-val="{{ false }}"><button onClick="{{goDez}}" aria-label="Voltar para dezembro" style="margin-left: auto; height: 44px; padding: 0 14px; border-radius: 999px; background: #fff; border: 1px solid #efe7da; color: #2f2a26; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer">Dezembro ›</button></sc-if>
 </div>
 
-<div style="margin: 4px 20px 0; display: flex; gap: 8px">
-<div style="flex: 1; background: #fff6dc; border-radius: 16px; padding: 8px 12px; display: flex; align-items: center; gap: 8px">
+<div style="margin: 0 20px 6px; display: flex; align-items: center; gap: 8px"><button onClick="{{prevM}}" disabled="{{noPrev}}" aria-label="Mês anterior" style="width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid #efe7da; background: #fff; color: {{prevColor}}; font: inherit; font-size: 20px; font-weight: 900; cursor: pointer">‹</button><div style="flex: 1; text-align: center; font-size: 16px; font-weight: 800" aria-live="polite">{{mesTitulo}}</div><button onClick="{{nextM}}" disabled="{{noNext}}" aria-label="Mês seguinte" style="width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid #efe7da; background: #fff; color: {{nextColor}}; font: inherit; font-size: 20px; font-weight: 900; cursor: pointer">›</button></div>
+<div style="margin: 0 20px 0; display: flex; gap: 8px">
+<div style="flex: 1; background: #fff6dc; border-radius: 16px; padding: 5px 12px; display: flex; align-items: center; gap: 8px">
 <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffc93c" stroke="#e0a816" stroke-width="1.5" stroke-linejoin="round" d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.9l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9z"/></svg>
 <div><div style="font-size: 17px; font-weight: 800; line-height: 1.1">{{totalStars}}</div><div style="font-size: 12px; font-weight: 700; color: #6f6760">estrelas no mês</div></div>
 </div>
-<div style="flex: 1; background: #e8f5e1; border-radius: 16px; padding: 8px 12px; display: flex; align-items: center; gap: 8px">
+<div style="flex: 1; background: #e8f5e1; border-radius: 16px; padding: 5px 12px; display: flex; align-items: center; gap: 8px">
 <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#5bb34a"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
 <div><div style="font-size: 17px; font-weight: 800; line-height: 1.1">{{totalDone}}</div><div style="font-size: 12px; font-weight: 700; color: #6f6760">missões feitas</div></div>
 </div>
@@ -42,7 +42,7 @@ a{color:#3d7a2e}a:hover{color:#2c5a21}
 <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; font-size: 12px; font-weight: 800; color: #6f6760; margin-bottom: 4px">
 <div>D</div><div>S</div><div>T</div><div>Q</div><div>Q</div><div>S</div><div>S</div>
 </div>
-<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px">
 <sc-for list="{{cells}}" as="c" hint-placeholder-count="35">
 <button onClick="{{c.pick}}" disabled="{{c.off}}" aria-label="{{c.aria}}" aria-pressed="{{c.sel}}" style="height: 44px; padding: 0; border-radius: 14px; border: 2px solid {{c.ring}}; background: {{c.bg}}; color: {{c.color}}; font: inherit; font-size: 14px; font-weight: {{c.weight}}; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; visibility: {{c.vis}}">
 <span style="line-height: 1.1">{{c.n}}</span>
@@ -59,9 +59,9 @@ a{color:#3d7a2e}a:hover{color:#2c5a21}
 <sc-if value="{{hasBadge}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; font-weight: 800; color: {{badgeColor}}; background: {{badgeBg}}; border-radius: 999px; padding: 3px 10px">{{badge}}</span></sc-if>
 </div>
 <div style="font-size: 13px; font-weight: 600; color: #6f6760; margin-top: 2px">{{daySub}}</div>
-<div style="margin-top: 8px; display: flex; flex-direction: column; gap: 4px">
+<div style="margin-top: 6px; display: flex; flex-direction: column; gap: 3px">
 <sc-for list="{{dayTasks}}" as="t" hint-placeholder-count="6">
-<div style="display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #efe7da; border-radius: 14px; padding: 5px 12px">
+<div style="display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #efe7da; border-radius: 14px; padding: 4px 12px">
 <div style="width: 24px; height: 24px; flex: none; border-radius: 50%; background: {{t.dot}}; border: 2px solid {{t.dotRing}}; display: grid; place-items: center">
 <sc-if value="{{t.done}}" hint-placeholder-val="{{ true }}"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if>
 </div>
@@ -90,6 +90,7 @@ class Component extends DCLogic {
     const TASKS = ['Escovar os dentes', 'Arrumar a cama', 'Ler um livrinho por 15 min', 'Tomar banho', 'Guardar os brinquedos', 'Vestir o pijama'];
     const N = TASKS.length;
     const st0 = this.state || {};
+    // Volta mês a mês até o mês da primeira missão (2 de novembro); não passa do mês atual.
     const NOV = st0.mes === 'nov';
     const MES = NOV ? 'novembro' : 'dezembro';
     const DAYS = NOV ? 30 : 31;
@@ -148,8 +149,9 @@ class Component extends DCLogic {
     const badge = star ? 'Ganhou a estrela' : (isToday && !none ? 'Em andamento' : (!none && count > 0 ? count + (count === 1 ? ' feita' : ' feitas') : ''));
     return {
       cells, dayTasks, totalDone, totalStars: STAR_DAYS.length,
-      mesTitulo: NOV ? 'Novembro de 2026' : 'Dezembro de 2026', isDez: !NOV, isNov: NOV,
-      goNov: () => this.setState({ mes: 'nov', sel: 30 }), goDez: () => this.setState({ mes: 'dez', sel: 14 }),
+      mesTitulo: NOV ? 'Novembro de 2026' : 'Dezembro de 2026',
+      noPrev: NOV, noNext: !NOV, prevColor: NOV ? '#cfc6b8' : '#2f2a26', nextColor: NOV ? '#2f2a26' : '#cfc6b8',
+      prevM: () => { if (!NOV) this.setState({ mes: 'nov', sel: 30 }); }, nextM: () => { if (NOV) this.setState({ mes: 'dez', sel: 14 }); },
       dayTitle: (isToday ? 'Hoje, ' : wd + ', ') + dayName(sel),
       daySub: none ? (isToday ? 'Nenhuma missão hoje.' : 'Nenhuma missão neste dia.') : count + ' de ' + sts.length + ' missões' + (isToday ? ' até agora' : ''),
       badge, hasBadge: !!badge,
