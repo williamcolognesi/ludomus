@@ -22,8 +22,9 @@ a{color:#3d7a2e}a:hover{color:#2c5a21}
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
 <div>
 <h1 style="margin: 0; font-size: 22px; font-weight: 800; line-height: 1.1">Meu diário</h1>
-<div style="font-size: 13px; font-weight: 700; color: #6f6760">Dezembro de 2026</div>
+<div style="font-size: 13px; font-weight: 700; color: #6f6760">{{mesTitulo}}</div>
 </div>
+<sc-if value="{{isDez}}" hint-placeholder-val="{{ true }}"><button onClick="{{goNov}}" aria-label="Ver novembro" style="margin-left: auto; height: 44px; padding: 0 14px; border-radius: 999px; background: #fff; border: 1px solid #efe7da; color: #2f2a26; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer">‹ Novembro</button></sc-if><sc-if value="{{isNov}}" hint-placeholder-val="{{ false }}"><button onClick="{{goDez}}" aria-label="Voltar para dezembro" style="margin-left: auto; height: 44px; padding: 0 14px; border-radius: 999px; background: #fff; border: 1px solid #efe7da; color: #2f2a26; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer">Dezembro ›</button></sc-if>
 </div>
 
 <div style="margin: 4px 20px 0; display: flex; gap: 8px">
@@ -88,12 +89,16 @@ class Component extends DCLogic {
   renderVals() {
     const TASKS = ['Escovar os dentes', 'Arrumar a cama', 'Ler um livrinho por 15 min', 'Tomar banho', 'Guardar os brinquedos', 'Vestir o pijama'];
     const N = TASKS.length;
-    const TODAY = 14, OFFSET = 2;
-    const STAR_DAYS = [1, 2, 4, 5, 7, 8, 9, 11, 12, 13];
-    const NO_MISSION = [6];
-    const ZERO = [3];
+    const st0 = this.state || {};
+    const NOV = st0.mes === 'nov';
+    const MES = NOV ? 'novembro' : 'dezembro';
+    const DAYS = NOV ? 30 : 31;
+    const TODAY = NOV ? 99 : 14, OFFSET = NOV ? 0 : 2;
+    const STAR_DAYS = NOV ? [2, 3, 5, 9, 10, 12, 16, 17, 19, 20, 23, 24, 26, 27, 30] : [1, 2, 4, 5, 7, 8, 9, 11, 12, 13];
+    const NO_MISSION = NOV ? [1, 15, 22] : [6];
+    const ZERO = NOV ? [8] : [3];
     const WD = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
-    const dayName = (d) => (d === 1 ? '1º' : String(d)) + ' de dezembro';
+    const dayName = (d) => (d === 1 ? '1º' : String(d)) + ' de ' + MES;
     // situação de cada missão: feita, aguardando, revisar (só hoje), fazer (só hoje), nao
     const stOf = (d) => {
       if (NO_MISSION.includes(d)) return [];
@@ -101,16 +106,16 @@ class Component extends DCLogic {
       if (ZERO.includes(d)) return TASKS.map(() => 'nao');
       const k = STAR_DAYS.includes(d) ? (d % 3 === 0 ? 6 : 5) : (d % 2 ? 2 : 3);
       const arr = TASKS.map((_, i) => ((i + d) % N) < k ? 'feita' : 'nao');
-      if (d === TODAY - 1) { const last = arr.lastIndexOf('feita'); if (last >= 0) arr[last] = 'aguardando'; }
+      if (!NOV && d === TODAY - 1) { const last = arr.lastIndexOf('feita'); if (last >= 0) arr[last] = 'aguardando'; }
       return arr;
     };
     const feitas = (d) => stOf(d).filter(x => x === 'feita').length;
-    const st = this.state || {};
-    const sel = st.sel || TODAY;
+    const st = st0;
+    const sel = st.sel || (NOV ? DAYS : TODAY);
     const cells = [];
     for (let i = 0; i < 35; i++) {
       const d = i - OFFSET + 1;
-      const real = d >= 1 && d <= 31;
+      const real = d >= 1 && d <= DAYS;
       const future = d > TODAY;
       const isSel = d === sel, isToday = d === TODAY;
       const nDone = real && !future ? stOf(d).filter(x => x === 'feita' || x === 'aguardando').length : 0;
@@ -126,7 +131,7 @@ class Component extends DCLogic {
       });
     }
     let totalDone = 0;
-    for (let d = 1; d <= TODAY; d++) totalDone += feitas(d);
+    for (let d = 1; d <= Math.min(TODAY, DAYS); d++) totalDone += feitas(d);
     const sts = stOf(sel);
     const count = feitas(sel);
     const star = STAR_DAYS.includes(sel);
@@ -143,6 +148,8 @@ class Component extends DCLogic {
     const badge = star ? 'Ganhou a estrela' : (isToday && !none ? 'Em andamento' : (!none && count > 0 ? count + (count === 1 ? ' feita' : ' feitas') : ''));
     return {
       cells, dayTasks, totalDone, totalStars: STAR_DAYS.length,
+      mesTitulo: NOV ? 'Novembro de 2026' : 'Dezembro de 2026', isDez: !NOV, isNov: NOV,
+      goNov: () => this.setState({ mes: 'nov', sel: 30 }), goDez: () => this.setState({ mes: 'dez', sel: 14 }),
       dayTitle: (isToday ? 'Hoje, ' : wd + ', ') + dayName(sel),
       daySub: none ? (isToday ? 'Nenhuma missão hoje.' : 'Nenhuma missão neste dia.') : count + ' de ' + sts.length + ' missões' + (isToday ? ' até agora' : ''),
       badge, hasBadge: !!badge,
