@@ -50,7 +50,11 @@ class LmSetas extends StatelessWidget {
       ),
       icon: Transform.flip(
         flipX: virada,
-        child: LmIcone(LmIcones.voltar, tamanho: 18, cor: aoTocar == null ? c.bordaForte : c.texto),
+        child: LmIcone(
+          LmIcones.voltar,
+          tamanho: 18,
+          cor: aoTocar == null ? (c.altoContraste ? c.bordaForte : c.desabilitado) : c.texto,
+        ),
       ),
     );
   }

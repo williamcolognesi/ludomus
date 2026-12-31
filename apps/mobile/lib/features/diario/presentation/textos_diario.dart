@@ -55,7 +55,7 @@ class TextosDiario {
         'ainda não chegou'
       else if (total == 0)
         'nenhuma missão'
-      else if (feitas > 0)
+      else if (feitas > 0 || d.ehHoje(dia))
         '$feitas ${missoesFeitas(feitas)}',
     ].join(', ');
   }

@@ -137,6 +137,7 @@ class LmCores extends ThemeExtension<LmCores> {
     faixaAbas: LmTokens.kidTabsBackground,
     contornoBolinha: LmTokens.kidStarDotBorder,
     bordaForte: LmTokens.kidDot,
+    desabilitado: LmTokens.kidDisabled,
   );
 
   /// 11 anos ou mais (Brasa).
@@ -187,6 +188,7 @@ class LmCores extends ThemeExtension<LmCores> {
     faixaAbas: LmTokens.darkKidTabsBackground,
     contornoBolinha: LmTokens.darkKidStarDotBorder,
     bordaForte: LmTokens.darkKidDisabled,
+    desabilitado: LmTokens.darkKidDisabled,
     larguraBorda: LmTokens.darkKidBorderWidth,
     textoPerigo: LmTokens.darkKidDangerText,
     textoAviso: LmTokens.darkKidWarningText,
@@ -224,6 +226,7 @@ class LmCores extends ThemeExtension<LmCores> {
     faixaAbas: LmTokens.darkTeenTabsBackground,
     contornoBolinha: LmTokens.darkTeenStarDotBorder,
     bordaForte: LmTokens.darkTeenDisabled,
+    desabilitado: LmTokens.darkTeenDisabled,
     larguraBorda: LmTokens.darkTeenBorderWidth,
     textoPerigo: LmTokens.darkTeenDangerText,
     textoAviso: LmTokens.darkTeenWarningText,

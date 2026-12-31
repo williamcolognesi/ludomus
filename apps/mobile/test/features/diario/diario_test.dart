@@ -238,6 +238,8 @@ void main() {
     expect(TextosDiario.rotuloDoDia(d, 14), '14 de dezembro, hoje, 1 missão feita');
     expect(TextosDiario.rotuloDoDia(d, 2), '2 de dezembro', reason: 'dia com 0 feitas não acusa nada');
     expect(TextosDiario.rotuloDoDia(d, 3), '3 de dezembro, nenhuma missão');
+    final cedo = _diario(hoje: DateTime.utc(2026, 12, 14), dias: const {14: DiaDoDiario(total: 4)});
+    expect(TextosDiario.rotuloDoDia(cedo, 14), '14 de dezembro, hoje, 0 missões feitas');
     expect(TextosDiario.rotuloDoDia(d, 15), '15 de dezembro, ainda não chegou');
     expect(const TextosDiario(Faixa.teen).situacao(SituacaoNoDiario.porFazer), 'Pra fazer');
   });

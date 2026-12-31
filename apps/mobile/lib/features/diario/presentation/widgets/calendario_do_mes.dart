@@ -126,7 +126,7 @@ class _Dia extends StatelessWidget {
                       color: escolhido
                           ? c.sobreAcao
                           : aoTocar == null
-                          ? (context.temaClaro ? c.bordaForte : c.textoSuave)
+                          ? (context.temaClaro ? c.desabilitado : c.textoSuave)
                           : c.texto,
                     ),
                   ),
