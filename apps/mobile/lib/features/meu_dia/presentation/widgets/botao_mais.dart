@@ -10,11 +10,13 @@ class BotaoMais extends StatelessWidget {
   /// Recebe o nome da opção escolhida.
   final ValueChanged<String> aoEscolher;
 
+  static const diario = 'Meu diário';
+
   static const _opcoes = [
     (LmIcones.sugerir, 'Sugerir missão'),
     (LmIcones.ideias, 'Minhas ideias'),
     (LmIcones.combinados, 'Combinados da guilda'),
-    (LmIcones.diario, 'Meu diário'),
+    (LmIcones.diario, diario),
   ];
 
   @override
