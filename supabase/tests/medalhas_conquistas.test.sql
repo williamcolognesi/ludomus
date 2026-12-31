@@ -177,6 +177,10 @@ select is((select jsonb_path_query_first(j, '$.dias[1]') - 'dia' - 'estrela' fro
     {"titulo": "M303", "icone": "bed", "feita": true, "situacao": "aguardando"}]}'::jsonb, 'a de uma vez só, por fazer, não aparece no dia que passou');
 select is(public.meu_diario() ->> 'hoje', public.hoje_sp()::text, 'sem mês, abre no atual');
 select is(public.meu_diario((public.hoje_sp() + interval '2 months')::date) -> 'dias', '[]'::jsonb, 'mês que não chegou, vazio');
+select pg_temp.oc(304, pg_temp.lia(), (pg_temp.mes() - interval '3 months')::date + 9, 'pendente');
+select pg_temp.oc(305, pg_temp.lia(), (pg_temp.mes() - interval '5 months')::date + 9, 'pendente', 'cuidado', true);
+select is(public.meu_diario() ->> 'primeiro_mes', (pg_temp.mes() - interval '3 months')::date::text, 'as setas voltam até o mês da primeira missão que o diário mostra');
+select is(public.meu_diario(pg_temp.mes()) ->> 'primeiro_mes', public.meu_diario() ->> 'primeiro_mes', 'igual em qualquer mês');
 
 select pg_temp.oc(n, pg_temp.lia(), pg_temp.mes() + 2, 'aguardando') from generate_series(500, 540) n;
 select is(public.minhas_conquistas() #> '{recordes,melhor_mes,missoes}', '37'::jsonb, 'o recorde do mês só conta missão confirmada');
@@ -186,6 +190,7 @@ select pg_temp.entra('theo');
 select is((select count(*)::int from public.medalhas_jogador), 0, 'Theo não vê as medalhas da Lia');
 select is(pg_temp.med('dez_estudos') ->> 'nome', '10 de intelecto', 'nome da faixa 11+');
 select is(jsonb_array_length(public.meu_diario(pg_temp.mes()) -> 'dias'), 0, 'nem o diário dela');
+select is(public.meu_diario() ->> 'primeiro_mes', date_trunc('month', public.hoje_sp())::date::text, 'sem missão ainda, só o mês atual');
 select throws_ok($$insert into public.medalhas_jogador (jogador_id, medalha, guilda_id) values (pg_temp.theo(), 'cinquenta', pg_temp.g())$$, '42501', null, 'ninguém se dá medalha');
 select throws_ok($$select public._conferir_medalhas(pg_temp.theo())$$, '42501', null, 'nem pela função de dentro');
 select pg_temp.entra('ana');
