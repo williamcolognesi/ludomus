@@ -29,9 +29,9 @@ class _Repo extends DiarioRepositoryFake {
   Falha? falha;
 
   @override
-  Future<Diario> carregar() async {
+  Future<Diario> carregar([DateTime? mes]) async {
     if (falha case final f?) throw f;
-    return diario ?? await super.carregar();
+    return diario ?? await super.carregar(mes);
   }
 }
 
@@ -104,6 +104,7 @@ Map<String, dynamic> _json() {
   return {
     'mes': '2026-12-01',
     'hoje': '2026-12-14',
+    'primeiro_mes': '2026-10-01',
     'estrelas': 1,
     'feitas': 5,
     'dias': [
@@ -130,14 +131,21 @@ Map<String, dynamic> _json() {
   };
 }
 
-Diario _diario({required DateTime hoje, Map<int, DiaDoDiario> dias = const {}}) =>
-    Diario(mes: DateTime.utc(hoje.year, hoje.month), hoje: hoje, estrelas: 0, feitas: 0, dias: dias);
+Diario _diario({required DateTime hoje, DateTime? mes, Map<int, DiaDoDiario> dias = const {}}) => Diario(
+  mes: mes ?? DateTime.utc(hoje.year, hoje.month),
+  hoje: hoje,
+  primeiroMes: DateTime.utc(2026, 11),
+  estrelas: 0,
+  feitas: 0,
+  dias: dias,
+);
 
 void main() {
   group('Dados', () {
     Future<Diario> ler(Object? json) => CarregarDiario(
       DiarioRepositorySupabase((funcao, [params = const {}]) async {
-        expect((funcao, params), ('meu_diario', const <String, dynamic>{}));
+        expect(funcao, 'meu_diario');
+        expect(params, isEmpty);
         return json;
       }),
     )();
@@ -163,6 +171,25 @@ void main() {
         SituacaoNoDiario.porFazer,
       ]);
       expect(d.doDia(14).missoes.where((m) => m.feita).length, d.doDia(14).feitas);
+    });
+
+    test('pede o mês ao banco', () async {
+      final repo = DiarioRepositorySupabase((funcao, [params = const {}]) async {
+        expect(params, {'p_mes': '2026-11-01'});
+        return _json();
+      });
+      await CarregarDiario(repo)(DateTime.utc(2026, 11));
+    });
+
+    test('as setas vão do mês da primeira missão ao atual', () async {
+      expect((await ler(_json())).primeiroMes.month, 10);
+      expect((await ler(_json()..remove('primeiro_mes'))).mesAnterior, isNull);
+      final hoje = DateTime.utc(2027, 1, 5);
+      final janeiro = _diario(hoje: hoje);
+      expect((janeiro.mesAnterior, janeiro.mesSeguinte, janeiro.diaInicial), (DateTime.utc(2026, 12), null, 5));
+      final novembro = _diario(hoje: hoje, mes: DateTime.utc(2026, 11));
+      expect((novembro.mesAnterior, novembro.mesSeguinte), (null, DateTime.utc(2026, 12)));
+      expect(novembro.diaInicial, 30);
     });
 
     test('resposta nula é sessão encerrada', () {
@@ -195,7 +222,7 @@ void main() {
         14: DiaDoDiario(feitas: 1, total: 4),
       },
     );
-    expect(TextosDiario.mes(d), 'Dezembro de 2026');
+    expect(TextosDiario.mes(d.mes), 'Dezembro de 2026');
     expect(TextosDiario.titulo(d, 14), 'Hoje, 14 de dezembro');
     expect(TextosDiario.titulo(d, 13), 'Domingo, 13 de dezembro');
     expect(TextosDiario.titulo(d, 1), 'Terça, 1º de dezembro');
@@ -209,7 +236,8 @@ void main() {
       ['1 feita', null, null, 'Ganhou a estrela', 'Em andamento'],
     );
     expect(TextosDiario.rotuloDoDia(d, 14), '14 de dezembro, hoje, 1 missão feita');
-    expect(TextosDiario.rotuloDoDia(d, 2), '2 de dezembro', reason: 'dia vazio não acusa nada');
+    expect(TextosDiario.rotuloDoDia(d, 2), '2 de dezembro', reason: 'dia com 0 feitas não acusa nada');
+    expect(TextosDiario.rotuloDoDia(d, 3), '3 de dezembro, nenhuma missão');
     expect(TextosDiario.rotuloDoDia(d, 15), '15 de dezembro, ainda não chegou');
     expect(const TextosDiario(Faixa.teen).situacao(SituacaoNoDiario.porFazer), 'Pra fazer');
   });
@@ -233,6 +261,31 @@ void main() {
 
       await _tocar(tester, _dia(15));
       expect(find.text('Domingo, 13 de dezembro'), findsOneWidget, reason: 'o que não chegou não responde');
+      await _fechar(tester, c);
+    });
+
+    testWidgets('setas de mês: o que passou abre no último dia, e voltar abre em hoje', (tester) async {
+      final repo = _Repo();
+      final c = await _abrir(tester, repo);
+      IconButton seta(String nome) => tester.widget(
+        find.ancestor(of: find.byTooltip(nome), matching: find.byType(IconButton)).evaluate().isEmpty
+            ? find.descendant(of: find.byTooltip(nome), matching: find.byType(IconButton))
+            : find.ancestor(of: find.byTooltip(nome), matching: find.byType(IconButton)),
+      );
+      expect(seta('Mês seguinte').onPressed, isNull);
+      await _tocar(tester, _dia(12));
+
+      repo.falha = const Falha.semInternet();
+      await _tocar(tester, find.byTooltip('Mês anterior'));
+      expect(find.text('Não conseguimos abrir este mês'), findsOneWidget);
+      expect(find.text('Novembro de 2026'), findsOneWidget);
+      repo.falha = null;
+      await _tocar(tester, find.text('Tentar de novo'));
+      expect(find.text('Segunda, 30 de novembro'), findsOneWidget);
+      expect(seta('Mês anterior').onPressed, isNull, reason: 'é o da primeira missão');
+
+      await _tocar(tester, find.byTooltip('Mês seguinte'));
+      expect(find.text('Hoje, 14 de dezembro'), findsOneWidget);
       await _fechar(tester, c);
     });
 

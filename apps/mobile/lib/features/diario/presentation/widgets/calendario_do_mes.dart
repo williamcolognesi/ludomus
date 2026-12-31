@@ -78,7 +78,7 @@ class _Dia extends StatelessWidget {
   /// Nulo no dia que ainda não chegou.
   final VoidCallback? aoTocar;
 
-  static const _ponto = LmTokens.spacePx5;
+  static const _ponto = LmTokens.space2;
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +102,7 @@ class _Dia extends StatelessWidget {
         borderRadius: BorderRadius.circular(LmTokens.radiusLg),
         child: Padding(
           // O vão entre os dias também recebe o toque.
-          padding: const EdgeInsets.all(LmTokens.spacePx2),
+          padding: const EdgeInsets.all(LmTokens.spacePx1),
           child: Container(
             constraints: const BoxConstraints(minHeight: LmTokens.a11yMinTouch),
             padding: const EdgeInsets.symmetric(vertical: LmTokens.spacePx2),

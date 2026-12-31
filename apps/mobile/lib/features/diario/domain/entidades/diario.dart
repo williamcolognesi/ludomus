@@ -29,6 +29,7 @@ class Diario {
   const Diario({
     required this.mes,
     required this.hoje,
+    required this.primeiroMes,
     required this.estrelas,
     required this.feitas,
     required this.dias,
@@ -37,6 +38,11 @@ class Diario {
   /// O dia 1.
   final DateTime mes;
   final DateTime hoje;
+
+  /// O mês da primeira missão: antes dele não há o que ver.
+  final DateTime primeiroMes;
+
+  /// Do mês.
   final int estrelas;
   final int feitas;
 
@@ -51,6 +57,18 @@ class Diario {
 
   /// Quadradinhos vazios antes do dia 1. A semana do calendário começa no domingo.
   int get vaziosNoComeco => data(1).weekday % 7;
+
+  bool get _ehOAtual => mes.year == hoje.year && mes.month == hoje.month;
+
+  /// O dia em que a tela abre: hoje, ou o último do mês que passou.
+  int get diaInicial => _ehOAtual ? hoje.day : totalDeDias;
+
+  /// Nulo no primeiro mês.
+  DateTime? get mesAnterior =>
+      data(1).isAfter(DateTime.utc(primeiroMes.year, primeiroMes.month)) ? DateTime.utc(mes.year, mes.month - 1) : null;
+
+  /// Nulo no mês atual.
+  DateTime? get mesSeguinte => _ehOAtual ? null : DateTime.utc(mes.year, mes.month + 1);
 
   bool ehHoje(int dia) => data(dia) == DateTime.utc(hoje.year, hoje.month, hoje.day);
 

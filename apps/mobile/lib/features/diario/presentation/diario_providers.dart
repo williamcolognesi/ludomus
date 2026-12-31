@@ -21,12 +21,12 @@ final diarioRepositoryProvider = Provider<DiarioRepository>(
 
 final carregarDiarioProvider = Provider((ref) => CarregarDiario(ref.watch(diarioRepositoryProvider)));
 
-/// Do jogador ativo. Sai da memória ao fechar a tela: o dia de hoje muda com as missões.
-final diarioProvider = FutureProvider.autoDispose<Diario>((ref) async {
+/// Um mês do jogador ativo; nulo é o atual. Sai da memória ao fechar a tela: o dia de hoje muda com as missões.
+final diarioProvider = FutureProvider.autoDispose.family<Diario, DateTime?>((ref, mes) async {
   final id = ref.watch(sessaoJogadorProvider.select((j) => j?.id));
   if (id == null) throw const Falha.sessaoEncerrada();
   try {
-    return await ref.watch(carregarDiarioProvider).call();
+    return await ref.watch(carregarDiarioProvider).call(mes);
   } on Falha catch (f) {
     if (f.acabouASessao && ref.mounted && ref.read(sessaoJogadorProvider)?.id == id) {
       unawaited(ref.read(sessaoJogadorProvider.notifier).sair());

@@ -13,7 +13,7 @@ class TextosDiario {
   static String missoesFeitas(int n) => n == 1 ? 'missão feita' : 'missões feitas';
 
   /// "Dezembro de 2026"
-  static String mes(Diario d) => '${nomeDoMes(d.mes)} de ${d.mes.year}';
+  static String mes(DateTime mes) => '${nomeDoMes(mes)} de ${mes.year}';
 
   /// "Hoje, 14 de dezembro" ou "Domingo, 13 de dezembro"
   static String titulo(Diario d, int dia) =>
@@ -25,7 +25,7 @@ class TextosDiario {
     return '$feitas de $total ${total == 1 ? 'missão' : 'missões'}${d.ehHoje(dia) ? ' até agora' : ''}';
   }
 
-  /// Nulo no dia que passou sem nada feito: não há o que destacar.
+  /// Nulo no dia sem missão e no que passou sem nada feito: não há o que destacar.
   static String? etiqueta(Diario d, int dia) {
     final DiaDoDiario(:feitas, :total, :estrela) = d.doDia(dia);
     if (estrela) return 'Ganhou a estrela';
@@ -47,11 +47,16 @@ class TextosDiario {
 
   /// "13 de dezembro, 3 missões feitas"
   static String rotuloDoDia(Diario d, int dia) {
-    final feitas = d.doDia(dia).feitas;
+    final DiaDoDiario(:feitas, :total) = d.doDia(dia);
     return [
       diaPorExtenso(d.data(dia)),
       if (d.ehHoje(dia)) 'hoje',
-      if (!d.jaChegou(dia)) 'ainda não chegou' else if (feitas > 0) '$feitas ${missoesFeitas(feitas)}',
+      if (!d.jaChegou(dia))
+        'ainda não chegou'
+      else if (total == 0)
+        'nenhuma missão'
+      else if (feitas > 0)
+        '$feitas ${missoesFeitas(feitas)}',
     ].join(', ');
   }
 }

@@ -5,5 +5,5 @@ class CarregarDiario {
   const CarregarDiario(this._repo);
   final DiarioRepository _repo;
 
-  Future<Diario> call() => _repo.carregar();
+  Future<Diario> call([DateTime? mes]) => _repo.carregar(mes);
 }

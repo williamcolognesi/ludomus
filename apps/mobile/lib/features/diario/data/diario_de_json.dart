@@ -6,6 +6,8 @@ Diario diarioDeJson(Map<String, dynamic> j) {
   return Diario(
     mes: DateTime.parse(j['mes'] as String),
     hoje: DateTime.parse(hoje),
+    // Sem ele (banco ainda não atualizado), fica só no mês atual.
+    primeiroMes: DateTime.parse(j['primeiro_mes'] as String? ?? hoje),
     estrelas: j['estrelas'] as int,
     feitas: j['feitas'] as int,
     dias: {

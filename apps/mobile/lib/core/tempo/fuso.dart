@@ -28,6 +28,9 @@ const _mesesPorExtenso = [
 /// Data e hora do servidor, no horário de Brasília.
 DateTime emBrasilia(String iso) => DateTime.parse(iso).toUtc().add(fusoBrasilia);
 
+/// "2026-12-14", como o banco recebe uma data.
+String dataIso(DateTime d) => DateTime.utc(d.year, d.month, d.day).toIso8601String().substring(0, 10);
+
 /// "Seg, 14 de dez"
 String dataCurta(DateTime d) => '${_diasDaSemana[d.weekday - 1]}, ${d.day} de ${_meses[d.month - 1]}';
 

@@ -17,13 +17,21 @@ class MissaoDoDiarioCard extends StatelessWidget {
     final c = context.cores;
     final t = Theme.of(context).textTheme;
     final feita = missao.feita;
+    final corDaSituacao = switch (missao.situacao) {
+      SituacaoNoDiario.feita => c.primariaEscura,
+      SituacaoNoDiario.aguardando => c.textoOuro,
+      SituacaoNoDiario.paraRevisar => c.info,
+      SituacaoNoDiario.porFazer || SituacaoNoDiario.naoFeita => c.textoSuave,
+    };
+    // Cheio só quando não falta mais nada; feita e esperando fica com o contorno.
+    final cheio = missao.situacao == SituacaoNoDiario.feita;
     final titulo = Text(missao.titulo, style: t.bodyMedium);
-    final estado = Text(situacao, style: t.bodySmall?.copyWith(color: feita ? c.primariaEscura : c.textoSuave));
+    final estado = Text(situacao, style: t.bodySmall?.copyWith(color: corDaSituacao));
     return MergeSemantics(
       child: LmCard(
         larguraDaBorda: 1,
         raio: LmTokens.radiusLg,
-        padding: const EdgeInsets.symmetric(horizontal: LmTokens.space6, vertical: LmTokens.space4),
+        padding: const EdgeInsets.symmetric(horizontal: LmTokens.space6, vertical: LmTokens.space2),
         child: Row(
           spacing: LmTokens.space5,
           children: [
@@ -32,11 +40,11 @@ class MissaoDoDiarioCard extends StatelessWidget {
               height: 24,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: feita ? c.primaria : c.superficie,
+                color: cheio ? c.primaria : c.superficie,
                 shape: BoxShape.circle,
                 border: Border.all(color: feita ? c.primaria : c.bordaForte, width: 2),
               ),
-              child: feita ? LmIcone(LmIcones.feito, tamanho: 12, cor: c.sobrePrimaria) : null,
+              child: feita ? LmIcone(LmIcones.feito, tamanho: 12, cor: cheio ? c.sobrePrimaria : c.primaria) : null,
             ),
             if (context.letraGrande)
               Expanded(

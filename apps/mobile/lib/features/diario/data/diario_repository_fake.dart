@@ -22,16 +22,20 @@ class DiarioRepositoryFake implements DiarioRepository {
   ];
 
   @override
-  Future<Diario> carregar() async {
+  Future<Diario> carregar([DateTime? mes]) async {
     await Future<void>.delayed(atraso);
     final agora = hoje ?? agoraEmBrasilia();
+    final atual = DateTime.utc(agora.year, agora.month);
+    final pedido = mes ?? atual;
+    final hojeNoMes = pedido == atual ? agora.day : null;
     final dias = {
-      for (var d = 1; d <= agora.day; d++)
+      for (var d = 1; d <= (hojeNoMes ?? DateTime.utc(pedido.year, pedido.month + 1, 0).day); d++)
         // Um dia sem missão por semana, para o calendário mostrar também o vazio.
-        if (d == agora.day || d % 7 != 6) d: _dia(d, ehHoje: d == agora.day),
+        if (d == hojeNoMes || d % 7 != 6) d: _dia(d, ehHoje: d == hojeNoMes),
     };
     return Diario(
-      mes: DateTime.utc(agora.year, agora.month),
+      mes: pedido,
+      primeiroMes: DateTime.utc(agora.year, agora.month - 1),
       hoje: agora,
       estrelas: dias.values.where((d) => d.estrela).length,
       feitas: dias.values.fold(0, (soma, d) => soma + d.feitas),
