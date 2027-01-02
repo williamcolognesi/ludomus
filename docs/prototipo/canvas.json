@@ -1394,6 +1394,24 @@
    "w": 390,
    "x": 8930,
    "y": 4820
+  },
+  "IdeiasVazio.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "radius": 28,
+   "title": "Minhas ideias · sem nenhuma ideia · até 10 anos",
+   "w": 390,
+   "x": 3290,
+   "y": 1928
+  },
+  "IdeiasTeenVazio.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "radius": 28,
+   "title": "Minhas ideias · sem nenhuma ideia · 11 anos ou mais",
+   "w": 390,
+   "x": 3760,
+   "y": 1928
   }
  },
  "createdOnFiles": {
@@ -1508,6 +1526,8 @@
   "TeenSugerir.dc.html",
   "Ideias.dc.html",
   "IdeiasTeen.dc.html",
+  "IdeiasVazio.dc.html",
+  "IdeiasTeenVazio.dc.html",
   "Poses.dc.html",
   "Dias.dc.html",
   "DiasTeen.dc.html",
