@@ -1,7 +1,7 @@
 -- US-B05 · Ideias do jogador: 3 esperando, virar missão e ficar para outra vez.
 -- Depende do seed (Guilda Souza, Ana a0..01, Carlos a0..02, Lia c0..01, Theo c0..02).
 begin;
-select plan(46);
+select plan(48);
 
 insert into public.aparelhos (id, guilda_id, nome, uso, token_hash) values
   ('f1000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', 'Teste Lia',  'jogadores', 'teste-lia'),
@@ -36,8 +36,9 @@ select lives_ok($$select public.sugerir_missao(E' Regar\nas  plantas ', 'cuidado
 select is((select titulo from public.sugestoes), 'Regar as plantas', 'texto limpo');
 select throws_ok($$select public.sugerir_missao('  ', 'cuidado', 'hoje')$$, 'titulo_invalido');
 select throws_ok($$select public.sugerir_missao(repeat('a', 61), 'cuidado', 'hoje')$$, 'titulo_invalido');
-select throws_ok($$select public.sugerir_missao('X', 'nada', 'hoje')$$, 'habilidade_invalida');
-select throws_ok($$select public.sugerir_missao('X', 'cuidado', null)$$, 'quando_invalido');
+select throws_ok($$select public.sugerir_missao('  Oi ', 'cuidado', 'hoje')$$, 'titulo_invalido');
+select throws_ok($$select public.sugerir_missao('Ler', 'nada', 'hoje')$$, 'habilidade_invalida');
+select throws_ok($$select public.sugerir_missao('Ler', 'cuidado', null)$$, 'quando_invalido');
 select is((public.minhas_ideias() ->> 'pode_sugerir')::boolean, true, 'ainda pode');
 select public.sugerir_missao('Bolo', 'organizacao', 'semana');
 select public.sugerir_missao('Bolo', 'organizacao', 'semana');
@@ -116,6 +117,7 @@ select is(pg_temp.m('De hoje') -> 'feita_em', 'null'::jsonb, 'e deixa de estar f
 update public.missoes set removida_em = now() where titulo = 'De hoje';
 select is(pg_temp.m('De hoje'), 'null'::jsonb, 'missão que saiu do app: nula');
 select ok(not has_function_privilege('anon', 'public.minhas_ideias()', 'execute'), 'só quem entrou chama');
+select ok(not has_function_privilege('anon', 'public.sugerir_missao(text, text, public.quando_sugestao)', 'execute'), 'nem sugere');
 
 set local role authenticated;
 select pg_temp.entra('ninguem');
