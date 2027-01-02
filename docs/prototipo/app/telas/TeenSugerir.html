@@ -173,7 +173,8 @@ a{color:#5a44b8}a:hover{color:#43328f}
 <a href="IdeiasTeen.dc.html" style="display: inline-block; margin-top: 6px; font-size: 13px; font-weight: 800; color: #5a44b8">Minhas ideias e respostas ›</a>
 <p style="margin: 6px 0 0; font-size: 12px; font-weight: 700; color: #66627a">Você pode ter até 3 ideias esperando o Guardião.</p>
 <label for="sg-i" style="display: block; margin-top: 16px; font-size: 13px; font-weight: 800">Qual a missão?</label>
-<input id="sg-i" value="Montar meu horário de estudos" placeholder="Ex.: Montar meu horário de estudos" style="margin-top: 6px; width: 100%; box-sizing: border-box; height: 46px; border-radius: 14px; border: 1px solid #e7e4f0; background: #fbfafc; padding: 0 14px; font: inherit; font-size: 15px; font-weight: 600; color: #22202e">
+<input id="sg-i" value="Montar meu horário de estudos" placeholder="Ex.: Montar meu horário de estudos" maxlength="60" aria-describedby="sg-c" style="margin-top: 6px; width: 100%; box-sizing: border-box; height: 46px; border-radius: 14px; border: 1px solid #e7e4f0; background: #fbfafc; padding: 0 14px; font: inherit; font-size: 15px; font-weight: 600; color: #22202e">
+<div id="sg-c" style="display: flex; justify-content: space-between; margin-top: 4px; font-size: 12px; font-weight: 700; color: #66627a"><span></span><span>29/60</span></div>
 <div style="margin-top: 14px; font-size: 13px; font-weight: 800" id="sg-s">Habilidade</div>
 <div role="group" aria-labelledby="sg-s" style="display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap">
 
@@ -194,6 +195,7 @@ a{color:#5a44b8}a:hover{color:#43328f}
 <button style="flex: 1; height: 36px; border-radius: 999px; border: 1px solid #e7e4f0; background: #ffffff; color: #22202e; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer">Na semana</button>
 
 </div>
+
 <div style="display: flex; gap: 8px; margin-top: 20px">
 <button style="flex: 1; height: 48px; border-radius: 999px; border: 1px solid #e7e4f0; background: #fff; color: #22202e; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer">Cancelar</button>
 <button style="flex: 1.6; height: 48px; border-radius: 999px; border: none; background: #6a52c4; color: #fff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer">Enviar ao Guardião</button>

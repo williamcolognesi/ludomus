@@ -128,7 +128,7 @@ a{color:#3d7a2e}a:hover{color:#2c5a21}
 <div role="tablist" aria-label="Período do dia" style="flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: #f6f2ea; border-radius: 14px; padding: 4px">
 <sc-for list="{{pers}}" as="p" hint-placeholder-count="3"><button role="tab" aria-selected="{{p.on}}" onClick="{{p.pick}}" style="height: 36px; border-radius: 10px; border: none; background: {{p.bg}}; box-shadow: {{p.sh}}; color: #2f2a26; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{p.d}}"/></svg>{{p.label}}<span style="font-size: 11px; color: #6f6760">{{p.cnt}}</span></button></sc-for>
 </div>
-<button onClick="{{openMais}}" aria-label="Mais: sugerir missão, minhas ideias, combinados da guilda e meu diário" style="position: relative; flex: none; width: 54px; height: 44px; border-radius: 14px; border: 1px solid #efe7da; background: #fff; color: #2f2a26; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font: inherit; font-size: 11px; font-weight: 800"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>Mais<sc-if value="{{hasSent}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; border-radius: 999px; background: #38842a; color: #fff; font-size: 11px; font-weight: 800; display: grid; place-items: center; border: 2px solid #fff">{{sent}}</span></sc-if></button>
+<button onClick="{{openMais}}" aria-label="Mais: sugerir missão, minhas ideias, combinados da guilda e meu diário" style="position: relative; flex: none; width: 54px; height: 44px; border-radius: 14px; border: 1px solid #efe7da; background: #fff; color: #2f2a26; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font: inherit; font-size: 11px; font-weight: 800"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>Mais</button>
 </div>
 
 <section aria-label="{{nowAria}}" style="margin: 10px 20px 0; background: #fff; border: 2px solid #5bb34a; border-radius: 22px; padding: 12px 14px">
@@ -355,7 +355,8 @@ a{color:#3d7a2e}a:hover{color:#2c5a21}
 <a href="Ideias.dc.html" style="display: inline-block; margin-top: 6px; font-size: 13px; font-weight: 800; color: #3d7a2e">Minhas ideias e respostas ›</a>
 <p style="margin: 6px 0 0; font-size: 12px; font-weight: 700; color: #6f6760">{{waitTxt}}</p>
 <label for="sg-i" style="display: block; margin-top: 16px; font-size: 13px; font-weight: 800">O que você quer fazer?</label>
-<input id="sg-i" value="{{idea}}" onChange="{{onIdea}}" placeholder="Ex.: Regar as plantas" style="margin-top: 6px; width: 100%; box-sizing: border-box; height: 46px; border-radius: 14px; border: 1px solid #efe7da; background: #fbfafc; padding: 0 14px; font: inherit; font-size: 15px; font-weight: 600; color: #2f2a26">
+<input id="sg-i" value="{{idea}}" onChange="{{onIdea}}" placeholder="Ex.: Regar as plantas" maxlength="60" aria-describedby="sg-c" style="margin-top: 6px; width: 100%; box-sizing: border-box; height: 46px; border-radius: 14px; border: 1px solid #efe7da; background: #fbfafc; padding: 0 14px; font: inherit; font-size: 15px; font-weight: 600; color: #2f2a26">
+<div id="sg-c" style="display: flex; justify-content: space-between; margin-top: 4px; font-size: 12px; font-weight: 700; color: #6f6760"><span><sc-if value="{{shortIdea}}" hint-placeholder-val="{{ false }}">Escreva pelo menos 3 letras.</sc-if></span><span>{{ideaLen}}</span></div>
 <div style="margin-top: 14px; font-size: 13px; font-weight: 800" id="sg-s">Habilidade</div>
 <div role="group" aria-labelledby="sg-s" style="display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap">
 <sc-for list="{{skillOpts}}" as="o" hint-placeholder-count="3">
@@ -368,9 +369,10 @@ a{color:#3d7a2e}a:hover{color:#2c5a21}
 <button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="flex: 1; height: 36px; border-radius: 999px; border: 1px solid {{o.border}}; background: {{o.bg}}; color: {{o.color}}; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer">{{o.label}}</button>
 </sc-for>
 </div>
+<sc-if value="{{sendErr}}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-top: 16px; background: #fde8e6; border: 1px solid #f3d6d6; border-radius: 14px; padding: 10px 12px; font-size: 13px; font-weight: 700; color: #8f2c26; line-height: 1.4">Não deu para enviar. Sua ideia continua escrita aqui: confira a internet e tente de novo.</div></sc-if>
 <div style="display: flex; gap: 8px; margin-top: 20px">
 <button onClick="{{closeSheet}}" style="flex: 1; height: 48px; border-radius: 999px; border: 1px solid #efe7da; background: #fff; color: #2f2a26; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer">Cancelar</button>
-<button onClick="{{send}}" disabled="{{cantSend}}" style="flex: 1.6; height: 48px; border-radius: 999px; border: none; background: {{sendBg}}; color: #fff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer">Enviar ao Guardião</button>
+<button onClick="{{send}}" disabled="{{cantSend}}" style="flex: 1.6; height: 48px; border-radius: 999px; border: none; background: {{sendBg}}; color: #fff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer">{{sendTxt}}</button>
 </div>
 </sc-if>
 </div>
@@ -392,7 +394,7 @@ a{color:#3d7a2e}a:hover{color:#2c5a21}
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"provaAberta": {"editor": "enum", "options": ["", "foto", "audio", "texto"], "default": "", "section": "Comprovação"}, "semanaDescanso": {"editor": "boolean", "default": false, "section": "Chefe da semana"}, "vidaSemana": {"editor": "int", "default": 6, "min": 3, "max": 10, "section": "Chefe da semana"}, "vidaAntes": {"editor": "int", "default": 12, "min": 1, "max": 20, "section": "Chefe da semana"}, "abrirBau": {"editor": "boolean", "default": false, "section": "Chefe da semana"}, "abrirSugestao": {"editor": "boolean", "default": false, "section": "Sugerir missão"}, "ideiasEsperando": {"editor": "int", "default": 0, "min": 0, "max": 3, "section": "Sugerir missão"}, "meta": {"editor": "int", "default": 3, "min": 1, "max": 4, "section": "Estrela do dia"}, "$preview": {"width": 390, "height": 844}, "ajudaPedida": {"editor": "boolean", "default": false, "section": "Estados do dia"}, "diaVazio": {"editor": "boolean", "default": false, "section": "Estados do dia"}, "novidades": {"editor": "boolean", "default": true, "section": "Novidades"}, "missaoEstado": {"editor": "enum", "options": ["", "revisar", "dica"], "default": "", "section": "Missão devolvida"}}'>
+<script type="text/x-dc" data-dc-script data-props='{"provaAberta": {"editor": "enum", "options": ["", "foto", "audio", "texto"], "default": "", "section": "Comprovação"}, "semanaDescanso": {"editor": "boolean", "default": false, "section": "Chefe da semana"}, "vidaSemana": {"editor": "int", "default": 6, "min": 3, "max": 10, "section": "Chefe da semana"}, "vidaAntes": {"editor": "int", "default": 12, "min": 1, "max": 20, "section": "Chefe da semana"}, "abrirBau": {"editor": "boolean", "default": false, "section": "Chefe da semana"}, "erroEnvio": {"editor": "boolean", "default": false, "section": "Sugerir missão"}, "abrirSugestao": {"editor": "boolean", "default": false, "section": "Sugerir missão"}, "ideiasEsperando": {"editor": "int", "default": 0, "min": 0, "max": 3, "section": "Sugerir missão"}, "meta": {"editor": "int", "default": 3, "min": 1, "max": 4, "section": "Estrela do dia"}, "$preview": {"width": 390, "height": 844}, "ajudaPedida": {"editor": "boolean", "default": false, "section": "Estados do dia"}, "diaVazio": {"editor": "boolean", "default": false, "section": "Estados do dia"}, "novidades": {"editor": "boolean", "default": true, "section": "Novidades"}, "missaoEstado": {"editor": "enum", "options": ["", "revisar", "dica"], "default": "", "section": "Missão devolvida"}}'>
 class Component extends DCLogic {
   renderVals() {
     const SK = {
@@ -472,17 +474,20 @@ class Component extends DCLogic {
     const pill = (on) => ({ bg: on ? '#2f2a26' : '#ffffff', color: on ? '#ffffff' : '#2f2a26', border: on ? '#2f2a26' : '#efe7da' });
     const skillOpts = Object.keys(SK).map(k => ({ label: SK[k].label, d: SK[k].d, on: k === skSel, ...pill(k === skSel), pick: () => this.setState({ skSel: k }) }));
     const whenOpts = [['hoje', 'Hoje'], ['amanha', 'Amanhã'], ['semana', 'Na semana']].map(([id, label]) => ({ label, on: id === whenSel, ...pill(id === whenSel), pick: () => this.setState({ whenSel: id }) }));
-    const cantSend = !idea.trim();
+    const sending = !!st.sending;
+    const sendErr = st.sendErr ?? !!this.props.erroEnvio;
+    const cantSend = idea.trim().length < 3 || sending;
     const waiting = (this.props.ideiasEsperando ?? 0) + sent;
     const full = waiting >= 3;
     const waitTxt = waiting === 0 ? 'Você pode ter até 3 ideias esperando o Guardião.' : 'Esperando o Guardião: ' + waiting + ' de 3 ideias.';
     const sug = {
-      sheet, idea, skillOpts, whenOpts, okMsg, showForm: !okMsg && !full, showFull: !okMsg && full, waitTxt, cantSend, sendBg: cantSend ? '#c9c4d6' : '#5bb34a',
-      sent, hasSent: sent > 0, suggestAria: 'Sugerir uma missão' + (sent ? ', ' + sent + ' aguardando o Guardião' : ''),
+      sheet, idea, skillOpts, whenOpts, okMsg, showForm: !okMsg && !full, showFull: !okMsg && full, waitTxt, cantSend, sendBg: cantSend ? '#b8afa3' : '#38842a',
+      sent, hasSent: sent > 0, suggestAria: 'Sugerir uma missão',
       openSheet: () => this.setState({ sheet: true, okMsg: false }),
       closeSheet: () => this.setState({ sheet: false, okMsg: false }),
       onIdea: (e) => this.setState({ idea: e.target.value }),
-      send: () => { if (idea.trim() && !full) this.setState({ sent: sent + 1, okMsg: true, idea: '' }); }
+      sending, sendErr, sendTxt: sending ? 'Enviando...' : (sendErr ? 'Tentar de novo' : 'Enviar ao Guardião'), ideaLen: idea.length + '/60', shortIdea: idea.trim().length > 0 && idea.trim().length < 3,
+      send: () => { if (idea.trim().length < 3 || full || sending) return; this.setState({ sending: true, sendErr: false }); setTimeout(() => { if (this.props.erroEnvio) this.setState({ sending: false, sendErr: true }); else this.setState({ sending: false, sent: sent + 1, okMsg: true, idea: '' }); }, 900); }
     };
     const showIdx = showKind ? base.findIndex(t => t.proof === showKind) : -1;
     const pfFor = st.pfFor ?? (showIdx >= 0 ? showIdx : null);
