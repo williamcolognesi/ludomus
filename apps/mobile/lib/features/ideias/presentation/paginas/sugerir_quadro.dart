@@ -47,7 +47,15 @@ class _SugerirQuadroState extends ConsumerState<SugerirQuadro> {
       if (mounted) setState(() => _enviada = true);
     } catch (e) {
       // O quadro cobre os avisos de baixo: o erro aparece aqui, e o que foi escrito continua.
-      if (mounted) setState(() => _erro = e is Falha ? e.mensagem : const Falha.inesperada().mensagem);
+      if (mounted) {
+        setState(
+          () => _erro = switch (e) {
+            Falha(chave: 'sem_internet') => TextosIdeias.semInternet,
+            Falha(:final mensagem) => mensagem,
+            _ => const Falha.inesperada().mensagem,
+          },
+        );
+      }
     } finally {
       if (mounted) setState(() => _enviando = false);
     }
@@ -115,9 +123,16 @@ class _SugerirQuadroState extends ConsumerState<SugerirQuadro> {
     final enviar = ValueListenableBuilder(
       valueListenable: _titulo,
       builder: (context, valor, _) => FilledButton(
-        onPressed: _enviando || valor.text.trim().isEmpty ? null : _enviar,
+        onPressed: _enviando || SugerirMissao.curto(valor.text) ? null : _enviar,
         style: FilledButton.styleFrom(minimumSize: const Size(0, LmTokens.spacePx48)),
-        child: Text(_enviando ? 'Enviando...' : 'Enviar ao Guardião', textAlign: TextAlign.center),
+        child: Text(
+          _enviando
+              ? 'Enviando...'
+              : _erro == null
+              ? 'Enviar ao Guardião'
+              : 'Tentar de novo',
+          textAlign: TextAlign.center,
+        ),
       ),
     );
 
@@ -135,18 +150,24 @@ class _SugerirQuadroState extends ConsumerState<SugerirQuadro> {
         Semantics(
           container: true,
           label: textos.pergunta,
-          child: TextField(
-            controller: _titulo,
-            enabled: !_enviando,
-            maxLength: SugerirMissao.limiteDoTitulo,
-            textCapitalization: TextCapitalization.sentences,
-            style: t.bodyLarge,
-            decoration: InputDecoration(
-              hintText: textos.exemplo,
-              hintStyle: t.bodyLarge?.copyWith(color: c.textoSuave),
-              enabledBorder: borda(c.textoSuave, 1),
-              disabledBorder: borda(c.borda, 1),
-              focusedBorder: borda(c.primariaEscura, 2),
+          child: ValueListenableBuilder(
+            valueListenable: _titulo,
+            builder: (context, valor, _) => TextField(
+              controller: _titulo,
+              enabled: !_enviando,
+              maxLength: SugerirMissao.limiteDoTitulo,
+              textCapitalization: TextCapitalization.sentences,
+              style: t.bodyLarge,
+              decoration: InputDecoration(
+                hintText: textos.exemplo,
+                helperText: valor.text.trim().isNotEmpty && SugerirMissao.curto(valor.text) ? TextosIdeias.curta : null,
+                helperStyle: t.bodySmall,
+                counterStyle: t.bodySmall,
+                hintStyle: t.bodyLarge?.copyWith(color: c.textoSuave),
+                enabledBorder: borda(c.textoSuave, 1),
+                disabledBorder: borda(c.borda, 1),
+                focusedBorder: borda(c.primariaEscura, 2),
+              ),
             ),
           ),
         ),
@@ -167,7 +188,15 @@ class _SugerirQuadroState extends ConsumerState<SugerirQuadro> {
           const SizedBox(height: LmTokens.space5),
           Semantics(
             liveRegion: true,
-            child: Text(erro, style: t.bodyMedium?.copyWith(color: c.textoPerigo)),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: LmTokens.space6, vertical: LmTokens.space5),
+              decoration: BoxDecoration(
+                color: c.perigoSuave,
+                borderRadius: BorderRadius.circular(LmTokens.radiusLg),
+                border: c.bordaDeContraste,
+              ),
+              child: Text(erro, style: t.bodyMedium?.copyWith(color: c.textoPerigo)),
+            ),
           ),
         ],
         const SizedBox(height: LmTokens.spacePx18),

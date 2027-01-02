@@ -151,7 +151,7 @@ class _IdeiasPageState extends ConsumerState<IdeiasPage> {
       ],
       if (m.ideias.isEmpty) ...[
         const SizedBox(height: LmTokens.space6),
-        AvisoDeComeco(titulo: textos.semIdeiasTitulo, texto: textos.semIdeiasTexto),
+        EstadoEspecialCard(titulo: textos.semIdeiasTitulo, texto: textos.semIdeiasTexto),
       ] else ...[
         const SizedBox(height: LmTokens.space4),
         Semantics(

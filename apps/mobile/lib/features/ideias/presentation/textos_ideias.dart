@@ -34,11 +34,11 @@ class TextosIdeias {
 
   String get semIdeiasTexto => _teen
       ? 'Manda uma missão que você quer fazer. Se o Guardião aprovar, ela entra no seu Meu dia.'
-      : 'Pense numa missão que você quer fazer e conte para o seu Guardião. Se ele aprovar, ela entra no seu Meu dia.';
+      : 'Pense numa missão que você quer fazer e conte para o seu Guardião. Se o Guardião aprovar, ela entra no seu Meu dia.';
 
   String get esperando => _teen
       ? 'Ainda sem resposta. Você recebe um aviso quando o seu Guardião responder.'
-      : 'Seu Guardião ainda vai olhar. Você recebe um aviso quando ele responder.';
+      : 'Seu Guardião ainda vai olhar. Você recebe um aviso quando o Guardião responder.';
 
   String get formularioTitulo => _teen ? 'Sugerir missão' : 'Sugerir uma missão';
 
@@ -55,6 +55,11 @@ class TextosIdeias {
   String get enviadaTexto => _teen
       ? 'Quando o seu Guardião aprovar, ela aparece no seu Meu dia.'
       : 'Seu Guardião vai olhar e te conta se virou missão.';
+
+  static const curta = 'Escreva pelo menos 3 letras.';
+
+  static const semInternet =
+      'Não deu para enviar. Sua ideia continua escrita aqui: confira a internet e tente de novo.';
 
   static String vagas(MinhasIdeias m) => m.esperando == 0
       ? 'Você pode ter até ${m.limite} ideias esperando o Guardião.'

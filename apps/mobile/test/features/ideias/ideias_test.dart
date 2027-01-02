@@ -183,7 +183,7 @@ void main() {
 
     test('sem texto, ou com texto demais, nem chega ao banco', () async {
       final repo = _Repo();
-      for (final titulo in ['  ', 'a' * 61]) {
+      for (final titulo in ['  ', ' Oi ', 'a' * 61]) {
         await expectLater(
           SugerirMissao(repo)(
             NovaIdeia(titulo: titulo, habilidade: HabilidadeDaIdeia.cuidado, quando: QuandoFazer.hoje),
@@ -309,8 +309,14 @@ void main() {
       expect(find.text('Esperando o Guardião: 1 de 3 ideias.'), findsOneWidget);
       expect(_botao(tester, 'Enviar ao Guardião').onPressed, isNull);
 
+      await tester.enterText(find.byType(TextField), 'Oi');
+      await tester.pump();
+      expect(find.text(TextosIdeias.curta), findsOneWidget);
+      expect(_botao(tester, 'Enviar ao Guardião').onPressed, isNull);
+
       await tester.enterText(find.byType(TextField), 'Fazer um bolo');
       await tester.pump();
+      expect(find.text(TextosIdeias.curta), findsNothing);
       await _tocar(tester, find.text('Organização'));
       await _tocar(tester, find.text('Na semana'));
       await _tocar(tester, find.text('Enviar ao Guardião'));
@@ -367,10 +373,10 @@ void main() {
       await tester.enterText(find.byType(TextField), 'Fazer um bolo');
       await tester.pump();
       await _tocar(tester, find.text('Enviar ao Guardião'));
-      expect(find.text(const Falha.semInternet().mensagem), findsOneWidget);
+      expect(find.text(TextosIdeias.semInternet), findsOneWidget);
       expect(find.text('Fazer um bolo'), findsOneWidget);
       repo.falhaAoEnviar = null;
-      await _tocar(tester, find.text('Enviar ao Guardião'));
+      await _tocar(tester, find.text('Tentar de novo'));
       expect(find.text('Sugestão enviada!'), findsOneWidget);
       await _fechar(tester, c);
     });
@@ -446,6 +452,17 @@ void main() {
             }
           }
         }
+        // Erro de envio, com a caixa dentro do quadro.
+        final repo = _Repo(faixa: faixa)..falhaAoEnviar = const Falha.semInternet();
+        final c = await _abrir(tester, repo, prefs: prefs, rota: Rotas.sugerirMissao);
+        await tester.enterText(find.byType(TextField), 'Fazer um bolo');
+        await tester.pump();
+        await _tocar(tester, find.text('Enviar ao Guardião'));
+        await tester.enterText(find.byType(TextField), 'Oi');
+        await tester.pumpAndSettle();
+        expect(find.text('Tentar de novo'), findsOneWidget);
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        await _fechar(tester, c);
         semantica.dispose();
       });
     }
