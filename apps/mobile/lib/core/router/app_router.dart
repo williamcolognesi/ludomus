@@ -10,11 +10,14 @@ import '../../features/entrada/presentation/paginas/celular_conectado_page.dart'
 import '../../features/entrada/presentation/paginas/quem_vai_jogar_page.dart';
 import '../../features/entrada/presentation/paginas/segredo_page.dart';
 import '../../features/heroi/presentation/paginas/heroi_page.dart';
+import '../../features/ideias/presentation/paginas/ideias_page.dart';
+import '../../features/ideias/presentation/paginas/sugerir_quadro.dart';
 import '../../features/loja/presentation/paginas/loja_page.dart';
 import '../../features/loja/presentation/paginas/minhas_moedas_page.dart';
 import '../../features/meu_dia/presentation/paginas/meu_dia_page.dart';
 import '../../features/meu_dia/presentation/paginas/ordem_page.dart';
 import '../sessao/sessao_jogador.dart';
+import 'quadro_de_baixo.dart';
 import 'rotas.dart';
 
 export 'rotas.dart';
@@ -69,6 +72,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => OrdemPage(periodo: state.pathParameters['periodo']!),
           ),
           GoRoute(path: 'diario', builder: (context, state) => const DiarioPage()),
+          // O mesmo quadro, por cima do Meu dia ou de Minhas ideias.
+          GoRoute(
+            path: 'sugerir',
+            pageBuilder: (context, state) => QuadroDeBaixo(key: state.pageKey, child: const SugerirQuadro()),
+          ),
+          GoRoute(
+            path: 'ideias',
+            builder: (context, state) => const IdeiasPage(),
+            routes: [
+              GoRoute(
+                path: 'sugerir',
+                pageBuilder: (context, state) => QuadroDeBaixo(key: state.pageKey, child: const SugerirQuadro()),
+              ),
+            ],
+          ),
         ],
       ),
       GoRoute(

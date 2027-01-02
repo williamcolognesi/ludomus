@@ -238,7 +238,7 @@ class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
           titulo: textos.diaLivreTitulo,
           texto: textos.diaLivreTexto,
           acao: 'Sugerir uma missão',
-          aoAgir: () => _emBreve('Sugerir missão'),
+          aoAgir: () => context.go(Rotas.sugerirMissao),
         ),
         ...agenda,
       ];
@@ -278,7 +278,12 @@ class _MeuDiaPageState extends ConsumerState<MeuDiaPage> {
       aoSelecionar: (p) => setState(() => abasEscolhidas[chave] = p),
     );
     final mais = BotaoMais(
-      aoEscolher: (opcao) => opcao == BotaoMais.diario ? context.go(Rotas.diario) : _emBreve(opcao),
+      aoEscolher: (opcao) => switch (opcao) {
+        BotaoMais.sugerir => context.go(Rotas.sugerirMissao),
+        BotaoMais.ideias => context.go(Rotas.ideias),
+        BotaoMais.diario => context.go(Rotas.diario),
+        _ => _emBreve(opcao),
+      },
     );
 
     return [

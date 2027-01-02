@@ -1,7 +1,7 @@
 -- US-B05 · Ideias do jogador: 3 esperando, virar missão e ficar para outra vez.
 -- Depende do seed (Guilda Souza, Ana a0..01, Carlos a0..02, Lia c0..01, Theo c0..02).
 begin;
-select plan(36);
+select plan(48);
 
 insert into public.aparelhos (id, guilda_id, nome, uso, token_hash) values
   ('f1000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', 'Teste Lia',  'jogadores', 'teste-lia'),
@@ -36,8 +36,9 @@ select lives_ok($$select public.sugerir_missao(E' Regar\nas  plantas ', 'cuidado
 select is((select titulo from public.sugestoes), 'Regar as plantas', 'texto limpo');
 select throws_ok($$select public.sugerir_missao('  ', 'cuidado', 'hoje')$$, 'titulo_invalido');
 select throws_ok($$select public.sugerir_missao(repeat('a', 61), 'cuidado', 'hoje')$$, 'titulo_invalido');
-select throws_ok($$select public.sugerir_missao('X', 'nada', 'hoje')$$, 'habilidade_invalida');
-select throws_ok($$select public.sugerir_missao('X', 'cuidado', null)$$, 'quando_invalido');
+select throws_ok($$select public.sugerir_missao('  Oi ', 'cuidado', 'hoje')$$, 'titulo_invalido');
+select throws_ok($$select public.sugerir_missao('Ler', 'nada', 'hoje')$$, 'habilidade_invalida');
+select throws_ok($$select public.sugerir_missao('Ler', 'cuidado', null)$$, 'quando_invalido');
 select is((public.minhas_ideias() ->> 'pode_sugerir')::boolean, true, 'ainda pode');
 select public.sugerir_missao('Bolo', 'organizacao', 'semana');
 select public.sugerir_missao('Bolo', 'organizacao', 'semana');
@@ -84,6 +85,41 @@ select pg_temp.entra('ana');
 select is((select count(*)::int from public.sugestoes), 4, 'a Ana vê as da guilda');
 select pg_temp.entra('fora');
 select is((select count(*)::int from public.sugestoes), 0, 'outra guilda não vê');
+
+-- Como está a missão que a ideia virou, com o papel que o app usa -------------
+reset role;
+delete from public.sugestoes;
+create function pg_temp.m(p text) returns jsonb language sql as $$
+  select x -> 'missao' from jsonb_array_elements(public.minhas_ideias() -> 'ideias') x where x ->> 'titulo' = p $$;
+grant execute on function pg_temp.m(text), pg_temp.s(text), pg_temp.entra(text) to authenticated;
+set local role authenticated;
+select pg_temp.entra('lia');
+select public.sugerir_missao('De hoje', 'cuidado', 'hoje');
+select public.sugerir_missao('De depois', 'cuidado', 'semana');
+select pg_temp.entra('ana');
+select public.aprovar_sugestao(pg_temp.s('De hoje'), 'media', 10, public.hoje_sp(), 'tarde');
+select public.aprovar_sugestao(pg_temp.s('De depois'), 'facil', 5, public.hoje_sp() + 3, 'noite');
+select pg_temp.entra('lia');
+select is(pg_temp.m('De depois') - 'feita_em', jsonb_build_object('data', public.hoje_sp() + 3, 'periodo', 'noite', 'moedas', 5, 'xp', 10, 'situacao', 'vai_aparecer'),
+  'a de outro dia já diz quando vai aparecer');
+select is((select count(*)::int from public.missoes where titulo = 'De depois'), 0, 'mas a missão em si continua escondida até o dia');
+select is(pg_temp.m('De hoje') ->> 'situacao', 'no_meu_dia', 'a de hoje já está no Meu dia');
+select pg_temp.entra('theo');
+select is(jsonb_array_length(public.minhas_ideias() -> 'ideias'), 0, 'o Theo não vê as ideias da Lia');
+reset role;
+update public.missoes_dia set status = 'aguardando', feita_em = now(), contou_em = public.hoje_sp() where titulo = 'De hoje';
+select pg_temp.entra('lia');
+select is(pg_temp.m('De hoje') ->> 'situacao', 'feita', 'feita, mesmo esperando o Guardião');
+select is(pg_temp.m('De hoje') ->> 'feita_em', public.hoje_sp()::text, 'e quando');
+update public.missoes_dia set status = 'devolvida', devolvido_em = now() where titulo = 'De hoje';
+select is(pg_temp.m('De hoje') ->> 'situacao', 'no_meu_dia', 'devolvida volta ao Meu dia');
+select is(pg_temp.m('De hoje') -> 'feita_em', 'null'::jsonb, 'e deixa de estar feita');
+update public.missoes set removida_em = now() where titulo = 'De hoje';
+select is(pg_temp.m('De hoje'), 'null'::jsonb, 'missão que saiu do app: nula');
+select ok(not has_function_privilege('anon', 'public.minhas_ideias()', 'execute'), 'só quem entrou chama');
+select ok(not has_function_privilege('anon', 'public.sugerir_missao(text, text, public.quando_sugestao)', 'execute'), 'nem sugere');
+
+set local role authenticated;
 select pg_temp.entra('ninguem');
 select is(public.minhas_ideias(), null, 'sessão acabada: nulo');
 select throws_ok($$select public.sugerir_missao('X', 'cuidado', 'hoje')$$, 'nao_e_jogador');

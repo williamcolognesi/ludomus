@@ -57,6 +57,9 @@ enum LmIcones {
   habilidadeCuidado,
   habilidadeOrganizacao,
   habilidadeVigor,
+  esperando,
+  paraDepois,
+  recado,
 }
 
 /// Ícone de traço. Sem cor, usa a do `IconTheme`, como o `Icon` do Flutter.
