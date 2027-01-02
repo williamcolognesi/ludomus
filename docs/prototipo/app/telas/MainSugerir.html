@@ -152,7 +152,8 @@ a{color:#3d7a2e}a:hover{color:#2c5a21}
 <a href="Ideias.dc.html" style="display: inline-block; margin-top: 6px; font-size: 13px; font-weight: 800; color: #3d7a2e">Minhas ideias e respostas ›</a>
 <p style="margin: 6px 0 0; font-size: 12px; font-weight: 700; color: #6f6760">Você pode ter até 3 ideias esperando o Guardião.</p>
 <label for="sg-i" style="display: block; margin-top: 16px; font-size: 13px; font-weight: 800">O que você quer fazer?</label>
-<input id="sg-i" value="Regar as plantas" placeholder="Ex.: Regar as plantas" style="margin-top: 6px; width: 100%; box-sizing: border-box; height: 46px; border-radius: 14px; border: 1px solid #efe7da; background: #fbfafc; padding: 0 14px; font: inherit; font-size: 15px; font-weight: 600; color: #2f2a26">
+<input id="sg-i" value="Regar as plantas" placeholder="Ex.: Regar as plantas" maxlength="60" aria-describedby="sg-c" style="margin-top: 6px; width: 100%; box-sizing: border-box; height: 46px; border-radius: 14px; border: 1px solid #efe7da; background: #fbfafc; padding: 0 14px; font: inherit; font-size: 15px; font-weight: 600; color: #2f2a26">
+<div id="sg-c" style="display: flex; justify-content: space-between; margin-top: 4px; font-size: 12px; font-weight: 700; color: #6f6760"><span></span><span>16/60</span></div>
 <div style="margin-top: 14px; font-size: 13px; font-weight: 800" id="sg-s">Habilidade</div>
 <div role="group" aria-labelledby="sg-s" style="display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap">
 
@@ -173,9 +174,10 @@ a{color:#3d7a2e}a:hover{color:#2c5a21}
 <button style="flex: 1; height: 36px; border-radius: 999px; border: 1px solid #efe7da; background: #ffffff; color: #2f2a26; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer">Na semana</button>
 
 </div>
+
 <div style="display: flex; gap: 8px; margin-top: 20px">
 <button style="flex: 1; height: 48px; border-radius: 999px; border: 1px solid #efe7da; background: #fff; color: #2f2a26; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer">Cancelar</button>
-<button style="flex: 1.6; height: 48px; border-radius: 999px; border: none; background: #5bb34a; color: #fff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer">Enviar ao Guardião</button>
+<button style="flex: 1.6; height: 48px; border-radius: 999px; border: none; background: #38842a; color: #fff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer">Enviar ao Guardião</button>
 </div>
 
 </div>

@@ -28,6 +28,8 @@
 | TeenSugerir | Sugerir missão · 11 anos ou mais |
 | Ideias | Minhas ideias · até 10 anos |
 | IdeiasTeen | Minhas ideias · 11 anos ou mais |
+| IdeiasVazio | Minhas ideias · sem nenhuma ideia · até 10 anos |
+| IdeiasTeenVazio | Minhas ideias · sem nenhuma ideia · 11 anos ou mais |
 | Poses | Poses do herói |
 | Dias | Meu diário · até 10 anos |
 | DiasTeen | Meu diário · 11 anos ou mais |
